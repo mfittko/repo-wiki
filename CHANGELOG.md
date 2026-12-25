@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Update build, CI, and release automation to support the change.
 - Expand automated test coverage for the updated behavior.
 - audit dependencies, order wiki runs and pass values by env.
+- start the changelog job again after a merge.
 
 ### Fixed
 - recognise root test folders and Go test files.
