@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 - recognise root test folders and Go test files.
 - resolve TypeScript and Python imports to repository files.
+- report HTTP routes only for known router targets.
 
 ## [0.2.6] - 2026-06-14
 
