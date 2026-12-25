@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- repair the dev-loops config and connect board 4.
+- drop unused code and the pi package from the production install.
+- Update the main repository implementation to match the pull request scope.
+- Update build, CI, and release automation to support the change.
+- Expand automated test coverage for the updated behavior.
+- audit dependencies, order wiki runs and pass values by env.
+- start the changelog job again after a merge.
+
+### Fixed
+- recognise root test folders and Go test files.
+- resolve TypeScript and Python imports to repository files.
+- report HTTP routes only for known router targets.
+
 ## [0.2.6] - 2026-06-14
 
 ### Added

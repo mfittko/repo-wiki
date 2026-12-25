@@ -25,7 +25,7 @@ Today the package includes:
 - JavaScript/TypeScript AST-backed extraction for imports, symbols, exports, and route-adjacent surfaces
 - regex/baseline extraction for Python, Go, Rust, and Ruby imports and symbols
 - resolution of relative imports to repository files for JavaScript, TypeScript, and Python (for other languages, file edges can be missing from the dependency map)
-- route detection for Express, Fastify, NestJS, Hono, Koa, tRPC, GraphQL, OpenAPI, and file-based route handlers
+- route detection for Express, Fastify, NestJS, Hono, Koa, tRPC, GraphQL, OpenAPI, and file-based route handlers. Test files add no routes. A call such as `name.get("/x")` counts only when a `const`, `let`, or `var` in the file assigns `name` directly from an Express, Fastify, Hono, Koa, or `Router` constructor call, or when `name` contains `koa`, `fastify`, `router`, `app`, or `server` in any letter case. The same rule covers `get`, `post`, `put`, `patch`, `delete`, `options`, `head`, `all`, and `use`
 - migration/model detection for SQL-style migrations plus Prisma, TypeORM, Sequelize, and Mongoose-style model signals
 - test-to-source mapping, package-script extraction, CI command extraction, dependency-edge analysis, and environment-variable collection
 - documentation linting and a generated `Documentation-Debt-Report.md`

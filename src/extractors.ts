@@ -246,10 +246,16 @@ export function extractRouteSurfaces(filePath: string, content: string, language
 
   for (const match of content.matchAll(callPattern)) {
     const target = match[1];
+    const framework = inferRouteFramework(target, targets);
+    // Maps and headers have the same call shape as routers: a missing route is better than a false one.
+    if (framework === 'unknown') {
+      continue;
+    }
+
     const handler = inferHandlerName(content, (match.index || 0) + match[0].length);
     pushRouteSurface(surfaces, seen, {
       kind: 'http-route',
-      framework: inferRouteFramework(target, targets),
+      framework,
       target,
       methods: [match[2].toUpperCase()],
       path: match[4],
@@ -1512,16 +1518,24 @@ function collectDestructuredEnvNames(content, pattern, names) {
 function inferRouteTargets(content) {
   const targets = new Map();
   const routerFactoryFramework = inferRouterFactoryFramework(content);
+  // shortcut: type arguments nest two levels, use the syntax tree when a real router needs more.
+  // The `>` of an arrow function type does not close the type arguments.
+  const typeText = String.raw`[^<>]|(?<==)>`;
+  const typeArguments = String.raw`(?:\s*<(?:${typeText}|<(?:${typeText})*(?<!=)>)*(?<!=)>)?`;
   const patterns = [
-    { pattern: /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*express\s*\(/g, framework: 'express' },
-    { pattern: /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*express\s*\.\s*Router\s*\(/g, framework: 'express' },
-    { pattern: /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:new\s+)?Router\s*\(/g, framework: routerFactoryFramework },
-    { pattern: /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:fastify|Fastify)\s*\(/g, framework: 'fastify' },
-    { pattern: /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+Hono\s*\(/g, framework: 'hono' },
-    { pattern: /(?:const|let|var)\s+([A-Za-z_$][\w$]*)\s*=\s*new\s+Koa\s*\(/g, framework: 'koa' }
+    { factory: String.raw`express`, framework: 'express' },
+    { factory: String.raw`(?:new\s+)?express\s*\.\s*Router`, framework: 'express' },
+    { factory: String.raw`(?:new\s+)?Router`, framework: routerFactoryFramework },
+    { factory: String.raw`(?:fastify|Fastify)`, framework: 'fastify' },
+    { factory: String.raw`new\s+Hono`, framework: 'hono' },
+    { factory: String.raw`new\s+Koa`, framework: 'koa' }
   ];
 
-  for (const { pattern, framework } of patterns) {
+  for (const { factory, framework } of patterns) {
+    const pattern = new RegExp(
+      String.raw`(?:const|let|var)\s+([A-Za-z_$][\w$]*)(?:\s*:\s*[\w$.]+${typeArguments})?\s*=\s*${factory}${typeArguments}\s*\(`,
+      'g'
+    );
     for (const match of content.matchAll(pattern)) {
       targets.set(match[1], framework);
     }
