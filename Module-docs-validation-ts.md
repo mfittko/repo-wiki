@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "1412d12217bd8fabf6b70558f528afb669491e62"
-compiled_at: "2026-12-25T14:24:57.853Z"
+source_commit: "80d2c7548c70285369a94f9a6cb5f705666adf4f"
+compiled_at: "2026-12-25T23:55:22.967Z"
 kind: "module"
 module: "Module docs-validation.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module docs-validation.ts. Thi
 
 ## Source files
 
-- [src/docs-validation.ts](https://github.com/mfittko/repo-wiki/blob/1412d12217bd8fabf6b70558f528afb669491e62/src/docs-validation.ts)
+- [src/docs-validation.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/src/docs-validation.ts)
 
 ## Related tests
 
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/1412d12217bd8fabf6b70558f528afb669491e62/test/docs-linter.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/docs-linter.test.ts)
 
 ## Related pages
 
