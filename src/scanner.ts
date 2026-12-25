@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { DEFAULT_WALK_EXCLUDES, ensureDir, walkFiles, writeJson } from './utils/fs.js';
+import { DEFAULT_WALK_EXCLUDES, walkFiles } from './utils/fs.js';
 import { getGitCommit, getGitRemote } from './utils/git.js';
 import { classifyPath, detectLanguage } from './language.js';
 import {
@@ -48,8 +48,8 @@ type AnalysisMetadata = {
 export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef }: ScannerOptions) {
   const absoluteRepo = path.resolve(repoPath);
   const absoluteOut = path.resolve(outDir);
-  await ensureDir(absoluteOut);
-  await ensureDir(path.join(absoluteOut, 'cards'));
+  await fs.mkdir(absoluteOut, { recursive: true });
+  await fs.mkdir(path.join(absoluteOut, 'cards'), { recursive: true });
 
   const config = await loadConfig(absoluteRepo);
   const commit = headRef || await getGitCommit(absoluteRepo);
@@ -144,12 +144,14 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     };
 
     cards.push(card);
-    await writeJson(path.join(absoluteOut, 'cards', `${safeFileName(file.relative)}.json`), card);
+    const cardFileName = `${safeFileName(file.relative)}.json`;
+    await fs.writeFile(path.join(absoluteOut, 'cards', cardFileName), `${JSON.stringify(card, null, 2)}\n`, 'utf8');
 
     if (contentAvailable && isDocumentationFile(file.relative, config)) {
       const documentationCard = await createDocumentationCard({ file, content, config, repoPath: absoluteRepo });
       documentationCards.push(documentationCard);
-      await writeJson(path.join(absoluteOut, 'docs', `${safeFileName(file.relative)}.json`), documentationCard);
+      await fs.mkdir(path.join(absoluteOut, 'docs'), { recursive: true });
+      await fs.writeFile(path.join(absoluteOut, 'docs', cardFileName), `${JSON.stringify(documentationCard, null, 2)}\n`, 'utf8');
     }
   }
 
@@ -186,7 +188,7 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     files: cards
   };
 
-  await writeJson(path.join(absoluteOut, 'manifest.json'), manifest);
+  await fs.writeFile(path.join(absoluteOut, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
   return {
     manifest,

@@ -1,12 +1,11 @@
 import path from 'node:path';
 import { promises as fs } from 'node:fs';
-import { readJson } from './utils/fs.js';
 import { loadConfig } from './config.js';
 import { buildRouteSurfaceIndex, cleanDocumentedPathTarget, collectKnownEnvironmentVariables, dedupeRouteValidationFindings, resolveDocumentedPathOnDisk, validateRouteClaims } from './docs-validation.js';
 import { classifyDocumentedCommands, extractCiCommands, extractRouteClaims, mergePackageScripts } from './docs-ingestor.js';
 
 export async function lintDocs({ scanDir, repoPath = '.' }) {
-  const manifest = await readJson(path.join(scanDir, 'manifest.json'));
+  const manifest = JSON.parse(await fs.readFile(path.join(scanDir, 'manifest.json'), 'utf8'));
   const config = await loadConfig(repoPath);
   const strictness = getDocumentationValidationStrictness(config.documentation?.validation_strictness);
   const issues = [];
