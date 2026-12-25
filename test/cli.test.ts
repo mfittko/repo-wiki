@@ -33,6 +33,12 @@ async function captureCliResult(argv: string[], cwd: string) {
   }
 }
 
+async function writeRequiredPages(wikiDir: string) {
+  for (const name of ['Home', '_Sidebar', 'Index', 'Log', 'Agent-Context-Pack', 'Repository-Overview', 'Architecture', 'Build-Test-and-Run', 'Open-Questions']) {
+    await writeFile(path.join(wikiDir, `${name}.md`), `---\nsource_commit: "abc123"\npage_state: "generated"\n---\n\n# ${name}`, 'utf8');
+  }
+}
+
 test('CLI help describes GitHub Wiki and GitHub Pages publish targets', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
 
@@ -54,7 +60,7 @@ test('CLI publish wires github-pages target, pages path, and target-specific def
 
   try {
     await mkdir(wikiDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
 
     const { stdout } = await captureCli([
       'publish',
@@ -83,6 +89,7 @@ test('CLI publish --dry-run reads the remote and prints what a publish keeps and
 
   try {
     await mkdir(wikiDir, { recursive: true });
+    await writeRequiredPages(wikiDir);
     await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
     await writeFile(path.join(wikiDir, 'Old.md'), '---\nsource_commit: "abc123"\n---\n# Old\n', 'utf8');
     await execFileAsync('git', ['init', '--bare', remoteDir]);
@@ -111,7 +118,7 @@ test('CLI publish reads target-specific defaults from config', async () => {
   try {
     await mkdir(wikiDir, { recursive: true });
     await mkdir(configDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
     await writeFile(path.join(configDir, 'config.json'), JSON.stringify({
       publish: {
         target: 'github-pages',
@@ -139,18 +146,99 @@ test('CLI publish reads target-specific defaults from config', async () => {
   }
 });
 
-test('CLI warns and falls back for unknown target and frontmatter policy', async () => {
+test('CLI publish and run --publish stop on an unknown target before a write', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+  const wikiDir = path.join(tempDir, 'wiki');
+  const scanDir = path.join(tempDir, 'scan');
+  const remoteDir = path.join(tempDir, 'remote.git');
+  const commands = [
+    ['publish', '--wiki', wikiDir, '--remote', remoteDir],
+    ['run', '--publish', '--wiki', wikiDir, '--scan', scanDir, '--remote', remoteDir]
+  ];
+  const assertStops = async (argv: string[], message: RegExp) => {
+    const { stderr, exitCode } = await captureCliResult(argv, tempDir);
+    assert.equal(exitCode, 1);
+    assert.match(stderr, message);
+    await assert.rejects(access(scanDir));
+    assert.equal((await execFileAsync('git', ['--git-dir', remoteDir, 'for-each-ref'])).stdout, '');
+  };
+
+  try {
+    await mkdir(wikiDir, { recursive: true });
+    await mkdir(path.join(tempDir, '.llmwiki'));
+    await writeRequiredPages(wikiDir);
+    await execFileAsync('git', ['init', '--bare', remoteDir]);
+
+    for (const command of commands) {
+      await assertStops([...command, '--target', 'github-page'], /Unknown --target: github-page\. Expected one of: github-wiki, github-pages\./);
+    }
+    await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish: { target: 'pages' } }), 'utf8');
+    for (const command of commands) {
+      await assertStops(command, /Unknown publish\.target in \.llmwiki\/config\.json: pages\. Expected one of: github-wiki, github-pages\./);
+    }
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI scan and run stop on an unknown mode before a write', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+
+  try {
+    for (const command of ['scan', 'run']) {
+      const { stderr, exitCode } = await captureCliResult([command, '--mode', 'full'], tempDir);
+      assert.equal(exitCode, 1);
+      assert.match(stderr, /Unknown scan mode: full\. Expected one of: bootstrap, incremental\./);
+      await assert.rejects(access(path.join(tempDir, '.llmwiki')));
+    }
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI publish works without a scan folder and stops on wiki lint errors, also with --dry-run', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+  const wikiDir = path.join(tempDir, 'wiki');
+  const remoteDir = path.join(tempDir, 'remote.git');
+  const publishArgs = ['publish', '--wiki', wikiDir, '--remote', remoteDir];
+  const remoteHead = async () => (await execFileAsync('git', ['--git-dir', remoteDir, 'rev-parse', 'refs/heads/master'])).stdout;
+
+  try {
+    await mkdir(wikiDir, { recursive: true });
+    await writeRequiredPages(wikiDir);
+    await execFileAsync('git', ['init', '--bare', remoteDir]);
+    await assert.rejects(access(path.join(tempDir, '.llmwiki', 'run')));
+    assert.equal(JSON.parse((await captureCli(publishArgs, tempDir)).stdout).status, 'published');
+
+    const published = await remoteHead();
+    await writeFile(path.join(wikiDir, 'Bad.md'), 'token=12345678\n', 'utf8');
+    await rm(path.join(wikiDir, 'Log.md'));
+
+    for (const argv of [publishArgs, [...publishArgs, '--dry-run']]) {
+      const { stdout, stderr, exitCode } = await captureCliResult(argv, tempDir);
+      assert.equal(exitCode, 1);
+      assert.equal(stdout, '');
+      assert.match(stderr, /ERROR missing-required-page Log\.md is missing\./);
+      assert.match(stderr, /ERROR secret-like-content Bad\.md contains secret-like content\./);
+      assert.doesNotMatch(stderr, /missing-source-commit/);
+      assert.equal(await remoteHead(), published);
+    }
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI publish warns and falls back for an unknown frontmatter policy', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
 
   try {
     await mkdir(wikiDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
 
     const { stdout, stderr } = await captureCli([
       'publish',
       '--wiki', wikiDir,
-      '--target', 'unknown-target',
       '--frontmatter-policy', 'unknown-policy',
       '--dry-run'
     ], tempDir);
@@ -159,7 +247,6 @@ test('CLI warns and falls back for unknown target and frontmatter policy', async
     assert.equal(summary.target, 'github-wiki');
     assert.equal(summary.branch, 'master');
     assert.equal(summary.frontmatterPolicy, 'provenance');
-    assert.match(stderr, /unknown --target/);
     assert.match(stderr, /unknown --frontmatter-policy/);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
@@ -172,7 +259,7 @@ test('CLI publish falls back to target default for unknown frontmatter policy', 
 
   try {
     await mkdir(wikiDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
 
     const { stdout, stderr } = await captureCli([
       'publish',
@@ -197,7 +284,7 @@ test('CLI publish accepts html-comment frontmatter policy with warning', async (
 
   try {
     await mkdir(wikiDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
 
     const { stdout, stderr } = await captureCli([
       'publish',
@@ -220,7 +307,7 @@ test('CLI publish accepts provenance frontmatter policy for github-pages', async
 
   try {
     await mkdir(wikiDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
 
     const { stdout } = await captureCli([
       'publish',
@@ -244,7 +331,7 @@ test('CLI publish accepts --frontmatter as an alias for --frontmatter-policy', a
 
   try {
     await mkdir(wikiDir, { recursive: true });
-    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeRequiredPages(wikiDir);
 
     const { stdout } = await captureCli([
       'publish',
@@ -467,21 +554,11 @@ test('CLI lint prints graph-health findings to stderr and returns machine-readab
   const scanDir = path.join(tempDir, 'scan');
   const wikiDir = path.join(tempDir, 'wiki');
 
-  const requiredPage = (title: string) => ['---', 'source_commit: "abc123"', 'page_state: "generated"', '---', '', `# ${title}`].join('\n');
-
   try {
     await mkdir(scanDir, { recursive: true });
     await mkdir(wikiDir, { recursive: true });
     await writeFile(path.join(scanDir, 'manifest.json'), JSON.stringify({ commit: 'abc123', files: [] }), 'utf8');
-    await writeFile(path.join(wikiDir, 'Home.md'), requiredPage('Home'), 'utf8');
-    await writeFile(path.join(wikiDir, '_Sidebar.md'), requiredPage('Navigation'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Index.md'), requiredPage('Index'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Log.md'), requiredPage('Log'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Agent-Context-Pack.md'), requiredPage('Agent Context Pack'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Repository-Overview.md'), requiredPage('Repository Overview'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Architecture.md'), requiredPage('Architecture'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Build-Test-and-Run.md'), requiredPage('Build Test and Run'), 'utf8');
-    await writeFile(path.join(wikiDir, 'Open-Questions.md'), requiredPage('Open Questions'), 'utf8');
+    await writeRequiredPages(wikiDir);
     await writeFile(path.join(tempDir, 'graph.json'), JSON.stringify({
       schema_version: 1,
       nodes: [
@@ -543,6 +620,9 @@ Scanner builds repository manifests.
     assert.equal(summary.results[0].pagePath, 'Module-scanner-ts.md');
     assert.deepEqual(summary.results[0].sourcePaths, ['src/scanner.ts']);
     assert.equal(summary.index.pages, 2);
+
+    const flagFirst = await captureCli(['search', '--json', 'scanner', '--wiki', wikiDir], tempDir);
+    assert.deepEqual(JSON.parse(flagFirst.stdout), summary);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }

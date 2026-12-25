@@ -6,7 +6,7 @@ import { createBootstrapPlan } from './planner.js';
 import { compileWiki } from './compiler.js';
 import { formatSearchResults, searchWiki, defaultSearchDirForWiki } from './search.js';
 import { buildWikiExplanation, buildWikiQueryAnswer, defaultGraphPathForWiki, findWikiGraphPath, formatWikiExplanation, formatWikiGraphPath, formatWikiQueryAnswer } from './wiki-query.js';
-import { lintWiki } from './linter.js';
+import { assertWikiLint, lintWiki } from './linter.js';
 import { lintDocs } from './docs-linter.js';
 import { loadConfig } from './config.js';
 import { publishWiki, PUBLISH_TARGETS, defaultFrontmatterPolicyForTarget, type PublishTarget } from './publisher.js';
@@ -104,15 +104,15 @@ function getStringOption(options: ParsedOptions, key: string) {
 }
 
 function getPublishTargetOption(options: ParsedOptions, configuredTarget?: string): PublishTarget {
-  const value = getStringOption(options, 'target') || configuredTarget;
+  const option = getStringOption(options, 'target');
+  const value = option || configuredTarget;
   if (!value) {
     return 'github-wiki';
   }
   if (isPublishTarget(value)) {
     return value;
   }
-  console.error(`Warning: unknown --target "${value}"; falling back to "github-wiki".`);
-  return 'github-wiki';
+  throw new Error(`Unknown ${option ? '--target' : 'publish.target in .llmwiki/config.json'}: ${value}. Expected one of: ${PUBLISH_TARGETS.join(', ')}.`);
 }
 
 function getFrontmatterPolicyOption(options: ParsedOptions, target: PublishTarget, configuredPolicy?: string): FrontmatterPolicy {
@@ -227,8 +227,10 @@ export async function runCli(argv: string[]) {
     case 'publish': {
       const config = await loadConfig(process.cwd());
       const target = getPublishTargetOption(options, config.publish?.target);
+      const wikiDir = getStringOption(options, 'wiki') || '.llmwiki/wiki';
+      await assertWikiLint({ wikiDir, scanDir: getStringOption(options, 'scan') || '.llmwiki/run' });
       const result = await publishWiki({
-        wikiDir: getStringOption(options, 'wiki') || '.llmwiki/wiki',
+        wikiDir,
         remote: getStringOption(options, 'remote'),
         target,
         branch: getStringOption(options, 'branch') || getConfiguredBranch(config.publish, target),
@@ -386,6 +388,7 @@ async function runPipeline(options: ParsedOptions) {
   const mode = getStringOption(options, 'mode') || 'bootstrap';
   const repoPath = getStringOption(options, 'repo') || '.';
   const config = await loadConfig(repoPath);
+  const target = options.publish ? getPublishTargetOption(options, config.publish?.target) : null;
   const scanDir = getStringOption(options, 'scan') || '.llmwiki/run';
   const planFile = getStringOption(options, 'plan') || (mode === 'incremental' ? '.llmwiki/incremental-plan.json' : '.llmwiki/bootstrap-plan.json');
   const wikiDir = getStringOption(options, 'wiki') || '.llmwiki/wiki';
@@ -446,10 +449,9 @@ async function runPipeline(options: ParsedOptions) {
 
   let publish = null;
   let publishSummary: Record<string, unknown> | null = null;
-  if (options.publish && lint.summary.errors > 0) {
+  if (target && lint.summary.errors > 0) {
     publishSummary = { status: 'blocked', reason: 'wiki-lint-errors' };
-  } else if (options.publish) {
-    const target = getPublishTargetOption(options, config.publish?.target);
+  } else if (target) {
     publish = await publishWiki({
       wikiDir,
       remote: getStringOption(options, 'remote'),
