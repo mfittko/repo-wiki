@@ -1518,8 +1518,10 @@ function collectDestructuredEnvNames(content, pattern, names) {
 function inferRouteTargets(content) {
   const targets = new Map();
   const routerFactoryFramework = inferRouterFactoryFramework(content);
-  // shortcut: type arguments nest two levels and hold no arrow function type, use the syntax tree when a real router needs more.
-  const typeArguments = String.raw`(?:\s*<(?:[^<>]|<[^<>]*>)*>)?`;
+  // shortcut: type arguments nest two levels, use the syntax tree when a real router needs more.
+  // The `>` of an arrow function type does not close the type arguments.
+  const typeText = String.raw`[^<>]|(?<==)>`;
+  const typeArguments = String.raw`(?:\s*<(?:${typeText}|<(?:${typeText})*(?<!=)>)*(?<!=)>)?`;
   const patterns = [
     { factory: String.raw`express`, framework: 'express' },
     { factory: String.raw`(?:new\s+)?express\s*\.\s*Router`, framework: 'express' },

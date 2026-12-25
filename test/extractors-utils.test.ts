@@ -755,6 +755,7 @@ test('extractRouteSurfaces finds routers declared with TypeScript annotations an
   const declarations = [
     ['const api = new Hono<{ Bindings: Env }>();', 'hono'],
     ['const api: Hono<{ Bindings: Env; Variables: Map<string, string> }> = new Hono();', 'hono'],
+    ['const api = new Hono<{ Variables: { getUser: () => User; load: (id: string) => Promise<User> } }>();', 'hono'],
     ['const users: Router = Router();', 'express'],
     ['const users: express.Router = express.Router();', 'express'],
     ['const users = new express.Router();', 'express'],
