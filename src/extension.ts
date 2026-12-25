@@ -31,7 +31,7 @@ const repoWikiScanSchema = {
     baseRef: { type: 'string' },
     headRef: { type: 'string' }
   }
-};
+} as const;
 
 const repoWikiPlanSchema = {
   type: 'object',
@@ -231,7 +231,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Run repo-wiki CLI commands inside pi.',
     promptGuidelines: ['Use repo_wiki_cli when the user asks for repo-wiki CLI behavior and structured tool arguments are not needed.'],
     parameters: repoWikiCommandSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { args?: string }) {
       const tokens = params.args?.trim() ? splitArgs(params.args) : ['--help'];
       await runCliIsolated(tokens);
       return { content: [{ type: 'text', text: 'repo-wiki CLI command finished' }], details: {} };
@@ -245,7 +245,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Scan a repository for repo-wiki.',
     promptGuidelines: ['Use repo_wiki_scan before planning or compiling a wiki.'],
     parameters: repoWikiScanSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { repoPath?: string; mode?: 'bootstrap' | 'incremental'; outDir?: string; baseRef?: string; headRef?: string }) {
       const result = await scanRepository({
         mode: params.mode ?? 'bootstrap',
         repoPath: params.repoPath || '.',
@@ -265,7 +265,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Create a repo-wiki page plan.',
     promptGuidelines: ['Use repo_wiki_plan after scan and before compile.'],
     parameters: repoWikiPlanSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { scanDir?: string; outFile?: string }) {
       const result = await createBootstrapPlan({
         scanDir: params.scanDir || '.llmwiki/run',
         outFile: params.outFile || '.llmwiki/bootstrap-plan.json',
@@ -282,7 +282,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Compile a repo-wiki from scan and plan.',
     promptGuidelines: ['Use repo_wiki_compile after scan and plan.'],
     parameters: repoWikiCompileSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { repoPath?: string; scanDir?: string; planFile?: string; wikiDir?: string }) {
       const repoPath = params.repoPath || '.';
       const config = await loadConfig(repoPath);
       const result = await compileWiki({
@@ -303,7 +303,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Lint a repo-wiki.',
     promptGuidelines: ['Use repo_wiki_lint after compile to validate the wiki.'],
     parameters: repoWikiLintSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { wikiDir?: string; scanDir?: string }) {
       const result = await lintWiki({
         wikiDir: params.wikiDir || '.llmwiki/wiki',
         scanDir: params.scanDir || '.llmwiki/run',
@@ -324,7 +324,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Publish a repo-wiki to GitHub Wiki.',
     promptGuidelines: ['Use repo_wiki_publish only when the user asks to publish and a remote is configured.'],
     parameters: repoWikiPublishSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { wikiDir?: string; remote?: string; branch?: string; dryRun?: boolean }) {
       const wikiDir = params.wikiDir || '.llmwiki/wiki';
       const config = await loadConfig(path.dirname(path.dirname(wikiDir)));
       const target = 'github-wiki';
@@ -350,7 +350,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Search the repo-wiki.',
     promptGuidelines: ['Use repo_wiki_search to find wiki pages by keyword.'],
     parameters: repoWikiSearchSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { query: string; wikiDir?: string; limit?: number }) {
       const wikiDir = params.wikiDir || '.llmwiki/wiki';
       const result = await searchWiki({
         query: params.query,
@@ -370,7 +370,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Query the repo-wiki for an answer.',
     promptGuidelines: ['Use repo_wiki_query for evidence-backed answers about the repository.'],
     parameters: repoWikiQuerySchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { question: string; wikiDir?: string; graphPath?: string; limit?: number }) {
       const wikiDir = params.wikiDir || '.llmwiki/wiki';
       const result = await buildWikiQueryAnswer({
         question: params.question,
@@ -391,7 +391,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Find a path in the repo-wiki graph.',
     promptGuidelines: ['Use repo_wiki_path to explain relationships between wiki pages.'],
     parameters: repoWikiPathSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { from: string; to: string; wikiDir?: string; graphPath?: string }) {
       const wikiDir = params.wikiDir || '.llmwiki/wiki';
       const result = await findWikiGraphPath({
         from: params.from,
@@ -415,7 +415,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
     promptSnippet: 'Explain a repo-wiki node or page.',
     promptGuidelines: ['Use repo_wiki_explain to summarize a specific wiki topic.'],
     parameters: repoWikiExplainSchema,
-    async execute(_toolCallId, params: any) {
+    async execute(_toolCallId, params: { target: string; wikiDir?: string; graphPath?: string }) {
       const wikiDir = params.wikiDir || '.llmwiki/wiki';
       const result = await buildWikiExplanation({
         target: params.target,

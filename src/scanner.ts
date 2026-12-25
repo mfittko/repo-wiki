@@ -133,14 +133,14 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     };
 
     cards.push(card);
-    await fs.mkdir(path.dirname(path.join(absoluteOut, 'cards', `${safeFileName(file.relative)}.json`)), { recursive: true });
-    await fs.writeFile(path.join(absoluteOut, 'cards', `${safeFileName(file.relative)}.json`), `${JSON.stringify(card, null, 2)}\n`, 'utf8');
+    const cardFileName = `${safeFileName(file.relative)}.json`;
+    await fs.writeFile(path.join(absoluteOut, 'cards', cardFileName), `${JSON.stringify(card, null, 2)}\n`, 'utf8');
 
     if (contentAvailable && isDocumentationFile(file.relative, config)) {
       const documentationCard = await createDocumentationCard({ file, content, config, repoPath: absoluteRepo });
       documentationCards.push(documentationCard);
-      await fs.mkdir(path.dirname(path.join(absoluteOut, 'docs', `${safeFileName(file.relative)}.json`)), { recursive: true });
-      await fs.writeFile(path.join(absoluteOut, 'docs', `${safeFileName(file.relative)}.json`), `${JSON.stringify(documentationCard, null, 2)}\n`, 'utf8');
+      await fs.mkdir(path.join(absoluteOut, 'docs'), { recursive: true });
+      await fs.writeFile(path.join(absoluteOut, 'docs', cardFileName), `${JSON.stringify(documentationCard, null, 2)}\n`, 'utf8');
     }
   }
 
@@ -177,7 +177,6 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     files: cards
   };
 
-  await fs.mkdir(path.dirname(path.join(absoluteOut, 'manifest.json')), { recursive: true });
   await fs.writeFile(path.join(absoluteOut, 'manifest.json'), `${JSON.stringify(manifest, null, 2)}\n`, 'utf8');
 
   return {
