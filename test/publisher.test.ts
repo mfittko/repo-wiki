@@ -1835,12 +1835,14 @@ test('publishWiki writes no Pages support file through a remote symlink', () => 
   }
 }));
 
-test('publishWiki commits a new page that a remote .gitignore matches', () => withRemote('github-pages', async (wiki) => {
+test('publishWiki commits an ignored generated page and no other ignored file', () => withRemote('github-pages', async (wiki) => {
   await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, '.gitignore'), 'Build*\n.*\n!.gitignore\n'));
   await wiki.writeLocal('Build-Test-and-Run.md', generatedPage('One.'));
+  await wiki.writeLocal('.private', 'private\n');
 
   assert.equal((await wiki.publish()).status, 'published');
 
+  assert.equal((await wiki.remoteFiles()).includes('.private'), false);
   assert.match(await wiki.readRemote('Build-Test-and-Run.md'), /One\./);
   assert.ok(JSON.parse(await wiki.readRemote(MANIFEST))['Build-Test-and-Run.md']);
   assert.equal((await wiki.publish()).status, 'no-changes');

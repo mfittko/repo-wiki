@@ -182,7 +182,7 @@ export async function publishWiki({
 
     const publishDir = resolvedPublishPath.absoluteResolver(checkoutDir);
     assertPublishPathContained(checkoutDir, publishDir);
-    const { manifest, deleted, kept } = await syncWiki(
+    const { manifest, deleted, kept, written } = await syncWiki(
       absoluteWikiDir, checkoutDir, resolvedPublishPath.relative, publishFrontmatterPolicy, publishTarget === 'github-pages'
     );
     const summarize = (status: string): { summary: PublishSummary } => ({
@@ -207,8 +207,9 @@ export async function publishWiki({
     }
     await runGit(['config', 'user.name', gitUserName], { cwd: checkoutDir });
     await runGit(['config', 'user.email', gitUserEmail], { cwd: checkoutDir });
-    // A .gitignore on the remote can match pages or the manifest. Each untracked file here comes from this publish.
-    await runGit(['add', '-f', '.'], { cwd: checkoutDir });
+    await runGit(['add', '.'], { cwd: checkoutDir });
+    // A .gitignore on the remote can match generated pages or the manifest. Other ignored files stay out: they can be private.
+    await runGit(['--literal-pathspecs', 'add', '-f', '--', PUBLISH_MANIFEST, ...written], { cwd: publishDir });
     if (dryRun) {
       return summarize('dry-run');
     }
@@ -303,6 +304,8 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
   const localPaths = new Set(localFiles.map(({ file }) => file));
   const deleted: string[] = [];
   const kept: KeptFile[] = [];
+  /** Generated pages that this publish wrote. */
+  const written: string[] = [];
 
   /** Return why publish must keep a remote file, or null when publish wrote its current text. */
   const keepReason = async (file: string, remote: Buffer) => {
@@ -402,6 +405,7 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
     }
     if (isGenerated) {
       hashes.set(file, hashPageText(content));
+      written.push(file);
     } else {
       hashes.delete(file);
     }
@@ -412,7 +416,7 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
   const sortedHashes = Object.fromEntries([...hashes.keys()].sort().map((file) => [file, hashes.get(file)]));
   await fs.writeFile(manifestPath, `${JSON.stringify(sortedHashes, null, 2)}\n`, 'utf8');
 
-  return { manifest: manifest ? 'found' as const : 'missing' as const, deleted, kept };
+  return { manifest: manifest ? 'found' as const : 'missing' as const, deleted, kept, written };
 }
 
 function normalizeNotes(notes: string) {
