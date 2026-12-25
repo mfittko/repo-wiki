@@ -32,3 +32,6 @@ queue:
     next_up: "Ready"
     in_progress: "In progress"
     ready_for_review: "In review"
+
+autonomy:
+  humanMergeOnly: false # the maintainer allows agent merges after CI and both gates pass
