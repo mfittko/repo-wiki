@@ -1,19 +1,19 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "b0953206f44fa44851f3fa8f9b52d7b620b0b262"
+source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
 page_state: "generated"
 source_paths: ["src/wiki-patch.ts"]
-compiled_at: "2024-06-01T00:00:00Z"
+compiled_at: "2024-06-05T00:00:00Z"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
 ---
 
-# Module `wiki-patch.ts`
+# Module wiki-patch.ts
 
 ## Purpose
 
-This module provides functionality related to parsing, validating, and synthesizing patches for wiki pages. It defines types and functions to handle wiki patch data structures, including error handling and frontmatter processing. The module is implemented in TypeScript and serves as a source component for managing wiki page modifications programmatically.
+This module provides functionality related to parsing, validating, and synthesizing patches for wiki pages. It defines types and functions to handle wiki patch data structures, including error handling and frontmatter processing. The module is implemented in TypeScript and serves as a source component for managing wiki content updates programmatically.
 
 ## Source file list
 
@@ -26,9 +26,9 @@ This module provides functionality related to parsing, validating, and synthesiz
 - **synthesizeWikiPage**: Function to synthesize or generate a wiki page from patch data.
 - **WikiPatch**: Type representing the structure of a wiki patch.
 - **WikiPatchError**: Error class for handling wiki patch related errors.
-- **WikiPatchFrontmatter**: Type representing the frontmatter metadata of a wiki patch.
-- **WikiPatchIssue**: Type or interface representing issues found in a wiki patch.
-- **SynthesizeOptions**: Options type for controlling the synthesis process of wiki pages.
+- **WikiPatchFrontmatter**: Type describing the frontmatter metadata of a wiki patch.
+- **WikiPatchIssue**: Type representing issues or problems found in a wiki patch.
+- **SynthesizeOptions**: Options type for controlling the synthesis process.
 
 ## Dependencies and imports
 
@@ -37,13 +37,14 @@ This module provides functionality related to parsing, validating, and synthesiz
 
 ## Related tests
 
-No documentation or source cards indicate the presence of related test files or test suites for this module.
+No explicit test files or test-related documentation are indicated in the source cards or module metadata.
 
 ## Known gaps or open questions
 
-- No explicit documentation or test coverage is referenced, so the extent of testing and usage examples is unknown.
-- The exact behavior and implementation details of the key functions and types are not described beyond their names and inferred roles.
-- The relationship between this module and other parts of the system (e.g., how wiki patches are consumed or produced) is not detailed.
+- No documentation or usage examples are currently available.
+- The exact behavior and API details of the imported modules (`llm-provider.js` and `secret-patterns.js`) are not described here.
+- No information on integration or usage context within a larger system.
+- Absence of related test coverage or test references leaves the robustness of the module unverified.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

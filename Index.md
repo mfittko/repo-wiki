@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "b0953206f44fa44851f3fa8f9b52d7b620b0b262"
-compiled_at: "2026-06-14T00:59:41.469Z"
+source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
+compiled_at: "2026-12-25T07:53:50.125Z"
 kind: "index"
 confidence: "medium"
 page_state: "generated"
@@ -88,8 +88,8 @@ page_state: "generated"
     "infra": 1
   },
   "runtime_hints": {
+    "background-work": 11,
     "environment-variable": 18,
-    "background-work": 10,
     "http-route": 8,
     "data-model": 2,
     "orm-model": 2,

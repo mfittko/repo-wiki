@@ -1,9 +1,9 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "b0953206f44fa44851f3fa8f9b52d7b620b0b262"
+source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
 page_state: "generated"
 source_paths: ["src/wiki-query.ts"]
-compiled_at: "<ISO-8601 timestamp>"
+compiled_at: "2024-06-05T00:00:00Z"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides functionality for constructing, formatting, and querying wiki-related explanations and graph paths. It includes utilities to build and format wiki explanations and answers, as well as to find and represent graph paths relevant to wiki data. The module is implemented in TypeScript and serves as a source component for handling wiki query logic.
+This module provides functionality related to querying and formatting explanations from a wiki graph structure. It includes utilities to build and format wiki explanations, answers, and graph paths. The module appears to facilitate the extraction and presentation of structured wiki knowledge, likely supporting search or knowledge retrieval features.
 
 ## Source file list
 
@@ -21,16 +21,16 @@ This module provides functionality for constructing, formatting, and querying wi
 
 ## Key symbols and entry points
 
-- **buildWikiExplanation**: Constructs a detailed explanation object for wiki queries.
-- **buildWikiQueryAnswer**: Builds an answer object based on wiki query results.
-- **defaultGraphPathForWiki**: Provides a default graph path used in wiki queries.
-- **findWikiGraphPath**: Searches and identifies graph paths relevant to wiki data.
-- **formatWikiExplanation**: Formats a wiki explanation into a presentable form.
-- **formatWikiGraphPath**: Formats a wiki graph path result for display or further processing.
+- **buildWikiExplanation**: Constructs a detailed explanation from wiki data.
+- **buildWikiQueryAnswer**: Builds an answer to a query based on wiki information.
+- **defaultGraphPathForWiki**: Provides a default graph path configuration for wiki queries.
+- **findWikiGraphPath**: Finds a path within the wiki graph relevant to a query.
+- **formatWikiExplanation**: Formats a wiki explanation for display or output.
+- **formatWikiGraphPath**: Formats the graph path information.
 - **formatWikiQueryAnswer**: Formats the answer generated from a wiki query.
-- **WikiEvidence**: Type or interface representing evidence used in wiki explanations.
-- **WikiExplanation**: Type or interface representing the structure of a wiki explanation.
-- **WikiGraphPathResult**: Type or interface representing the result of a wiki graph path search.
+- **WikiEvidence**: Likely a type or interface representing evidence supporting wiki explanations.
+- **WikiExplanation**: Likely a type or interface representing the explanation structure.
+- **WikiGraphPathResult**: Likely a type or interface representing the result of a graph path search.
 
 ## Dependencies and imports
 
@@ -38,18 +38,19 @@ This module provides functionality for constructing, formatting, and querying wi
   - `./search.js`
   - `./wiki-graph.js`
 - Node.js built-in modules:
-  - `fs` (file system)
-  - `path` (path utilities)
+  - `node:fs`
+  - `node:path`
 
 ## Related tests
 
-No documentation or test files are explicitly associated with this module in the current source cards.
+No documentation or test cards were found associated with this module. It is unclear if dedicated tests exist.
 
 ## Known gaps or open questions
 
-- There are no documented tests or example usage provided in the source cards.
-- The exact behavior and data structures of the key functions and types are not detailed beyond their names and general purpose.
-- Integration details with other modules or the broader system context are not specified.
+- There is no explicit documentation or test coverage information available.
+- The exact nature and structure of the wiki graph and how queries are processed remain unspecified.
+- The role and structure of the types/interfaces (`WikiEvidence`, `WikiExplanation`, `WikiGraphPathResult`) are not detailed.
+- The module's integration context or usage scenarios are not described.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

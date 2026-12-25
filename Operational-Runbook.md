@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "b0953206f44fa44851f3fa8f9b52d7b620b0b262"
-compiled_at: "2026-06-14T00:59:41.487Z"
+source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
+compiled_at: "2026-12-25T07:53:50.144Z"
 kind: "runbook"
 claim_status: "grounded"
 source_paths: ["test/fixtures/compiler-e2e/basic-node-service/repo/infra/deploy.js"]
@@ -12,7 +12,7 @@ page_state: "generated"
 
 ## Deployment and operations files
 
-- [test/fixtures/compiler-e2e/basic-node-service/repo/infra/deploy.js](https://github.com/mfittko/repo-wiki/blob/b0953206f44fa44851f3fa8f9b52d7b620b0b262/test/fixtures/compiler-e2e/basic-node-service/repo/infra/deploy.js)
+- [test/fixtures/compiler-e2e/basic-node-service/repo/infra/deploy.js](https://github.com/mfittko/repo-wiki/blob/a7d0a546adac5131f20e942593125f6c459b9736/test/fixtures/compiler-e2e/basic-node-service/repo/infra/deploy.js)
 
 ## Next refinement
 
