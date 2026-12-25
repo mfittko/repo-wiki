@@ -4,6 +4,8 @@ const extensionMap = new Map([
   ['.cjs', 'JavaScript'],
   ['.jsx', 'JavaScript React'],
   ['.ts', 'TypeScript'],
+  ['.mts', 'TypeScript'],
+  ['.cts', 'TypeScript'],
   ['.tsx', 'TypeScript React'],
   ['.json', 'JSON'],
   ['.md', 'Markdown'],

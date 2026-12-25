@@ -10,6 +10,7 @@ import { runGit } from '../src/utils/git.js';
 import {
   buildReviewContextBundle,
   formatReviewContextBundle,
+  getChangedFilePaths,
   writeReviewContextBundle,
   parseGitDiff,
   resolveReviewTarget
@@ -211,6 +212,24 @@ test('parseGitDiff preserves +/- context per line', () => {
   assert.equal(hunk.lines[0].prefix, ' ');
   assert.equal(hunk.lines[1].prefix, '+');
   assert.equal(hunk.lines[1].newLine, 2);
+});
+
+test('getChangedFilePaths with sourceOnly keeps .mts and .cts files', async () => {
+  const repo = await makeReviewFixture();
+  try {
+    await fs.writeFile(path.join(repo, 'src', 'a.mts'), 'export const a = 1;\n');
+    await fs.writeFile(path.join(repo, 'src', 'b.cts'), 'export const b = 1;\n');
+    await fs.writeFile(path.join(repo, 'src', 'notes.txt'), 'notes\n');
+    await runGit(['add', 'src'], { cwd: repo });
+    await runGit(['commit', '-m', 'add module files'], { cwd: repo });
+
+    assert.deepEqual(
+      await getChangedFilePaths(repo, 'HEAD~1', 'HEAD', { sourceOnly: true }),
+      ['src/a.mts', 'src/b.cts']
+    );
+  } finally {
+    await fs.rm(repo, { recursive: true, force: true });
+  }
 });
 
 test('resolveReviewTarget resolves a base..head range', async () => {

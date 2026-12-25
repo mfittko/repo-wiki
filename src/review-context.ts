@@ -80,6 +80,7 @@ const JS_LANGUAGES = new Set(['JavaScript', 'JavaScript React', 'TypeScript', 'T
 const JS_EXTENSIONS = ['.tsx', '.ts', '.jsx', '.js', '.mjs', '.cjs'];
 const SOURCE_EXTENSIONS = new Set([
   ...JS_EXTENSIONS,
+  '.mts', '.cts',
   '.py', '.pyi',
   '.go',
   '.rs',

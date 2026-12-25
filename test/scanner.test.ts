@@ -332,6 +332,31 @@ export class Session extends Model {}
   }
 });
 
+test('scanRepository adds dependency edges for imports in .mts and .cts files', async () => {
+  const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-mts-cts-test-'));
+
+  try {
+    await fs.mkdir(path.join(repo, 'src'), { recursive: true });
+    await fs.writeFile(path.join(repo, 'src', 'a.mts'), "import { b } from './b.mjs';\nexport const a = b;\n");
+    await fs.writeFile(path.join(repo, 'src', 'b.mts'), 'export const b = 1;\n');
+    await fs.writeFile(path.join(repo, 'src', 'c.cts'), "import { d } from './d.cjs';\nexport const c = d;\n");
+    await fs.writeFile(path.join(repo, 'src', 'd.cts'), 'export const d = 1;\n');
+
+    const result = await scanRepository({
+      mode: 'bootstrap',
+      repoPath: repo,
+      outDir: path.join(repo, '.llmwiki', 'run')
+    });
+
+    assert.deepEqual(result.manifest.analysis.dependency_graph.edges, [
+      { from: 'src/a.mts', to: 'src/b.mts', specifier: './b.mjs' },
+      { from: 'src/c.cts', to: 'src/d.cts', specifier: './d.cjs' }
+    ]);
+  } finally {
+    await fs.rm(repo, { recursive: true, force: true });
+  }
+});
+
 test('scanRepository extracts deterministic Python imports and symbols', async () => {
   const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-python-test-'));
 
