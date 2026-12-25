@@ -11,7 +11,7 @@ It follows the LLM Wiki pattern described in `docs/PLAN.md`: scan the repository
 - validates documented commands, file paths, environment variables, and route/API claims
 - plans and compiles local wiki pages under `.llmwiki/wiki/`
 - builds a deterministic graph artifact under `.llmwiki/graph.json` for internal traversal and incremental mapping
-- preserves `HUMAN_NOTES` and skips human-owned or unmanaged pages
+- preserves `HUMAN_NOTES` and skips human-owned or unmanaged pages, in the local wiki and on the publish remote
 - publishes the local wiki to either GitHub Wiki or GitHub Pages
 - builds a deterministic offline search index under `.llmwiki/search/` and exposes `repo-wiki search`, `repo-wiki query`, `repo-wiki path`, and `repo-wiki explain`
 - supports deterministic compilation and an LLM-assisted compilation path
@@ -245,8 +245,38 @@ Notes:
 - GitHub Wiki defaults to `frontmatter=provenance`
 - GitHub Pages defaults to `frontmatter=preserve`
 - `--frontmatter-policy` and `--frontmatter` are both accepted
-- `--dry-run` reports target, branch/path, page count, and frontmatter policy without pushing
+- `--dry-run` clones the remote and runs the publish steps without a commit and a push. It needs read access to the remote. Without a remote it reports only target, branch/path, page count, and frontmatter policy
 - `LLMWIKI_PUBLISH_REMOTE` is the primary publish remote env var; GitHub Wiki publishing also falls back to `GITHUB_WIKI_REMOTE`
+
+### Remote pages that publish keeps
+
+Publish writes the file `.repo-wiki-manifest.json` into the publish folder, in the same commit as the pages. The file maps each generated page to a hash of its published text. The hash ignores the first `HUMAN_NOTES` block, line endings, and white space at the end of the file.
+
+- Publish overwrites a remote page only when the page is in the manifest and its text did not change.
+- Publish deletes a remote page only when, in addition, the page has no remote notes and the local wiki no longer has the page.
+- Remote notes win. Publish copies a non-empty remote `HUMAN_NOTES` block into the new page, also when the local page has other notes.
+- All other remote files stay, for example hand-written pages, images, human-owned pages, and files that an earlier publish uploaded but that are not generated.
+- On GitHub Pages, publish still refreshes its own support files, such as `_layouts/repo-wiki.html`.
+
+The JSON summary has these fields when a remote is configured:
+
+- `manifest`: `found` or `missing`
+- `deleted`: the paths of the deleted pages
+- `kept`: the path and the reason for each file that publish could not write or delete, and for each page whose remote notes replaced other local notes
+- `cloned`: `false` when Git could not find the remote or the branch
+
+To generate a kept page again, copy the text that you need, delete the remote page, and publish again. The same steps update the remote copy of a local file that is not generated.
+
+When the remote has no manifest, publish deletes nothing. It overwrites a page only when both conditions are true:
+
+- The page has the repo-wiki frontmatter or provenance block with the state `generated` or `mixed`.
+- The subject of the last commit that changed the page starts with `Compile repository wiki `, the default message of publish.
+
+After an upgrade from version 0.2.6 or earlier, all pages stay that were published with `strip`, `html-comment` or a custom `--message`. Pages that version 0.2.6 left on the remote and that the local wiki no longer has also stay. Delete these pages by hand if you do not need them.
+
+When the manifest is not readable, publish stops before it writes. Restore the file from the wiki history, or delete it and publish again as a first publish.
+
+When a push fails because another commit arrived during the publish, publish again.
 
 The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`.
 

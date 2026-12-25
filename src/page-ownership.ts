@@ -10,6 +10,8 @@
  *                   (no source_commit frontmatter field).
  */
 
+import { createHash } from 'node:crypto';
+
 export type PageState = 'generated' | 'mixed' | 'human-owned' | 'unmanaged';
 
 const HUMAN_NOTES_START = '<!-- HUMAN_NOTES_START -->';
@@ -50,18 +52,20 @@ export function detectPageState(content: string): PageState {
  * Returns an empty string when neither or only one marker is present.
  */
 export function extractHumanNotes(content: string): string {
+  const block = findNotesBlock(content);
+  return block ? content.slice(block.notesStart, block.notesEnd) : '';
+}
+
+/** Locate the text of the first complete HUMAN_NOTES block. */
+function findNotesBlock(content: string): { notesStart: number; notesEnd: number } | null {
   const start = content.indexOf(HUMAN_NOTES_START);
   if (start === -1) {
-    return '';
+    return null;
   }
 
   const notesStart = start + HUMAN_NOTES_START.length;
-  const end = content.indexOf(HUMAN_NOTES_END, notesStart);
-  if (end === -1) {
-    return '';
-  }
-
-  return content.slice(notesStart, end);
+  const notesEnd = content.indexOf(HUMAN_NOTES_END, notesStart);
+  return notesEnd === -1 ? null : { notesStart, notesEnd };
 }
 
 /**
@@ -70,22 +74,8 @@ export function extractHumanNotes(content: string): string {
  * content is returned unchanged.
  */
 export function injectHumanNotes(content: string, notes: string): string {
-  const start = content.indexOf(HUMAN_NOTES_START);
-  if (start === -1) {
-    return content;
-  }
-
-  const notesStart = start + HUMAN_NOTES_START.length;
-  const end = content.indexOf(HUMAN_NOTES_END, notesStart);
-  if (end === -1) {
-    return content;
-  }
-
-  return (
-    content.slice(0, notesStart) +
-    notes +
-    content.slice(end)
-  );
+  const block = findNotesBlock(content);
+  return block ? content.slice(0, block.notesStart) + notes + content.slice(block.notesEnd) : content;
 }
 
 /**
@@ -99,6 +89,25 @@ export function preserveHumanNotes(content: string, notes: string): string {
 
   const suffix = content.endsWith('\n') ? '' : '\n';
   return `${content}${suffix}\n${HUMAN_NOTES_START}${notes}${HUMAN_NOTES_END}\n`;
+}
+
+/**
+ * Hash the text of a published page. The first notes block with its markers, the
+ * line-ending style and white space at the end of the file do not change the hash.
+ */
+export function hashPageText(content: string): string {
+  const block = findNotesBlock(content);
+  const text = block
+    ? content.slice(0, block.notesStart - HUMAN_NOTES_START.length) + content.slice(block.notesEnd + HUMAN_NOTES_END.length)
+    : content;
+  return createHash('sha256').update(text.replace(/\r\n?/g, '\n').trimEnd()).digest('hex');
+}
+
+/** Return true for a compiler page, also after publish replaced its frontmatter with a provenance block. */
+export function isGeneratedPage(content: string): boolean {
+  const state = detectPageState(content);
+  return state === 'generated' || state === 'mixed'
+    || /^\uFEFF?(?:> .*\r?\n)*> \*\*Page state:\*\* `(?:generated|mixed)`/.test(content);
 }
 
 function extractFrontmatter(content: string): string {
