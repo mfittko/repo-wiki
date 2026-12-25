@@ -719,6 +719,7 @@ The following baseline implementations are already shipped (regex/AST scaffold, 
 - TypeScript/JavaScript AST-backed metadata extraction for symbols, imports, exports, and framework surfaces (`src/extractors.ts`).
 - Framework route detection: Express, Fastify, Next.js, Hono, tRPC, GraphQL, and OpenAPI surfaces.
 - Python, Go, Rust, and Ruby import and symbol extraction (regex baseline).
+- Resolution of relative imports to repository files for JavaScript, TypeScript, and Python (`src/repository-analysis.ts`).
 - Test-to-source mapping (regex baseline).
 - Database migration and ORM model detection: Prisma, TypeORM, and Sequelize (path/regex baseline).
 
