@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
-compiled_at: "2026-12-25T10:21:02.126Z"
+source_commit: "7d7dcb5b75799b2380efbe437a06f311d08f776a"
+compiled_at: "2026-12-25T10:37:05.479Z"
 kind: "module"
 module: "Module page-ownership.ts"
 claim_status: "grounded"
@@ -25,12 +25,12 @@ Generated first-pass page for files grouped under Module page-ownership.ts. This
 
 ## Source files
 
-- [src/page-ownership.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/page-ownership.ts)
+- [src/page-ownership.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/src/page-ownership.ts)
 
 ## Related tests
 
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/compiler.test.ts)
-- [test/page-ownership.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/page-ownership.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/test/compiler.test.ts)
+- [test/page-ownership.test.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/test/page-ownership.test.ts)
 
 ## Related pages
 

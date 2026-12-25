@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
-compiled_at: "2026-12-25T10:21:02.126Z"
+source_commit: "7d7dcb5b75799b2380efbe437a06f311d08f776a"
+compiled_at: "2026-12-25T10:37:05.479Z"
 kind: "module"
 module: "Module search.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module search.ts. This should 
 
 ## Source files
 
-- [src/search.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/search.ts)
+- [src/search.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/src/search.ts)
 
 ## Related tests
 
-- [test/search.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/search.test.ts)
+- [test/search.test.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/test/search.test.ts)
 
 ## Related pages
 

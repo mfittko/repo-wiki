@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
-compiled_at: "2026-12-25T10:21:02.125Z"
+source_commit: "7d7dcb5b75799b2380efbe437a06f311d08f776a"
+compiled_at: "2026-12-25T10:37:05.479Z"
 kind: "module"
 module: "Module data-model-signals.ts"
 claim_status: "grounded"
@@ -25,7 +25,7 @@ Generated first-pass page for files grouped under Module data-model-signals.ts. 
 
 ## Source files
 
-- [src/data-model-signals.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/data-model-signals.ts)
+- [src/data-model-signals.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/src/data-model-signals.ts)
 
 ## Related pages
 

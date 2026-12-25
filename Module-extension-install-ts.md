@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
-compiled_at: "2026-12-25T10:21:02.126Z"
+source_commit: "7d7dcb5b75799b2380efbe437a06f311d08f776a"
+compiled_at: "2026-12-25T10:37:05.479Z"
 kind: "module"
 module: "Module extension-install.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module extension-install.ts. T
 
 ## Source files
 
-- [src/extension-install.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/extension-install.ts)
+- [src/extension-install.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/src/extension-install.ts)
 
 ## Related tests
 
-- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/extension.test.ts)
+- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/7d7dcb5b75799b2380efbe437a06f311d08f776a/test/extension.test.ts)
 
 ## Related pages
 
