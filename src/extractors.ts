@@ -246,10 +246,16 @@ export function extractRouteSurfaces(filePath: string, content: string, language
 
   for (const match of content.matchAll(callPattern)) {
     const target = match[1];
+    const framework = inferRouteFramework(target, targets);
+    // Maps and headers have the same call shape as routers: a missing route is better than a false one.
+    if (framework === 'unknown') {
+      continue;
+    }
+
     const handler = inferHandlerName(content, (match.index || 0) + match[0].length);
     pushRouteSurface(surfaces, seen, {
       kind: 'http-route',
-      framework: inferRouteFramework(target, targets),
+      framework,
       target,
       methods: [match[2].toUpperCase()],
       path: match[4],

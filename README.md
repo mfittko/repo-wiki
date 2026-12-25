@@ -24,7 +24,7 @@ Today the package includes:
 - bootstrap and incremental command flow (`incremental` is wired through the CLI, but scanning is still broad rather than diff-minimal)
 - JavaScript/TypeScript AST-backed extraction for imports, symbols, exports, and route-adjacent surfaces
 - regex/baseline extraction for Python, Go, Rust, and Ruby imports and symbols
-- route detection for Express, Fastify, NestJS, Hono, Koa, tRPC, GraphQL, OpenAPI, and file-based route handlers
+- route detection for Express, Fastify, NestJS, Hono, Koa, tRPC, GraphQL, OpenAPI, and file-based route handlers. Test files add no routes. A `name.get("text")` call counts only when the file declares `name` as a router, or when `name` contains `koa`, `fastify`, `router`, `app`, or `server`
 - migration/model detection for SQL-style migrations plus Prisma, TypeORM, Sequelize, and Mongoose-style model signals
 - test-to-source mapping, package-script extraction, CI command extraction, dependency-edge analysis, and environment-variable collection
 - documentation linting and a generated `Documentation-Debt-Report.md`

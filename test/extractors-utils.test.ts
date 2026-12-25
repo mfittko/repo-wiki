@@ -738,6 +738,19 @@ const resolvers = {
   assert.ok(names.includes('escaped'), 'escaped should be detected');
 });
 
+test('extractRouteSurfaces ignores method calls on maps and headers', () => {
+  const content = `
+const cache = new Map();
+cache.get("key");
+cache.delete('key');
+response.headers.get("content-type");
+app.get('/health', healthCheck);
+`;
+  assert.deepEqual(extractRouteSurfaces('src/feature.ts', content, 'TypeScript'), [
+    { kind: 'http-route', framework: 'http-server', target: 'app', methods: ['GET'], path: '/health', handler: 'healthCheck' }
+  ]);
+});
+
 test('extractRouteSurfaces handles Koa middleware with inline comments', () => {
   const content = `
 import Router from '@koa/router';

@@ -99,7 +99,7 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
       extractEnvironmentVariables(content, language),
       extractConfiguredEnvironmentVariables(file.relative, content)
     ) : [];
-    const routeSurfaces = contentAvailable ? extractRouteSurfaces(file.relative, content, language) : [];
+    const routeSurfaces = contentAvailable && kind !== 'test' ? extractRouteSurfaces(file.relative, content, language) : [];
     const migrationSurfaces = extractMigrationSurfaces(file.relative, language);
     const modelSurfaces = contentAvailable ? extractModelSurfaces(file.relative, content, language) : [];
     let runtimeHints: string[] = [];

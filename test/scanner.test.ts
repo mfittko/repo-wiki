@@ -137,6 +137,36 @@ test('scanRepository creates a manifest and source cards', async () => {
   }
 });
 
+test('scanRepository keeps routes from test files out of the scan result and the API page', async () => {
+  const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-test-routes-'));
+
+  try {
+    await fs.mkdir(path.join(repo, 'src'), { recursive: true });
+    await fs.mkdir(path.join(repo, 'test'), { recursive: true });
+    await fs.writeFile(path.join(repo, 'src', 'index.js'), "app.get('/from-source', handler);\n");
+    await fs.writeFile(path.join(repo, 'test', 'index.test.js'), "app.get('/from-test', handler);\n");
+
+    const out = path.join(repo, '.llmwiki', 'run');
+    const planFile = path.join(repo, '.llmwiki', 'plan.json');
+    const wikiDir = path.join(repo, '.llmwiki', 'wiki');
+    const { manifest } = await scanRepository({ mode: 'bootstrap', repoPath: repo, outDir: out });
+    assert.deepEqual(manifest.files.flatMap((file) => file.route_surfaces.map((route) => route.path)), ['/from-source']);
+    const testCard = manifest.files.find((file) => file.path === 'test/index.test.js');
+    assert.ok(testCard);
+    assert.equal(testCard.runtime_hints.includes('http-route'), false);
+    assert.equal(testCard.reasons.includes('api-surface'), false);
+
+    await createBootstrapPlan({ scanDir: out, outFile: planFile });
+    await compileWiki({ scanDir: out, planFile, wikiDir });
+    const apiPage = await fs.readFile(path.join(wikiDir, 'API-HTTP-Routes.md'), 'utf8');
+    assert.ok(apiPage.includes('/from-source'));
+    assert.equal(apiPage.includes('/from-test'), false);
+    assert.equal(apiPage.includes('test/index.test.js'), false);
+  } finally {
+    await fs.rm(repo, { recursive: true, force: true });
+  }
+});
+
 test('scanRepository hashes files even when content is skipped', async () => {
   const repo = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-large-hash-test-'));
 
