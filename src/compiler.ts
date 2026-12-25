@@ -1693,7 +1693,16 @@ function renderDocumentationDebtReport(manifest) {
   const allDocCommands: string[] = docs.flatMap((doc) => doc.validation?.commands || []);
   const uniqueDocCommands = [...new Set(allDocCommands)];
   const ciCommands: string[] = manifest.analysis?.ci_workflow_commands || [];
-  const classified = classifyDocumentedCommands(uniqueDocCommands, allPackageScripts, ciCommands);
+  const makeTargets: string[] = manifest.analysis?.make_targets || [];
+  const taskRunnerTargetSources: Array<{ target: string; runner: 'just' | 'taskfile' }> = manifest.analysis?.task_runner_target_sources || [];
+  const taskRunnerTargetsByRunner = {
+    just: [...new Set(taskRunnerTargetSources.filter((entry) => entry.runner === 'just').map((entry) => entry.target))],
+    taskfile: [...new Set(taskRunnerTargetSources.filter((entry) => entry.runner === 'taskfile').map((entry) => entry.target))]
+  };
+  const classified = classifyDocumentedCommands(uniqueDocCommands, allPackageScripts, ciCommands, {
+    makeTargets,
+    taskRunnerTargetsByRunner
+  });
   const validatedCmds = classified.filter((c) => c.status === 'validated');
   const missingCmds = classified.filter((c) => c.status === 'missing');
   const unvalidatedCmds = classified.filter((c) => c.status === 'unvalidated');
@@ -1733,6 +1742,8 @@ function renderDocumentationDebtReport(manifest) {
     ...docs.filter((doc) => doc.claims?.length && doc.status === 'unvalidated').map((doc) => `- \`${doc.path}\` - documentation claims have no validation signal.`),
     ...missingCmds.map((finding) => {
       if (finding.source === 'package_scripts') return `- \`${redactSensitiveText(finding.command)}\` - package script not found.`;
+      if (finding.source === 'makefile') return `- \`${redactSensitiveText(finding.command)}\` - Makefile target not found.`;
+      if (finding.source === 'task_runner') return `- \`${redactSensitiveText(finding.command)}\` - task-runner target not found.`;
       return `- \`${redactSensitiveText(finding.command)}\` - command reference not found.`;
     }),
     ...unvalidatedCmds.map((finding) => `- \`${redactSensitiveText(finding.command)}\` - command source unknown.`),
@@ -1753,6 +1764,8 @@ function renderDocumentationDebtReport(manifest) {
     const sourceLabels: Record<string, string> = {
       package_scripts: 'package.json',
       ci_workflow: 'CI workflow',
+      makefile: 'Makefile',
+      task_runner: 'Task runner'
     };
     const source = sourceLabels[c.source] || 'unknown';
     return tableRow([code(redactSensitiveText(c.command)), badge, source]);
