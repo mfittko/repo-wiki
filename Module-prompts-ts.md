@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
-compiled_at: "2026-12-25T10:15:38.685Z"
+source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
+compiled_at: "2026-12-25T10:21:02.126Z"
 kind: "module"
 module: "Module prompts.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module prompts.ts. This should
 
 ## Source files
 
-- [src/prompts.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/prompts.ts)
+- [src/prompts.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/prompts.ts)
 
 ## Related tests
 
-- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/llm-provider.test.ts)
+- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/llm-provider.test.ts)
 
 ## Related pages
 

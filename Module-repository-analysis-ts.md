@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
-compiled_at: "2026-12-25T10:15:38.685Z"
+source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
+compiled_at: "2026-12-25T10:21:02.126Z"
 kind: "module"
 module: "Module repository-analysis.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module repository-analysis.ts.
 
 ## Source files
 
-- [src/repository-analysis.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/repository-analysis.ts)
+- [src/repository-analysis.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/repository-analysis.ts)
 
 ## Related tests
 
-- [test/repository-analysis.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/repository-analysis.test.ts)
+- [test/repository-analysis.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/repository-analysis.test.ts)
 
 ## Related pages
 

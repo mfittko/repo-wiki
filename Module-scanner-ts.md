@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
-compiled_at: "2026-12-25T10:15:38.685Z"
+source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
+compiled_at: "2026-12-25T10:21:02.126Z"
 kind: "module"
 module: "Module scanner.ts"
 claim_status: "grounded"
@@ -25,15 +25,15 @@ Generated first-pass page for files grouped under Module scanner.ts. This should
 
 ## Source files
 
-- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/scanner.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/scanner.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/compiler-eval.test.ts)
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/docs-linter.test.ts)
-- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/extractors-go.test.ts)
-- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/extractors-rust.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/scanner.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/compiler-eval.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/docs-linter.test.ts)
+- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/extractors-go.test.ts)
+- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/extractors-rust.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/scanner.test.ts)
 
 ## Related pages
 

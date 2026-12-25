@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
-compiled_at: "2026-12-25T10:15:38.685Z"
+source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
+compiled_at: "2026-12-25T10:21:02.125Z"
 kind: "module"
 module: "Module utils"
 claim_status: "grounded"
@@ -25,15 +25,15 @@ Generated first-pass page for files grouped under Module utils. This should be r
 
 ## Source files
 
-- [src/utils/fs.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/utils/fs.ts)
-- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/utils/git.ts)
+- [src/utils/fs.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/utils/fs.ts)
+- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/utils/git.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/compiler-eval.test.ts)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/extractors-utils.test.ts)
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/review-context.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/scanner.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/compiler-eval.test.ts)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/extractors-utils.test.ts)
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/review-context.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/scanner.test.ts)
 
 ## Related pages
 

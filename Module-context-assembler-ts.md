@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
-compiled_at: "2026-12-25T10:15:38.685Z"
+source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
+compiled_at: "2026-12-25T10:21:02.125Z"
 kind: "module"
 module: "Module context-assembler.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module context-assembler.ts. T
 
 ## Source files
 
-- [src/context-assembler.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/context-assembler.ts)
+- [src/context-assembler.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/context-assembler.ts)
 
 ## Related tests
 
-- [test/context-assembler.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/context-assembler.test.ts)
+- [test/context-assembler.test.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/test/context-assembler.test.ts)
 
 ## Related pages
 

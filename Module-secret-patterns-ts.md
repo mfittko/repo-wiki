@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
-compiled_at: "2026-12-25T10:15:38.685Z"
+source_commit: "e5eae6b73201d4191832a92b849e92a06fa53d1b"
+compiled_at: "2026-12-25T10:21:02.126Z"
 kind: "module"
 module: "Module secret-patterns.ts"
 claim_status: "grounded"
@@ -25,7 +25,7 @@ Generated first-pass page for files grouped under Module secret-patterns.ts. Thi
 
 ## Source files
 
-- [src/secret-patterns.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/secret-patterns.ts)
+- [src/secret-patterns.ts](https://github.com/mfittko/repo-wiki/blob/e5eae6b73201d4191832a92b849e92a06fa53d1b/src/secret-patterns.ts)
 
 ## Related pages
 
