@@ -1791,7 +1791,54 @@ test('publishWiki keeps and reports remote entries that are not regular files', 
   assert.equal(await fs.readFile(path.join(outsideDir, 'Target.md'), 'utf8'), 'outside\n');
 }));
 
-test('publishWiki removes an unchanged page that is no longer produced and keeps one with a remote note', () => withRemote('github-wiki', async (wiki) => {
+test('publishWiki does not copy the target of a remote symlink into the Pages support files', () => withRemote('github-pages', async (wiki) => {
+  const outsideFile = path.join(wiki.tempDir, 'outside.md');
+  await fs.writeFile(outsideFile, '- [Secret](Secret)\n');
+  await wiki.writeLocal('Other.md', generatedPage('One.'));
+
+  // Navigation.md is the second source of the nav include, so it gets its own publish.
+  for (const links of [['Home.md', '_Sidebar.md'], ['Navigation.md']]) {
+    await wiki.editRemote((cloneDir) => Promise.all(links.map((file) => fs.symlink(outsideFile, path.join(cloneDir, file)))));
+    const files = await wiki.remoteFiles();
+    await wiki.publish();
+
+    const added = (await wiki.remoteFiles()).filter((file) => !files.includes(file));
+    assert.equal(added.includes('index.md') || added.includes('Navigation.md'), false);
+    assert.doesNotMatch(await wiki.readRemote('_includes/wiki_nav.html'), /Secret/);
+  }
+}));
+
+for (const [name, folder, replace] of [
+  ['is a symbolic link', 'site/docs', (entry: string) => fs.symlink('../other', entry)],
+  ['is a file', 'site/docs', (entry: string) => fs.writeFile(entry, 'a file\n')],
+  ['is a submodule', 'site/docs', async (entry: string) => {
+    await git(['init', entry]);
+    await git(['-c', 'user.name=person', '-c', 'user.email=person@example.com', 'commit', '--allow-empty', '-m', 'Module'], entry);
+  }],
+  ['is below a symbolic link', 'site',(entry: string) => fs.symlink('other', entry)]
+] as const) {
+  test(`publishWiki stops before a write when the publish folder ${name}`, () => withRemote('github-pages', async (wiki) => {
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+    await wiki.editRemote(async (cloneDir) => {
+      await fs.mkdir(path.join(cloneDir, 'other/docs'), { recursive: true });
+      await fs.writeFile(path.join(cloneDir, 'other/docs/keep.txt'), 'keep\n');
+      await fs.mkdir(path.dirname(path.join(cloneDir, folder)), { recursive: true });
+      await replace(path.join(cloneDir, folder));
+    });
+    const head = await wiki.remoteHead();
+
+    for (const dryRun of [true, false]) {
+      await assert.rejects(() => wiki.publish({ pagesPath: 'site/docs', dryRun }), (error: Error) => {
+        assert.ok(error.message.includes(`"${folder}" on the remote is a symbolic link or is not a folder`), error.message);
+        assert.doesNotMatch(error.message, /manifest/);
+        return true;
+      });
+    }
+    assert.equal(await wiki.remoteHead(), head);
+  }));
+}
+
+test('publishWiki removes an unchanged page that is no longer produced and keeps one with a remote note',() => withRemote('github-wiki', async (wiki) => {
   await wiki.writeLocal('Home.md', generatedPage('One.'));
   await wiki.writeLocal('Noted.md', generatedPage('One.'));
   await wiki.writeLocal('docs/Old [1].md', generatedPage('One.'));
@@ -1809,7 +1856,8 @@ test('publishWiki removes an unchanged page that is no longer produced and keeps
   assert.deepEqual((await wiki.publish()).kept, summary.kept);
 }));
 
-test('publishWiki publishes a page whose name changes only in case', () => withRemote('github-wiki', async (wiki) => {
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki publishes a page whose name changes only in case',() => withRemote('github-wiki', async (wiki) => {
   await wiki.writeLocal('Docs/Setup.md', generatedPage('One.'));
   await wiki.publish();
   await wiki.removeLocal('Docs');
@@ -1820,7 +1868,8 @@ test('publishWiki publishes a page whose name changes only in case', () => withR
   assert.match(await wiki.readRemote('docs/setup.md'), /Two\./);
 }));
 
-test('publishWiki does not mix two remote pages whose names differ only in case', () => withRemote('github-wiki', async (wiki) => {
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki does not mix two remote pages whose names differ only in case',() => withRemote('github-wiki', async (wiki) => {
   await wiki.writeLocal('Home.md', generatedPage('One.'));
   await wiki.publish();
   // Build the commit without a checkout, because the test file system can be case-insensitive.
@@ -1976,6 +2025,25 @@ test('publishWiki ignores manifest paths that are not tracked remote files', () 
   assert.deepEqual((await wiki.publish()).deleted, []);
   assert.equal(await fs.readFile(outsideFile, 'utf8'), 'Outside.\n');
   assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(MANIFEST))), ['Home.md']);
+}));
+
+test('publishWiki never deletes a file for a manifest path that is not normalized or leaves the publish folder', () => withRemote('github-pages', async (wiki) => {
+  const text = '# By hand\n';
+  const hash = hashPageText(text);
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.editRemote(async (cloneDir) => {
+    await fs.mkdir(path.join(cloneDir, 'docs'));
+    for (const file of ['README.md', 'docs/Absolute.md', 'docs/Dot.md']) {
+      await fs.writeFile(path.join(cloneDir, file), text);
+    }
+    await fs.writeFile(path.join(cloneDir, 'docs', MANIFEST), JSON.stringify({ '../README.md': hash, '/Absolute.md': hash, './Dot.md': hash }));
+  });
+
+  assert.deepEqual((await wiki.publish({ pagesPath: 'docs' })).deleted, []);
+  for (const file of ['README.md', 'docs/Absolute.md', 'docs/Dot.md']) {
+    assert.equal(await wiki.readRemote(file), text);
+  }
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(`docs/${MANIFEST}`))), ['Home.md']);
 }));
 
 test('publishWiki leaves the remote unchanged after a rejected push and completes on the next publish', () => withRemote('github-wiki', async (wiki) => {

@@ -294,6 +294,7 @@ const NOT_A_REGULAR_FILE = 'the remote entry, or a folder above it, is not a reg
 async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string, frontmatterPolicy: FrontmatterPolicy, isPages: boolean) {
   const toRemotePath = (file: string) => path.posix.join(pagesPath, file);
   const tracked = await listTrackedFiles(checkoutDir);
+  await assertRegularPublishFolder(checkoutDir, pagesPath, tracked);
   const entryKind = (file: string) => remoteEntryKind(checkoutDir, toRemotePath(file), tracked);
   const readRemote = (file: string) => fs.readFile(path.join(checkoutDir, toRemotePath(file)));
 
@@ -323,8 +324,8 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
     if (localPaths.has(file)) {
       continue;
     }
-    // Manifest paths are untrusted. Only a path that Git tracks reaches the file system.
-    if (!tracked.has(toRemotePath(file))) {
+    // Manifest paths are untrusted. Only a normalized path inside the publish folder that Git tracks reaches the file system.
+    if (path.posix.join('/', file) !== `/${file}` || !tracked.has(toRemotePath(file))) {
       hashes.delete(file);
       continue;
     }
@@ -436,18 +437,35 @@ async function listTrackedFiles(checkoutDir: string) {
   return tracked;
 }
 
+async function lstatOrNull(filePath: string) {
+  return fs.lstat(filePath).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT') {
+      return null;
+    }
+    throw error;
+  });
+}
+
+/** Stop when the publish folder, or a folder above it, is not a regular folder on the remote. */
+async function assertRegularPublishFolder(checkoutDir: string, pagesPath: string, tracked: Map<string, string>) {
+  const segments = pagesPath.split('/');
+  for (let count = 1; count <= segments.length; count++) {
+    const folder = segments.slice(0, count).join('/');
+    const stat = await lstatOrNull(path.join(checkoutDir, folder));
+    // Git tracks a submodule as an entry of its own. It never tracks a regular folder.
+    if (stat && (!stat.isDirectory() || tracked.has(folder))) {
+      throw new Error(`Cannot publish to "${pagesPath}": "${folder}" on the remote is a symbolic link or is not a folder. Replace it with a folder, or use another publish path.`);
+    }
+  }
+}
+
 /** Classify a remote path without following a symbolic link in it. */
 async function remoteEntryKind(checkoutDir: string, remotePath: string, tracked: Map<string, string>): Promise<'missing' | 'file' | 'link' | 'other'> {
   const segments = remotePath.split('/');
   for (let count = 1; count <= segments.length; count++) {
     const current = segments.slice(0, count).join('/');
     const isLast = count === segments.length;
-    const stat = await fs.lstat(path.join(checkoutDir, current)).catch((error: NodeJS.ErrnoException) => {
-      if (error.code === 'ENOENT') {
-        return null;
-      }
-      throw error;
-    });
+    const stat = await lstatOrNull(path.join(checkoutDir, current));
     if (!stat) {
       return 'missing';
     }
@@ -587,17 +605,22 @@ async function ensurePagesSiteSupport(siteRootDir: string, publishDir: string, p
   await ensurePagesMermaidSupport(siteRootDir, pagesPath);
 }
 
+/** A symbolic link does not count: its target can be outside the checkout. */
+async function isRegularFile(filePath: string) {
+  return (await lstatOrNull(filePath))?.isFile() ?? false;
+}
+
 async function ensurePagesEntryAndNavigation(publishDir: string) {
   const homePath = path.join(publishDir, 'Home.md');
   const indexPath = path.join(publishDir, 'index.md');
-  if ((await fs.access(homePath).then(() => true).catch(() => false)) && !(await fs.access(indexPath).then(() => true).catch(() => false))) {
+  if (await isRegularFile(homePath) && !(await fs.access(indexPath).then(() => true).catch(() => false))) {
     const homeContent = await fs.readFile(homePath, 'utf8');
     await fs.writeFile(indexPath, homeContent, 'utf8');
   }
 
   const sidebarPath = path.join(publishDir, '_Sidebar.md');
   const navigationPath = path.join(publishDir, 'Navigation.md');
-  if ((await fs.access(sidebarPath).then(() => true).catch(() => false)) && !(await fs.access(navigationPath).then(() => true).catch(() => false))) {
+  if (await isRegularFile(sidebarPath) && !(await fs.access(navigationPath).then(() => true).catch(() => false))) {
     const sidebarContent = await fs.readFile(sidebarPath, 'utf8');
     await fs.writeFile(navigationPath, rewritePagesNavigationLinks(sidebarContent), 'utf8');
   }
@@ -675,9 +698,9 @@ async function ensurePagesNavInclude(siteRootDir: string, publishDir: string) {
   const sidebarPath = path.join(publishDir, '_Sidebar.md');
   const navMdPath = path.join(publishDir, 'Navigation.md');
 
-  if ((await fs.access(sidebarPath).then(() => true).catch(() => false))) {
+  if (await isRegularFile(sidebarPath)) {
     navBody = parseSidebarToNavHtml(await fs.readFile(sidebarPath, 'utf8'));
-  } else if ((await fs.access(navMdPath).then(() => true).catch(() => false))) {
+  } else if (await isRegularFile(navMdPath)) {
     navBody = parseSidebarToNavHtml(await fs.readFile(navMdPath, 'utf8'));
   }
 
