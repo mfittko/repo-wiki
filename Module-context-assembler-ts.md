@@ -1,49 +1,41 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/context-assembler.ts"]
-compiled_at: "2024-06-01T00:00:00Z"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module context-assembler.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/context-assembler.ts"]
+page_state: "generated"
 ---
-
-# Module: context-assembler.ts
+# Module context-assembler.ts
 
 ## Purpose
 
-This module provides functionality to assemble and manage page context data structures in TypeScript. It exports several symbols related to constructing comprehensive page contexts, including assembling all page contexts or individual page contexts, handling page context budgets, and redacting sensitive information. The module appears to be a core part of source-level context assembly without external dependencies.
+Generated first-pass page for files grouped under Module context-assembler.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/context-assembler.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- **assembleAllPageContexts**: Function to assemble contexts for all pages.
-- **assemblePageContext**: Function to assemble the context for a single page.
-- **AssemblePageContextInput**: Input type/interface for assembling a page context.
-- **PageContext**: Type/interface representing the assembled page context.
-- **PageContextBudget**: Type/interface related to budgeting or limits within page contexts.
-- **PageContextPage**: Type/interface representing a page within the context.
-- **PageContextType**: Enum or type defining different page context types.
-- **redactSecretLikeText**: Utility function to redact text that resembles secrets or sensitive information.
-
-## Dependencies and imports
-
-- This module does not import any external modules or dependencies.
+- [src/context-assembler.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/context-assembler.ts)
 
 ## Related tests
 
-- No documentation or source cards indicate the presence of related test files or test suites for this module.
+- [test/context-assembler.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/context-assembler.test.ts)
 
-## Known gaps or open questions
+## Related pages
 
-- There is no explicit documentation or comments describing the detailed behavior or usage of the exported symbols.
-- The absence of related tests or test references leaves the coverage and reliability of the module unclear.
-- The source repository and commit information are unknown, limiting traceability.
-- The exact nature and structure of the page contexts and budgets are not detailed beyond their symbol names.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

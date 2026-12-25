@@ -1,50 +1,41 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/extension-install.ts"]
-compiled_at: "2024-06-01T00:00:00Z"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module extension-install.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/extension-install.ts"]
+page_state: "generated"
 ---
-
-# Module: extension-install.ts
+# Module extension-install.ts
 
 ## Purpose
 
-This module provides functionality related to installing extensions. It exports types and functions that facilitate the extension installation process, as indicated by the presence of `ExtensionInstallOptions` and `runExtensionInstall` symbols. The module is implemented in TypeScript and imports utilities from both internal and Node.js standard libraries.
+Generated first-pass page for files grouped under Module extension-install.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/extension-install.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- **ExtensionInstallOptions**: Likely a type or interface defining configuration options for installing an extension.
-- **runExtensionInstall**: A function that executes the extension installation process.
-
-## Dependencies and imports
-
-The module imports from the following sources:
-
-- `@mfittko/repo-wiki/extension`: An internal or third-party package related to repository wiki extensions.
-- Node.js built-in modules:
-  - `node:fs/promises`: For asynchronous filesystem operations.
-  - `node:os`: For operating system-related utility methods.
-  - `node:path`: For handling and transforming file paths.
-  - `node:url`: For URL resolution and parsing.
+- [src/extension-install.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/extension-install.ts)
 
 ## Related tests
 
-No documentation or source cards indicate the presence of related test files or test coverage for this module.
+- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/extension.test.ts)
 
-## Known gaps or open questions
+## Related pages
 
-- There is no explicit documentation or test coverage linked to this module.
-- The exact behavior and usage of `ExtensionInstallOptions` and `runExtensionInstall` are not detailed beyond their symbol names.
-- The source repository and commit SHA are unknown, limiting traceability.
-- The environment context or runtime assumptions for this module are not specified.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

@@ -1,52 +1,41 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/search.ts"]
-compiled_at: "2024-06-01T00:00:00Z"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module search.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/search.ts"]
+page_state: "generated"
 ---
-
-# Module `search.ts`
+# Module search.ts
 
 ## Purpose
 
-This module provides functionality related to building and querying a search index for a wiki or documentation system. It includes utilities to construct the search index, define default search directories, format search results, and perform search queries within the wiki content. The module is implemented in TypeScript and is designed to support efficient and structured search capabilities.
+Generated first-pass page for files grouped under Module search.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/search.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- **buildSearchIndex**: Function to build or update the search index from source content.
-- **defaultSearchDirForWiki**: Constant or function defining the default directory path used for searching wiki content.
-- **formatSearchResults**: Utility to format raw search results into a user-friendly or display-ready structure.
-- **SEARCH_INDEX_VERSION**: Version identifier for the search index format, useful for compatibility checks.
-- **searchIndex**: The main data structure or object representing the current search index.
-- **SearchIndex**: Type or interface defining the structure of the search index.
-- **SearchIndexEntry**: Type or interface representing individual entries within the search index.
-- **SearchResult**: Type or interface describing the structure of a search result.
-- **searchWiki**: Function to perform a search query against the wiki's search index.
-
-## Dependencies and imports
-
-- `./frontmatter.js`: Likely used for parsing or handling frontmatter metadata in source files.
-- `node:fs`: Node.js filesystem module, used for reading or writing files related to the search index or source content.
-- `node:path`: Node.js path module, used for handling file and directory paths.
+- [src/search.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/search.ts)
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are listed for this module.
+- [test/search.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/search.test.ts)
 
-## Known gaps or open questions
+## Related pages
 
-- There is no documentation or test coverage explicitly provided for this module.
-- The exact behavior and implementation details of the key functions and types are not described beyond their names and inferred roles.
-- The source repository and commit information are unknown, limiting traceability.
-- It is unclear how this module integrates with the broader system or how the search index is persisted or updated over time.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

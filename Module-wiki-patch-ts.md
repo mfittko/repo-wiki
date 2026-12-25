@@ -1,51 +1,41 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/wiki-patch.ts"]
-compiled_at: "2024-06-05T00:00:00Z"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module wiki-patch.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/wiki-patch.ts"]
+page_state: "generated"
 ---
-
 # Module wiki-patch.ts
 
 ## Purpose
 
-This module provides functionality related to parsing, validating, and synthesizing patches for wiki pages. It defines types and functions to handle wiki patch data structures, including error handling and frontmatter processing. The module appears to be a core source component for managing wiki content updates programmatically.
+Generated first-pass page for files grouped under Module wiki-patch.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/wiki-patch.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- **parseWikiPatch**: Function to parse a wiki patch from a given input.
-- **validateWikiPatch**: Function to validate the structure and content of a wiki patch.
-- **synthesizeWikiPage**: Function to synthesize or generate a wiki page from patch data.
-- **WikiPatch**: Type representing the structure of a wiki patch.
-- **WikiPatchError**: Error class for handling wiki patch related errors.
-- **WikiPatchFrontmatter**: Type representing the frontmatter metadata of a wiki patch.
-- **WikiPatchIssue**: Type or interface representing issues found in a wiki patch.
-- **SynthesizeOptions**: Options type for controlling the synthesis process.
-
-## Dependencies and imports
-
-- Imports from `./llm-provider.js`: likely related to language model or AI provider utilities.
-- Imports from `./secret-patterns.js`: likely related to pattern matching or secret detection utilities.
+- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/wiki-patch.ts)
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are listed for this module.
+- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/wiki-patch.test.ts)
 
-## Known gaps or open questions
+## Related pages
 
-- No documentation or usage examples are currently available.
-- The exact behavior and API details of the key functions are not described beyond symbol names.
-- The relationship between wiki patches and the broader wiki system is not detailed.
-- No information on error handling strategies beyond the presence of `WikiPatchError`.
-- No test coverage or test strategy is documented.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

@@ -1,48 +1,42 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/linter.ts"]
-compiled_at: "2024-06-05T00:00:00Z"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module linter.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/linter.ts"]
+page_state: "generated"
 ---
-
-# Module `linter.ts`
+# Module linter.ts
 
 ## Purpose
 
-This module provides linting functionality as indicated by the presence of the `lintWiki` symbol. It is implemented in TypeScript and serves as a source-level component within the codebase. The module likely performs linting operations on wiki content or related data structures, leveraging imported utilities and patterns.
+Generated first-pass page for files grouped under Module linter.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/linter.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- `lintWiki`: The primary exported symbol from this module, presumably the main function or object responsible for linting wiki content.
-
-## Dependencies and imports
-
-The module imports the following dependencies:
-
-- `./frontmatter.js`: Likely used for parsing or handling frontmatter metadata in wiki pages.
-- `./secret-patterns.js`: Possibly provides regex patterns or rules related to secrets detection or linting constraints.
-- `./wiki-graph.js`: May be used for analyzing or traversing wiki page relationships or structure.
-- `node:fs`: Node.js filesystem module, probably for reading or writing files during linting.
-- `node:path`: Node.js path module, likely for handling file paths and resolving locations.
+- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/linter.ts)
 
 ## Related tests
 
-No documentation or test cards are currently associated with this module, and no explicit test files or test-related symbols are indicated.
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/compiler.test.ts)
+- [test/linter.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/linter.test.ts)
 
-## Known gaps or open questions
+## Related pages
 
-- The exact behavior and API of `lintWiki` are not documented here.
-- There is no information about test coverage or usage examples.
-- The module's integration context within the larger system is not specified.
-- The repository remote URL and commit SHA are unknown, limiting traceability.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

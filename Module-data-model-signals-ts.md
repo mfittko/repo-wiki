@@ -1,41 +1,37 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/data-model-signals.ts"]
-compiled_at: "<ISO-8601 timestamp>"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module data-model-signals.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/data-model-signals.ts"]
+page_state: "generated"
 ---
-
-# Module: data-model-signals.ts
+# Module data-model-signals.ts
 
 ## Purpose
 
-This module provides functionality related to data model signals. It is implemented in TypeScript and contains the symbol `hasDataModelSignals`. The module appears to be a source-level component without external dependencies or environment-specific requirements.
+Generated first-pass page for files grouped under Module data-model-signals.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/data-model-signals.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- `hasDataModelSignals`: The primary exported symbol from this module. Details about its implementation or usage are contained within the source file.
+- [src/data-model-signals.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/data-model-signals.ts)
 
-## Dependencies and imports
+## Related pages
 
-- This module does not import any other modules or dependencies.
-
-## Related tests
-
-- No documentation or source cards indicate the presence of related tests for this module.
-
-## Known gaps or open questions
-
-- There is no documentation available describing the detailed behavior or usage scenarios of `hasDataModelSignals`.
-- The absence of related tests or examples leaves the practical application and integration context unclear.
-- Further exploration of the source code or repository context may be necessary to fully understand the module's role.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

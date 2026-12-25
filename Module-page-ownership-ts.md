@@ -1,45 +1,42 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
-page_state: "generated"
-source_paths: ["src/page-ownership.ts"]
-compiled_at: "2024-06-01T00:00:00Z"
+source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
+compiled_at: "2026-12-25T10:11:26.863Z"
 kind: "module"
-confidence: "medium"
-claim_status: "source-grounded"
+module: "Module page-ownership.ts"
+claim_status: "grounded"
+confidence: "high"
+source_paths: ["src/page-ownership.ts"]
+page_state: "generated"
 ---
-
-# Module: page-ownership.ts
+# Module page-ownership.ts
 
 ## Purpose
 
-This module provides functionality related to managing and preserving human-generated notes and page state within a system. It includes utilities to detect the current state of a page, extract human notes embedded in the page, inject new human notes, and preserve existing notes. The module is implemented in TypeScript and serves as a source-level component without external dependencies.
+Generated first-pass page for files grouped under Module page-ownership.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
 
-## Source file list
+## Signals
 
-- `src/page-ownership.ts`
+- Files: 1
+- Categories: source
+- Languages: TypeScript
+- Runtime hints: none
+- Reasons: source
 
-## Key symbols and entry points
+## Source files
 
-- **detectPageState**: Function to determine the current state of a page.
-- **extractHumanNotes**: Function to extract human-authored notes from a page.
-- **injectHumanNotes**: Function to insert or update human notes within a page.
-- **preserveHumanNotes**: Function to maintain existing human notes during page updates.
-- **PageState**: Likely a type or interface representing the state of a page.
-
-## Dependencies and imports
-
-- This module does not import any external modules or dependencies.
+- [src/page-ownership.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/page-ownership.ts)
 
 ## Related tests
 
-- No documentation or source cards indicate the presence of related tests for this module.
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/compiler.test.ts)
+- [test/page-ownership.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/page-ownership.test.ts)
 
-## Known gaps or open questions
+## Related pages
 
-- There is no explicit documentation or test coverage information available.
-- The exact structure and usage details of `PageState` are not described.
-- The module's integration context or how it interacts with other parts of the system is not specified.
+- [Dependency Map](Dependency-Map.html)
+- [Testing Strategy](Testing-Strategy.html)
+- [Open Questions](Open-Questions.html)
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->
