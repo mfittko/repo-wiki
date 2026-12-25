@@ -751,6 +751,31 @@ app.get('/health', healthCheck);
   ]);
 });
 
+test('extractRouteSurfaces finds routers declared with TypeScript annotations and generics', () => {
+  const declarations = [
+    ['const api = new Hono<{ Bindings: Env }>();', 'hono'],
+    ['const api: Hono<{ Bindings: Env; Variables: Map<string, string> }> = new Hono();', 'hono'],
+    ['const users: Router = Router();', 'express'],
+    ['const users: express.Router = express.Router();', 'express'],
+    ['const users = new express.Router();', 'express'],
+    ['const users = new Router<State>();', 'express'],
+    ['const api: Express = express();', 'express'],
+    ['const api: FastifyInstance = Fastify();', 'fastify'],
+    ['const api: Koa = new Koa<State, Context>();', 'koa'],
+    ['let cache: Map<string, string>\nconst users: Router<State> = Router();', 'express']
+  ];
+
+  for (const [declaration, framework] of declarations) {
+    const content = `${declaration}\ncache.get('key');\napi.get('/items', list);\nusers.get('/items', list);\n`;
+    const target = declaration.includes('api') ? 'api' : 'users';
+    assert.deepEqual(extractRouteSurfaces('src/feature.ts', content, 'TypeScript'), [
+      { kind: 'http-route', framework, target, methods: ['GET'], path: '/items', handler: 'list' }
+    ], declaration);
+  }
+
+  assert.deepEqual(extractRouteSurfaces('src/feature.ts', "const cache: Map<string, string> = new Map<string, string>();\ncache.get('key');\n", 'TypeScript'), []);
+});
+
 test('extractRouteSurfaces handles Koa middleware with inline comments', () => {
   const content = `
 import Router from '@koa/router';
