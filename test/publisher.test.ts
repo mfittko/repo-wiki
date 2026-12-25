@@ -5,6 +5,8 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
+import { applyFrontmatterPolicy } from '../src/frontmatter.js';
+import { hashPageText } from '../src/page-ownership.js';
 import { publishWiki, rewriteInternalWikiLinks } from '../src/publisher.js';
 
 const execFileAsync = promisify(execFile);
@@ -12,6 +14,34 @@ const execFileAsync = promisify(execFile);
 async function git(args: string[], cwd?: string) {
   return execFileAsync('git', args, cwd ? { cwd } : undefined);
 }
+
+/** Set environment variables for the duration of `run`. */
+async function withEnv(values: Record<string, string>, run: () => Promise<unknown>) {
+  const previous = Object.keys(values).map((key): [string, string | undefined] => [key, process.env[key]]);
+  Object.assign(process.env, values);
+  try {
+    await run();
+  } finally {
+    for (const [key, value] of previous) {
+      if (value === undefined) {
+        delete process.env[key];
+      } else {
+        process.env[key] = value;
+      }
+    }
+  }
+}
+
+/** Git resolves each https remote to a local path that does not exist, so no dry run reads the network. */
+const LOCAL_HTTPS_REMOTES = {
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: `url.${path.join(os.tmpdir(), 'repo-wiki-no-such-remote')}/.insteadOf`,
+  GIT_CONFIG_VALUE_0: 'https://'
+};
+
+// A remote in the environment of the developer must not reach the tests.
+delete process.env.LLMWIKI_PUBLISH_REMOTE;
+delete process.env.GITHUB_WIKI_REMOTE;
 
 async function fileExists(filePath: string) {
   try {
@@ -44,7 +74,7 @@ function legacyGeneratedPagesLayout() {
 `;
 }
 
-test('publishWiki redacts credential-bearing remotes in dry-run summaries', async () => {
+test('publishWiki redacts credential-bearing remotes in dry-run summaries', () => withEnv(LOCAL_HTTPS_REMOTES, async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
 
@@ -74,7 +104,7 @@ test('publishWiki redacts credential-bearing remotes in dry-run summaries', asyn
   } finally {
     await fs.rm(tempDir, { recursive: true, force: true });
   }
-});
+}));
 
 test('publishWiki rethrows non-fallback clone errors with credential-bearing remotes redacted', async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
@@ -197,7 +227,7 @@ test('publishWiki renders a provenance block for github-wiki by default', async 
   }
 });
 
-test('publishWiki removes checkout files deleted from the local wiki', async () => {
+test('publishWiki removes generated pages deleted from the local wiki', async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
   const remoteDir = path.join(tempDir, 'remote.git');
@@ -206,7 +236,7 @@ test('publishWiki removes checkout files deleted from the local wiki', async () 
   try {
     await fs.mkdir(wikiDir, { recursive: true });
     await fs.writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
-    await fs.writeFile(path.join(wikiDir, 'Removed.md'), '# Remove me\n', 'utf8');
+    await fs.writeFile(path.join(wikiDir, 'Removed.md'), '---\nsource_commit: "abc123"\n---\n# Remove me\n', 'utf8');
     await git(['init', '--bare', remoteDir]);
 
     const firstPublish = await publishWiki({
@@ -353,7 +383,7 @@ test('publishWiki skipped-no-remote guidance mentions supported wiki remote envi
   }
 });
 
-test('publishWiki resolves target-specific remote environment variables', async () => {
+test('publishWiki resolves target-specific remote environment variables', () => withEnv(LOCAL_HTTPS_REMOTES, async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
   const previousPublishRemote = process.env.LLMWIKI_PUBLISH_REMOTE;
@@ -402,7 +432,7 @@ test('publishWiki resolves target-specific remote environment variables', async 
     }
     await fs.rm(tempDir, { recursive: true, force: true });
   }
-});
+}));
 
 test('publishWiki publishes github-pages output into configured path and preserves frontmatter by default', async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
@@ -675,7 +705,7 @@ test('publishWiki rejects unsafe github-pages publish paths', async () => {
   }
 });
 
-test('publishWiki preserves non-markdown files under github-pages publish path', async () => {
+test('publishWiki preserves existing files under github-pages publish path', async () => {
   const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
   const remoteDir = path.join(tempDir, 'remote.git');
@@ -691,7 +721,7 @@ test('publishWiki preserves non-markdown files under github-pages publish path',
     await git(['config', 'user.email', 'repo-wiki-test@example.com'], seedDir);
     await fs.mkdir(path.join(seedDir, 'docs', 'assets'), { recursive: true });
     await fs.mkdir(path.join(seedDir, '_layouts'), { recursive: true });
-    await fs.writeFile(path.join(seedDir, 'docs', 'Old.md'), '# Old generated page\n', 'utf8');
+    await fs.writeFile(path.join(seedDir, 'docs', 'Old.md'), '# Old page\n', 'utf8');
     await fs.writeFile(path.join(seedDir, 'docs', 'index.md'), '# Existing index\n', 'utf8');
     await fs.writeFile(path.join(seedDir, 'docs', 'Navigation.md'), '# Existing navigation\n', 'utf8');
     await fs.writeFile(path.join(seedDir, 'docs', 'assets', 'logo.txt'), 'keep asset\n', 'utf8');
@@ -715,7 +745,7 @@ test('publishWiki preserves non-markdown files under github-pages publish path',
 
     await git(['clone', '--branch', 'gh-pages', remoteDir, checkoutDir]);
     assert.equal(await fs.readFile(path.join(checkoutDir, 'docs', 'Home.md'), 'utf8'), '# New home\n');
-    assert.equal(await fileExists(path.join(checkoutDir, 'docs', 'Old.md')), false);
+    assert.equal(await fs.readFile(path.join(checkoutDir, 'docs', 'Old.md'), 'utf8'), '# Old page\n');
     assert.equal(await fs.readFile(path.join(checkoutDir, 'docs', 'index.md'), 'utf8'), '# Existing index\n');
     assert.equal(await fs.readFile(path.join(checkoutDir, 'docs', 'Navigation.md'), 'utf8'), '# Existing navigation\n');
     assert.equal(await fs.readFile(path.join(checkoutDir, 'docs', 'assets', 'logo.txt'), 'utf8'), 'keep asset\n');
@@ -1226,7 +1256,7 @@ test('publishWiki regenerates repo-wiki-generated support files on subsequent pu
   try {
     await fs.mkdir(wikiDir, { recursive: true });
     await fs.writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
-    await fs.writeFile(path.join(wikiDir, '_Sidebar.md'), '## Nav\n- [Home](Home)\n', 'utf8');
+    await fs.writeFile(path.join(wikiDir, '_Sidebar.md'), '---\nsource_commit: "abc123"\n---\n## Nav\n- [Home](Home)\n', 'utf8');
     await git(['init', '--bare', remoteDir]);
 
     // First publish
@@ -1239,7 +1269,7 @@ test('publishWiki regenerates repo-wiki-generated support files on subsequent pu
     });
 
     // Update sidebar
-    await fs.writeFile(path.join(wikiDir, '_Sidebar.md'), '## Nav\n- [Home](Home)\n- [Architecture](Architecture)\n', 'utf8');
+    await fs.writeFile(path.join(wikiDir, '_Sidebar.md'), '---\nsource_commit: "abc123"\n---\n## Nav\n- [Home](Home)\n- [Architecture](Architecture)\n', 'utf8');
 
     // Second publish — generated nav should reflect the updated sidebar
     await publishWiki({
@@ -1500,3 +1530,858 @@ test('publishWiki unsafe sidebar href is sanitized to # in wiki_nav.html', async
     await fs.rm(tempDir, { recursive: true, force: true });
   }
 });
+
+// ---------------------------------------------------------------------------
+// Remote content that publish must keep
+// ---------------------------------------------------------------------------
+
+const MANIFEST = '.repo-wiki-manifest.json';
+const EMPTY_NOTES = '<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->';
+
+function notesBlock(notes: string) {
+  return `<!-- HUMAN_NOTES_START -->\n${notes}\n<!-- HUMAN_NOTES_END -->`;
+}
+
+function generatedPage(body: string, notes = EMPTY_NOTES) {
+  return `---\nsource_repo: "owner/repo"\nsource_commit: "abc1234"\npage_state: "generated"\n---\n# Page\n\n${body}\n\n${notes}\n`;
+}
+
+type PublishResult = Awaited<ReturnType<typeof publishWiki>>;
+
+/** Give `run` a local wiki folder and a local bare repository as the remote. */
+async function withRemote(target: 'github-wiki' | 'github-pages', run: (wiki: {
+  tempDir: string;
+  wikiDir: string;
+  remoteDir: string;
+  writeLocal: (file: string, content: string) => Promise<void>;
+  removeLocal: (file: string) => Promise<void>;
+  publish: (options?: Parameters<typeof publishWiki>[0]) => Promise<PublishResult['summary']>;
+  /** Commit a change from another clone, as a person who edits the wiki. */
+  editRemote: (change: (cloneDir: string) => Promise<unknown>, message?: string, email?: string) => Promise<void>;
+  replaceRemote: (file: string, from: string, to: string) => Promise<void>;
+  readRemote: (file: string) => Promise<string>;
+  remoteFiles: () => Promise<string[]>;
+  remoteHead: () => Promise<string>;
+}) => Promise<void>) {
+  const tempDir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publisher-test-'));
+  const wikiDir = path.join(tempDir, 'wiki');
+  const remoteDir = path.join(tempDir, 'remote.git');
+  const branch = target === 'github-pages' ? 'gh-pages' : 'master';
+  let clones = 0;
+
+  const editRemote = async (change: (cloneDir: string) => Promise<unknown>, message = 'Edit the wiki by hand', email = 'person@example.com') => {
+    const cloneDir = path.join(tempDir, `edit-${clones++}`);
+    await git(['clone', remoteDir, cloneDir]);
+    await change(cloneDir);
+    await git(['add', '-A'], cloneDir);
+    await git(['-c', 'user.name=person', '-c', `user.email=${email}`, 'commit', '-m', message], cloneDir);
+    await git(['push', 'origin', `HEAD:${branch}`], cloneDir);
+  };
+
+  try {
+    await fs.mkdir(wikiDir, { recursive: true });
+    await git(['init', '--bare', `--initial-branch=${branch}`, remoteDir]);
+    await run({
+      tempDir,
+      wikiDir,
+      remoteDir,
+      writeLocal: async (file, content) => {
+        await fs.mkdir(path.dirname(path.join(wikiDir, file)), { recursive: true });
+        await fs.writeFile(path.join(wikiDir, file), content, 'utf8');
+      },
+      removeLocal: (file) => fs.rm(path.join(wikiDir, file), { recursive: true }),
+      publish: async (options = {}) => (await publishWiki({ wikiDir, remote: remoteDir, target, ...options })).summary,
+      editRemote,
+      replaceRemote: (file, from, to) => editRemote(async (cloneDir) => {
+        const content = await fs.readFile(path.join(cloneDir, file), 'utf8');
+        assert.ok(content.includes(from), `${file} contains the text to replace`);
+        await fs.writeFile(path.join(cloneDir, file), content.replace(from, () => to), 'utf8');
+      }),
+      readRemote: async (file) => (await git(['show', `${branch}:${file}`], remoteDir)).stdout,
+      remoteFiles: async () => (await git(['ls-tree', '-r', '--name-only', branch], remoteDir)).stdout.trim().split('\n'),
+      remoteHead: async () => (await git(['rev-parse', branch], remoteDir)).stdout.trim()
+    });
+  } finally {
+    await fs.rm(tempDir, { recursive: true, force: true });
+  }
+}
+
+function keptPaths(summary: PublishResult['summary']) {
+  return summary.kept!.map((entry) => entry.path);
+}
+
+for (const target of ['github-wiki', 'github-pages'] as const) {
+  test(`publishWiki keeps a hand-written page and an image on a ${target} remote`, () => withRemote(target, async (wiki) => {
+    const image = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0xff, 0x00]);
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+    await wiki.publish();
+    await wiki.editRemote(async (cloneDir) => {
+      await fs.writeFile(path.join(cloneDir, 'Hand-Written.md'), '# By hand\n');
+      await fs.writeFile(path.join(cloneDir, 'photo.png'), image);
+    });
+    await wiki.writeLocal('Home.md', generatedPage('Two.'));
+
+    const summary = await wiki.publish();
+
+    assert.equal(summary.status, 'published');
+    assert.equal(summary.manifest, 'found');
+    assert.deepEqual(summary.deleted, []);
+    assert.deepEqual(summary.kept, []);
+    assert.match(await wiki.readRemote('Home.md'), /Two\./);
+    assert.equal(await wiki.readRemote('Hand-Written.md'), '# By hand\n');
+    const checkoutDir = path.join(wiki.tempDir, 'checkout');
+    await git(['clone', wiki.remoteDir, checkoutDir]);
+    assert.deepEqual(await fs.readFile(path.join(checkoutDir, 'photo.png')), image);
+  }));
+
+  test(`publishWiki keeps remote notes and publishes new generated text to ${target}`, () => withRemote(target, async (wiki) => {
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+    await wiki.writeLocal('No-Block.md', generatedPage('One.', ''));
+    await wiki.publish();
+    // `$&` and a bare wiki link must stay as the person wrote them.
+    const notes = notesBlock('Call $& first, see [Runbook](Runbook).');
+    await wiki.replaceRemote('Home.md', EMPTY_NOTES, notes);
+    await wiki.editRemote((cloneDir) => fs.appendFile(path.join(cloneDir, 'No-Block.md'), `\n${notes}\n`));
+    await wiki.writeLocal('Home.md', generatedPage('Two.'));
+    await wiki.writeLocal('No-Block.md', generatedPage('Two.', ''));
+
+    const summary = await wiki.publish();
+
+    assert.deepEqual(summary.kept, []);
+    for (const file of ['Home.md', 'No-Block.md']) {
+      const published = await wiki.readRemote(file);
+      assert.match(published, /Two\./);
+      assert.doesNotMatch(published, /One\./);
+      assert.ok(published.includes(notes));
+    }
+    assert.equal((await wiki.publish()).status, 'no-changes');
+  }));
+}
+
+test('publishWiki keeps the remote notes and reports the page when local notes differ', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.', notesBlock('Local note.')));
+  await wiki.publish();
+  await wiki.replaceRemote('Home.md', 'Local note.', 'Remote note.');
+  await wiki.writeLocal('Home.md', generatedPage('Two.', notesBlock('Local note.')));
+
+  const summary = await wiki.publish();
+
+  assert.deepEqual(summary.kept, [{ path: 'Home.md', reason: 'remote notes replaced different local notes' }]);
+  const published = await wiki.readRemote('Home.md');
+  assert.match(published, /Two\./);
+  assert.match(published, /Remote note\./);
+  assert.doesNotMatch(published, /Local note\./);
+  const next = await wiki.publish();
+  assert.equal(next.status, 'no-changes');
+  assert.deepEqual(next.kept, summary.kept);
+}));
+
+test('publishWiki does not overwrite or delete a page with changed text, and reports it on each publish', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Bytes.md', generatedPage('One.', notesBlock('Note')));
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.writeLocal('Old.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Home.md', 'One.', 'One. A person wrote this.');
+  await wiki.replaceRemote('Old.md', 'One.', 'One. A person wrote this.');
+  // Notes that are not valid UTF-8 cannot be copied without damage.
+  await wiki.editRemote(async (cloneDir) => {
+    const file = path.join(cloneDir, 'Bytes.md');
+    const content = await fs.readFile(file, 'utf8');
+    await fs.writeFile(file, Buffer.from(content.replace('Note\n', 'Not\u00e9\n'), 'latin1'));
+  });
+  await wiki.writeLocal('Bytes.md', generatedPage('Two.'));
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  await wiki.removeLocal('Old.md');
+  const manifest = await wiki.readRemote(MANIFEST);
+
+  const summary = await wiki.publish();
+
+  assert.deepEqual(summary.deleted, []);
+  assert.deepEqual(summary.kept, ['Old.md', 'Bytes.md', 'Home.md'].map((file) => ({ path: file, reason: 'text changed on the remote' })));
+  assert.match(await wiki.readRemote('Home.md'), /A person wrote this\./);
+  assert.match(await wiki.readRemote('Old.md'), /A person wrote this\./);
+  assert.equal(await wiki.readRemote(MANIFEST), manifest);
+  assert.deepEqual((await wiki.publish()).kept, summary.kept);
+}));
+
+test('publishWiki writes a kept page again after a person deletes the remote page', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.writeLocal('Gone.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Home.md', 'One.', 'Changed.');
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  assert.deepEqual(keptPaths(await wiki.publish()), ['Home.md']);
+  await wiki.editRemote((cloneDir) => Promise.all(['Home.md', 'Gone.md'].map((file) => fs.rm(path.join(cloneDir, file)))));
+  await wiki.removeLocal('Gone.md');
+
+  const summary = await wiki.publish();
+
+  assert.deepEqual(summary.kept, []);
+  assert.deepEqual(summary.deleted, []);
+  assert.match(await wiki.readRemote('Home.md'), /Two\./);
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(MANIFEST))), ['Home.md']);
+  await wiki.writeLocal('Home.md', generatedPage('Three.'));
+  assert.deepEqual((await wiki.publish()).kept, []);
+  assert.match(await wiki.readRemote('Home.md'), /Three\./);
+}));
+
+test('publishWiki does not overwrite a remote page that a person marked human-owned', () => withRemote('github-pages', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Home.md', 'page_state: "generated"', 'page_state: "human-owned"');
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+
+  assert.deepEqual(keptPaths(await wiki.publish()), ['Home.md']);
+  assert.match(await wiki.readRemote('Home.md'), /human-owned[^]*One\./);
+}));
+
+for (const withManifest of [true, false]) {
+  test(`publishWiki does not overwrite a hand-written page with the name of a generated page ${withManifest ? 'with' : 'without'} a manifest`, () => withRemote('github-wiki', async (wiki) => {
+    if (withManifest) {
+      await wiki.writeLocal('Other.md', generatedPage('One.'));
+      await wiki.publish();
+    }
+    await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, 'Home.md'), '# By hand\n'));
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+
+    const summary = await wiki.publish();
+
+    assert.equal(summary.manifest, withManifest ? 'found' : 'missing');
+    assert.deepEqual(keptPaths(summary), ['Home.md']);
+    assert.equal(await wiki.readRemote('Home.md'), '# By hand\n');
+    assert.equal('Home.md' in JSON.parse(await wiki.readRemote(MANIFEST)), false);
+    assert.deepEqual(keptPaths(await wiki.publish()), ['Home.md']);
+  }));
+}
+
+test('publishWiki keeps and reports remote entries that are not regular files', () => withRemote('github-pages', async (wiki) => {
+  const outsideDir = path.join(wiki.tempDir, 'outside');
+  await fs.mkdir(outsideDir);
+  await fs.writeFile(path.join(outsideDir, 'Target.md'), 'outside\n');
+  for (const file of ['Folder.md', 'Link.md', 'Old-Link.md', 'file/Page.md', 'linked/Page.md', 'module/Page.md']) {
+    await wiki.writeLocal(file, generatedPage('One.'));
+  }
+  await fs.symlink('Link.md', path.join(wiki.wikiDir, 'alias'));
+  await wiki.publish();
+  await wiki.editRemote(async (cloneDir) => {
+    for (const entry of ['Folder.md', 'Link.md', 'Old-Link.md', 'file', 'linked', 'module']) {
+      await fs.rm(path.join(cloneDir, entry), { recursive: true });
+    }
+    await fs.mkdir(path.join(cloneDir, 'Folder.md'));
+    await fs.writeFile(path.join(cloneDir, 'Folder.md', 'keep.txt'), 'keep\n');
+    await fs.symlink(path.join(outsideDir, 'Target.md'), path.join(cloneDir, 'Link.md'));
+    await fs.symlink(path.join(outsideDir, 'Target.md'), path.join(cloneDir, 'Old-Link.md'));
+    await fs.writeFile(path.join(cloneDir, 'file'), 'a file\n');
+    await fs.symlink(outsideDir, path.join(cloneDir, 'linked'));
+    // Git records the nested clone as a submodule only when no file below `module` is tracked.
+    await git(['rm', '-r', '-q', '--cached', 'module'], cloneDir);
+    await git(['clone', wiki.remoteDir, path.join(cloneDir, 'module')]);
+  });
+  await wiki.removeLocal('Old-Link.md');
+  const files = await wiki.remoteFiles();
+
+  const summary = await wiki.publish();
+
+  // The `alias` link is identical on both sides, so the summary does not list it.
+  assert.deepEqual(keptPaths(summary), ['Old-Link.md', 'Folder.md', 'Link.md', 'file/Page.md', 'linked/Page.md', 'module/Page.md']);
+  assert.ok(summary.kept!.every((entry) => entry.reason.includes('not a regular file')));
+  assert.deepEqual(summary.deleted, []);
+  assert.deepEqual(await wiki.remoteFiles(), files);
+  assert.deepEqual(await fs.readdir(outsideDir), ['Target.md']);
+  assert.equal(await fs.readFile(path.join(outsideDir, 'Target.md'), 'utf8'), 'outside\n');
+}));
+
+test('publishWiki keeps the manifest entry of a removed page while another remote entry takes its path', () => withRemote('github-pages', async (wiki) => {
+  const blocked = ['Old.md', 'file/Page.md', 'linked/Page.md', 'module/Page.md'];
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  for (const file of [...blocked, 'Gone.md']) {
+    await wiki.writeLocal(file, generatedPage('One.'));
+  }
+  await wiki.publish({ pagesPath: 'docs' });
+  const oldPage = await wiki.readRemote('docs/Old.md');
+  await wiki.editRemote(async (cloneDir) => {
+    const docsDir = path.join(cloneDir, 'docs');
+    for (const entry of ['Old.md', 'file', 'linked', 'module', 'Gone.md']) {
+      await fs.rm(path.join(docsDir, entry), { recursive: true });
+    }
+    await fs.mkdir(path.join(docsDir, 'Old.md'));
+    await fs.writeFile(path.join(docsDir, 'Old.md', 'keep.txt'), 'keep\n');
+    await fs.writeFile(path.join(docsDir, 'file'), 'a file\n');
+    await fs.symlink('Old.md', path.join(docsDir, 'linked'));
+    // Git records the nested clone as a submodule only when no file below `module` is tracked.
+    await git(['rm', '-r', '-q', '--cached', 'docs/module'], cloneDir);
+    await git(['clone', wiki.remoteDir, path.join(docsDir, 'module')]);
+  });
+  for (const file of [...blocked, 'Gone.md']) {
+    await wiki.removeLocal(file);
+  }
+  const files = await wiki.remoteFiles();
+
+  // The second publish proves that the entries stay in the manifest.
+  for (let count = 0; count < 2; count++) {
+    const summary = await wiki.publish({ pagesPath: 'docs' });
+    assert.deepEqual(keptPaths(summary), blocked);
+    assert.ok(summary.kept!.every((entry) => entry.reason.includes('not a regular file')));
+    assert.deepEqual(summary.deleted, []);
+    assert.deepEqual(await wiki.remoteFiles(), files);
+    assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(`docs/${MANIFEST}`))), ['Home.md', ...blocked]);
+  }
+
+  // The retained hash lets publish delete the page after a person restores it.
+  await wiki.editRemote(async (cloneDir) => {
+    await fs.rm(path.join(cloneDir, 'docs', 'Old.md'), { recursive: true });
+    await fs.writeFile(path.join(cloneDir, 'docs', 'Old.md'), oldPage);
+  });
+  assert.deepEqual((await wiki.publish({ pagesPath: 'docs' })).deleted, ['Old.md']);
+}));
+
+test('publishWiki does not copy the target of a remote symlink into the Pages support files',() => withRemote('github-pages', async (wiki) => {
+  const outsideFile = path.join(wiki.tempDir, 'outside.md');
+  await fs.writeFile(outsideFile, '- [Secret](Secret)\n');
+  await wiki.writeLocal('Other.md', generatedPage('One.'));
+
+  // Navigation.md is the second source of the nav include, so it gets its own publish.
+  for (const links of [['Home.md', '_Sidebar.md'], ['Navigation.md']]) {
+    await wiki.editRemote((cloneDir) => Promise.all(links.map((file) => fs.symlink(outsideFile, path.join(cloneDir, file)))));
+    const files = await wiki.remoteFiles();
+    await wiki.publish();
+
+    const added = (await wiki.remoteFiles()).filter((file) => !files.includes(file));
+    assert.equal(added.includes('index.md') || added.includes('Navigation.md'), false);
+    assert.doesNotMatch(await wiki.readRemote('_includes/wiki_nav.html'), /Secret/);
+  }
+}));
+
+test('publishWiki writes no Pages support file through a remote symlink', () => withRemote('github-pages', async (wiki) => {
+  const outsideDir = path.join(wiki.tempDir, 'outside');
+  await fs.mkdir(outsideDir);
+  await wiki.writeLocal('Other.md', generatedPage('One.'));
+  const fileLinks = ['index.md', 'Navigation.md', '_config.yml', '_layouts/repo-wiki.html', '_includes/wiki_nav.html'];
+
+  for (const links of [fileLinks, ['_layouts', '_includes']]) {
+    await wiki.editRemote(async (cloneDir) => {
+      await fs.writeFile(path.join(cloneDir, 'Home.md'), '# By hand\n');
+      await fs.writeFile(path.join(cloneDir, '_Sidebar.md'), '- [Other](Other)\n');
+      for (const link of links) {
+        await fs.rm(path.join(cloneDir, link), { recursive: true, force: true });
+        await fs.mkdir(path.dirname(path.join(cloneDir, link)), { recursive: true });
+        await fs.symlink(links === fileLinks ? path.join(outsideDir, path.basename(link)) : outsideDir, path.join(cloneDir, link));
+      }
+    });
+
+    for (const dryRun of [true, false]) {
+      await wiki.publish({ dryRun });
+      assert.deepEqual(await fs.readdir(outsideDir), []);
+    }
+    for (const link of links) {
+      assert.match((await git(['ls-tree', 'gh-pages', link], wiki.remoteDir)).stdout, /^120000 /, link);
+    }
+  }
+}));
+
+test('publishWiki does not report an unchanged file when Git converts line endings', () => withEnv({
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'core.autocrlf',
+  GIT_CONFIG_VALUE_0: 'true'
+}, () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Lf.md', '# Team\n\nOne.\n');
+  await wiki.writeLocal('Crlf.md', '# Team\r\n\r\nOne.\r\n');
+  await wiki.publish();
+
+  const unchanged = await wiki.publish();
+  assert.equal(unchanged.status, 'no-changes');
+  assert.deepEqual(unchanged.kept, []);
+
+  await wiki.writeLocal('Lf.md', '# Team\n\nTwo.\n');
+  assert.deepEqual(keptPaths(await wiki.publish()), ['Lf.md']);
+})));
+
+test('publishWiki commits an ignored generated page and no other ignored file', () => withRemote('github-pages', async (wiki) => {
+  await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, '.gitignore'), 'Build*\n.*\n!.gitignore\n'));
+  await wiki.writeLocal('Build-Test-and-Run.md', generatedPage('One.'));
+  await wiki.writeLocal('.private', 'private\n');
+
+  assert.equal((await wiki.publish()).status, 'published');
+
+  assert.equal((await wiki.remoteFiles()).includes('.private'), false);
+  assert.match(await wiki.readRemote('Build-Test-and-Run.md'), /One\./);
+  assert.ok(JSON.parse(await wiki.readRemote(MANIFEST))['Build-Test-and-Run.md']);
+  assert.equal((await wiki.publish()).status, 'no-changes');
+}));
+
+test('publishWiki without a manifest keeps a generated page with invalid UTF-8', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  await wiki.editRemote((cloneDir) => fs.writeFile(
+    path.join(cloneDir, 'Home.md'),
+    Buffer.concat([Buffer.from(generatedPage('One.')), Buffer.from([0xff, 0x0a])])
+  ), 'Compile repository wiki 2026-01-01T00:00:00.000Z');
+
+  const summary = await wiki.publish();
+
+  assert.deepEqual(keptPaths(summary), ['Home.md']);
+  assert.match(await wiki.readRemote('Home.md'), /One\./);
+}));
+
+for (const [name, folder, replace] of [
+  ['is a symbolic link', 'site/docs', (entry: string) => fs.symlink('../other', entry)],
+  ['is a file', 'site/docs', (entry: string) => fs.writeFile(entry, 'a file\n')],
+  ['is a submodule', 'site/docs', async (entry: string) => {
+    await git(['init', entry]);
+    await git(['-c', 'user.name=person', '-c', 'user.email=person@example.com', 'commit', '--allow-empty', '-m', 'Module'], entry);
+  }],
+  ['is below a symbolic link', 'site',(entry: string) => fs.symlink('other', entry)]
+] as const) {
+  test(`publishWiki stops before a write when the publish folder ${name}`, () => withRemote('github-pages', async (wiki) => {
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+    await wiki.editRemote(async (cloneDir) => {
+      await fs.mkdir(path.join(cloneDir, 'other/docs'), { recursive: true });
+      await fs.writeFile(path.join(cloneDir, 'other/docs/keep.txt'), 'keep\n');
+      await fs.mkdir(path.dirname(path.join(cloneDir, folder)), { recursive: true });
+      await replace(path.join(cloneDir, folder));
+    });
+    const head = await wiki.remoteHead();
+
+    for (const dryRun of [true, false]) {
+      await assert.rejects(() => wiki.publish({ pagesPath: 'site/docs', dryRun }), (error: Error) => {
+        assert.ok(error.message.includes(`"${folder}" on the remote is a symbolic link or is not a folder`), error.message);
+        assert.doesNotMatch(error.message, /manifest/);
+        return true;
+      });
+    }
+    assert.equal(await wiki.remoteHead(), head);
+  }));
+}
+
+test('publishWiki removes an unchanged page that is no longer produced and keeps one with a remote note',() => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.writeLocal('Noted.md', generatedPage('One.'));
+  await wiki.writeLocal('docs/Old [1].md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Noted.md', EMPTY_NOTES, notesBlock('Keep this.'));
+  await wiki.removeLocal('Noted.md');
+  await wiki.removeLocal('docs');
+
+  const summary = await wiki.publish();
+
+  assert.deepEqual(summary.deleted, ['docs/Old [1].md']);
+  assert.deepEqual(summary.kept, [{ path: 'Noted.md', reason: 'page has remote notes' }]);
+  assert.deepEqual(await wiki.remoteFiles(), [MANIFEST, 'Home.md', 'Noted.md']);
+  assert.match(await wiki.readRemote('Noted.md'), /Keep this\./);
+  assert.deepEqual((await wiki.publish()).kept, summary.kept);
+}));
+
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki publishes a page whose name changes only in case',() => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Docs/Setup.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.removeLocal('Docs');
+  await wiki.writeLocal('docs/setup.md', generatedPage('Two.'));
+
+  assert.deepEqual((await wiki.publish()).deleted, ['Docs/Setup.md']);
+  assert.deepEqual(await wiki.remoteFiles(), [MANIFEST, 'docs/setup.md']);
+  assert.match(await wiki.readRemote('docs/setup.md'), /Two\./);
+}));
+
+/** Commit files to a wiki remote without a checkout, because the test file system can be case-insensitive. */
+async function commitWithoutCheckout(wiki: { tempDir: string; remoteDir: string }, files: Record<string, string>) {
+  const blobs: string[] = [];
+  for (const [file, content] of Object.entries(files)) {
+    const source = path.join(wiki.tempDir, 'blob');
+    await fs.writeFile(source, content);
+    const { stdout } = await git(['hash-object', '-w', source], wiki.remoteDir);
+    blobs.push('--cacheinfo', `100644,${stdout.trim()},${file}`);
+  }
+  await git(['read-tree', 'master'], wiki.remoteDir);
+  await git(['-c', 'core.ignorecase=false', 'update-index', '--add', ...blobs], wiki.remoteDir);
+  const tree = (await git(['write-tree'], wiki.remoteDir)).stdout.trim();
+  const commit = await git(['-c', 'user.name=person', '-c', 'user.email=person@example.com', 'commit-tree', tree, '-p', 'master', '-m', 'Add pages'], wiki.remoteDir);
+  await git(['update-ref', 'refs/heads/master', commit.stdout.trim()], wiki.remoteDir);
+}
+
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki does not change a remote page when an identical page differs only in case', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Notes.md', generatedPage('One.'));
+  await wiki.publish();
+  const published = await wiki.readRemote('Notes.md');
+  await commitWithoutCheckout(wiki, { 'notes.md': published });
+  await wiki.writeLocal('Notes.md', generatedPage('Two.'));
+
+  const keptFiles = keptPaths(await wiki.publish());
+  assert.equal(await wiki.readRemote('notes.md'), published);
+  // A case-insensitive checkout cannot hold both pages, so publish keeps and reports the page.
+  if (await fileExists(import.meta.filename.toUpperCase())) {
+    assert.deepEqual(keptFiles, ['Notes.md']);
+    assert.equal(await wiki.readRemote('Notes.md'), published);
+  } else {
+    assert.deepEqual(keptFiles, []);
+    assert.match(await wiki.readRemote('Notes.md'), /Two\./);
+  }
+}));
+
+test('publishWiki does not delete or replace two managed pages that share one file in the checkout', async (t) => {
+  if (!await fileExists(import.meta.filename.toUpperCase())) {
+    t.skip('needs a case-insensitive file system');
+    return;
+  }
+  const pages: Record<string, string> = { 'Index.md': generatedPage('Upper.'), 'index.md': generatedPage('Lower.') };
+  for (const [local, removed] of [['Index.md', 'index.md'], ['index.md', 'Index.md']]) {
+    await withRemote('github-wiki', async (wiki) => {
+      await wiki.writeLocal('Home.md', generatedPage('One.'));
+      await wiki.publish();
+      const hashes = Object.fromEntries(Object.entries(pages).map(([file, content]) => [file, hashPageText(content)]));
+      const manifest = { ...JSON.parse(await wiki.readRemote(MANIFEST)), ...hashes };
+      await commitWithoutCheckout(wiki, { ...pages, [MANIFEST]: JSON.stringify(manifest) });
+      await wiki.writeLocal(local, generatedPage('Two.'));
+
+      const summary = await wiki.publish();
+      assert.deepEqual(summary.deleted, []);
+      assert.deepEqual(keptPaths(summary), [removed, local]);
+      assert.equal(await wiki.readRemote('Index.md'), pages['Index.md']);
+      assert.equal(await wiki.readRemote('index.md'), pages['index.md']);
+    });
+  }
+});
+
+test('publishWiki keeps a page that is absent from the checkout after it deletes the page in its place', async (t) => {
+  if (!await fileExists(import.meta.filename.toUpperCase())) {
+    t.skip('needs a case-insensitive file system');
+    return;
+  }
+  // The checkout holds only one of these pages, because a file and a folder need the same name.
+  const pages: Record<string, string> = { 'Docs.md/Page.md': generatedPage('Folder.'), 'docs.md': generatedPage('File.') };
+  const results: string[] = [];
+  for (const [local, removed] of [['Docs.md/Page.md', 'docs.md'], ['docs.md', 'Docs.md/Page.md']]) {
+    await withRemote('github-wiki', async (wiki) => {
+      await wiki.writeLocal('Home.md', generatedPage('One.'));
+      await wiki.publish();
+      const hashes = Object.fromEntries(Object.entries(pages).map(([file, content]) => [file, hashPageText(content)]));
+      const manifest = { ...JSON.parse(await wiki.readRemote(MANIFEST)), ...hashes };
+      await commitWithoutCheckout(wiki, { ...pages, [MANIFEST]: JSON.stringify(manifest) });
+      await wiki.writeLocal(local, generatedPage('Two.'));
+
+      const summary = await wiki.publish();
+      if (summary.deleted!.includes(removed)) {
+        assert.deepEqual(keptPaths(summary), [local]);
+        assert.equal(await wiki.readRemote(local), pages[local]);
+        results.push('deleted');
+      } else {
+        assert.ok(keptPaths(summary).includes(removed));
+        assert.equal(await wiki.readRemote(removed), pages[removed]);
+        results.push('kept');
+      }
+    });
+  }
+  assert.deepEqual(results.sort(), ['deleted', 'kept']);
+});
+
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki does not mix two remote pages whose names differ only in case',() => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish();
+  await commitWithoutCheckout(wiki, { 'Index.md': '# Index.md\n', 'index.md': '# index.md\n' });
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  await wiki.writeLocal('Index.md', generatedPage('Two.'));
+
+  assert.deepEqual(keptPaths(await wiki.publish()), ['Index.md']);
+  assert.match(await wiki.readRemote('Home.md'), /Two\./);
+  assert.equal(await wiki.readRemote('Index.md'), '# Index.md\n');
+  assert.equal(await wiki.readRemote('index.md'), '# index.md\n');
+}));
+
+test('publishWiki never deletes or replaces an uploaded human-owned page or image', () => withRemote('github-wiki', async (wiki) => {
+  const humanPage = '---\npage_state: "human-owned"\n---\n# Team\n';
+  const options = { frontmatterPolicy: 'preserve' as const };
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.writeLocal('Team.md', humanPage);
+  await wiki.writeLocal('photo.png', 'image');
+  await wiki.publish(options);
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(MANIFEST))), ['Home.md']);
+  await wiki.removeLocal('photo.png');
+  await wiki.writeLocal('Team.md', generatedPage('Generated team page.'));
+
+  const summary = await wiki.publish(options);
+
+  assert.deepEqual(summary.deleted, []);
+  assert.deepEqual(summary.kept, [{ path: 'Team.md', reason: 'not a generated page in the manifest' }]);
+  assert.equal(await wiki.readRemote('Team.md'), humanPage);
+  assert.equal(await wiki.readRemote('photo.png'), 'image');
+}));
+
+test('publishWiki gives up a page that became human-owned without a change of its published text', () => withRemote('github-wiki', async (wiki) => {
+  const options = { frontmatterPolicy: 'strip' as const };
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish(options);
+  await wiki.writeLocal('Home.md', generatedPage('One.').replace('"generated"', '"human-owned"'));
+  await wiki.publish(options);
+  // The local page is generated again and has the same published text.
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish(options);
+  await wiki.removeLocal('Home.md');
+
+  assert.deepEqual((await wiki.publish(options)).deleted, []);
+  assert.match(await wiki.readRemote('Home.md'), /One\./);
+}));
+
+for (const [name, damaged] of [
+  ['a second notes block', `${EMPTY_NOTES}\n\n${notesBlock('Second note.')}`],
+  ['a notes block without its end marker', '<!-- HUMAN_NOTES_START -->\nDamaged note.'],
+  ['a notes block without its start marker', 'Damaged note.\n<!-- HUMAN_NOTES_END -->']
+]) {
+  test(`publishWiki keeps and reports a remote page with ${name}`, () => withRemote('github-wiki', async (wiki) => {
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+    await wiki.writeLocal('Old.md', generatedPage('One.'));
+    await wiki.publish();
+    await wiki.replaceRemote('Home.md', EMPTY_NOTES, damaged);
+    await wiki.replaceRemote('Old.md', EMPTY_NOTES, damaged);
+    await wiki.writeLocal('Home.md', generatedPage('Two.'));
+    await wiki.removeLocal('Old.md');
+
+    assert.deepEqual(keptPaths(await wiki.publish()), ['Old.md', 'Home.md']);
+    assert.ok((await wiki.readRemote('Home.md')).includes(damaged));
+    assert.ok((await wiki.readRemote('Old.md')).includes(damaged));
+  }));
+}
+
+test('publishWiki keeps the remote page when the new page cannot hold the remote notes', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Home.md', EMPTY_NOTES, notesBlock('Keep this.'));
+  await wiki.writeLocal('Home.md', generatedPage('Two.', '<!-- HUMAN_NOTES_START -->'));
+
+  assert.deepEqual((await wiki.publish()).kept, [{ path: 'Home.md', reason: 'remote notes do not fit in the new page' }]);
+  assert.match(await wiki.readRemote('Home.md'), /One\.[^]*Keep this\./);
+}));
+
+test('publishWiki follows the first-publish rules on a remote that version 0.2.6 published', () => withRemote('github-wiki', async (wiki) => {
+  const publishEmail = 'repo-wiki-bot@users.noreply.github.com';
+  const oldPage = (body: string) => applyFrontmatterPolicy(generatedPage(body), 'provenance');
+  await wiki.editRemote(async (cloneDir) => {
+    for (const file of ['Edited.md', 'Home.md', 'Same.md', 'Stale.md']) {
+      await fs.writeFile(path.join(cloneDir, file), oldPage('One.'));
+    }
+    await fs.writeFile(path.join(cloneDir, 'Unmanaged.md'), '# Uploaded by publish\n');
+  }, 'Compile repository wiki 2026-06-14T00:00:00.000Z', publishEmail);
+  await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, 'Edited.md'), oldPage('Edited by a person.')), 'Update Edited', publishEmail);
+  await wiki.writeLocal('Edited.md', generatedPage('Two.'));
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  await wiki.writeLocal('Same.md', generatedPage('One.'));
+  await wiki.writeLocal('Unmanaged.md', generatedPage('Two.'));
+
+  const summary = await wiki.publish();
+
+  assert.equal(summary.manifest, 'missing');
+  assert.deepEqual(summary.deleted, []);
+  assert.deepEqual(keptPaths(summary), ['Edited.md', 'Unmanaged.md']);
+  assert.match(await wiki.readRemote('Edited.md'), /Edited by a person\./);
+  assert.match(await wiki.readRemote('Home.md'), /Two\./);
+  assert.match(await wiki.readRemote('Stale.md'), /One\./);
+  assert.equal(await wiki.readRemote('Unmanaged.md'), '# Uploaded by publish\n');
+  // Same.md did not change, but publish wrote it last, so later publishes can update it.
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(MANIFEST))), ['Home.md', 'Same.md']);
+}));
+
+for (const [name, content] of [
+  ['invalid JSON', '{"Home.md": '],
+  ['an array', '[]'],
+  ['null', 'null'],
+  ['a value that is not a hash', '{"Home.md": "abc"}'],
+  ['a symbolic link', null]
+]) {
+  test(`publishWiki stops before a write when the manifest is or holds ${name}`, () => withRemote('github-wiki', async (wiki) => {
+    await wiki.writeLocal('Home.md', generatedPage('One.'));
+    await wiki.publish();
+    await wiki.editRemote(async (cloneDir) => {
+      const manifestFile = path.join(cloneDir, MANIFEST);
+      await fs.rm(manifestFile);
+      await (content === null ? fs.symlink('Home.md', manifestFile) : fs.writeFile(manifestFile, content));
+    });
+    await wiki.writeLocal('Home.md', generatedPage('Two.'));
+    const head = await wiki.remoteHead();
+
+    for (const dryRun of [true, false]) {
+      await assert.rejects(() => wiki.publish({ dryRun }), /Restore the file from the wiki history, or delete it and publish again as a first publish/);
+    }
+    assert.equal(await wiki.remoteHead(), head);
+  }));
+}
+
+test('publishWiki ignores manifest paths that are not tracked remote files', () => withRemote('github-wiki', async (wiki) => {
+  const outsideFile = path.join(wiki.tempDir, 'outside.md');
+  const hash = hashPageText('Outside.\n');
+  await fs.writeFile(outsideFile, 'Outside.\n');
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, MANIFEST), JSON.stringify({
+    '../../outside.md': hash,
+    [outsideFile]: hash,
+    '.git/config': hash
+  })));
+
+  assert.deepEqual((await wiki.publish()).deleted, []);
+  assert.equal(await fs.readFile(outsideFile, 'utf8'), 'Outside.\n');
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(MANIFEST))), ['Home.md']);
+}));
+
+test('publishWiki never deletes a file for a manifest path that is not normalized or leaves the publish folder', () => withRemote('github-pages', async (wiki) => {
+  const text = '# By hand\n';
+  const hash = hashPageText(text);
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.editRemote(async (cloneDir) => {
+    await fs.mkdir(path.join(cloneDir, 'docs'));
+    for (const file of ['README.md', 'docs/Absolute.md', 'docs/Dot.md']) {
+      await fs.writeFile(path.join(cloneDir, file), text);
+    }
+    await fs.writeFile(path.join(cloneDir, 'docs', MANIFEST), JSON.stringify({ '': hash, '../README.md': hash, '/Absolute.md': hash, './Dot.md': hash }));
+  });
+
+  assert.deepEqual((await wiki.publish({ pagesPath: 'docs' })).deleted, []);
+  for (const file of ['README.md', 'docs/Absolute.md', 'docs/Dot.md']) {
+    assert.equal(await wiki.readRemote(file), text);
+  }
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(`docs/${MANIFEST}`))), ['Home.md']);
+}));
+
+test('publishWiki leaves the remote unchanged after a rejected push and completes on the next publish', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  const head = await wiki.remoteHead();
+  const hook = path.join(wiki.remoteDir, 'hooks', 'pre-receive');
+  await fs.mkdir(path.dirname(hook), { recursive: true });
+  await fs.writeFile(hook, '#!/bin/sh\nexit 1\n', { mode: 0o755 });
+
+  await assert.rejects(() => wiki.publish(), /Push to branch master failed/);
+  assert.equal(await wiki.remoteHead(), head);
+
+  await fs.rm(hook);
+  const summary = await wiki.publish();
+  assert.equal(summary.status, 'published');
+  assert.deepEqual(summary.kept, []);
+  assert.match(await wiki.readRemote('Home.md'), /Two\./);
+}));
+
+test('publishWiki keeps a commit that arrives between clone and push and asks to publish again', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  const otherClone = path.join(wiki.tempDir, 'other');
+  await git(['clone', wiki.remoteDir, otherClone]);
+  await fs.writeFile(path.join(otherClone, 'Late.md'), '# Late\n');
+  await git(['add', '.'], otherClone);
+  await git(['-c', 'user.name=person', '-c', 'user.email=person@example.com', 'commit', '-m', 'Late page'], otherClone);
+  // post-commit runs after the clone and before publish starts its push.
+  const templateDir = path.join(wiki.tempDir, 'template');
+  await fs.mkdir(path.join(templateDir, 'hooks'), { recursive: true });
+  await fs.writeFile(
+    path.join(templateDir, 'hooks', 'post-commit'),
+    `#!/bin/sh\nunset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE\ngit -C '${otherClone}' push origin HEAD:master\n`,
+    { mode: 0o755 }
+  );
+
+  await withEnv({ GIT_TEMPLATE_DIR: templateDir }, () => assert.rejects(() => wiki.publish(), /publish again/));
+  assert.equal(await wiki.readRemote('Late.md'), '# Late\n');
+  assert.match(await wiki.readRemote('Home.md'), /One\./);
+
+  await wiki.publish();
+  assert.equal(await wiki.readRemote('Late.md'), '# Late\n');
+  assert.match(await wiki.readRemote('Home.md'), /Two\./);
+}));
+
+test('publishWiki makes no commit on a second publish of the same folder', () => withRemote('github-pages', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('See [Setup](Setup).'));
+  await wiki.writeLocal('_Sidebar.md', generatedPage('- [Home](Home)'));
+  await wiki.writeLocal('photo.png', 'image');
+  await wiki.writeLocal(MANIFEST, 'a local copy that publish must ignore');
+  // The manifest must be committed although this file matches it.
+  await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, '.gitignore'), '.*\n!.gitignore\n'));
+  await wiki.publish({ pagesPath: 'docs' });
+  const head = await wiki.remoteHead();
+
+  const summary = await wiki.publish({ pagesPath: 'docs' });
+
+  assert.equal(summary.status, 'no-changes');
+  assert.equal(summary.manifest, 'found');
+  assert.deepEqual(summary.deleted, []);
+  assert.deepEqual(summary.kept, []);
+  assert.equal(await wiki.remoteHead(), head);
+  assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(`docs/${MANIFEST}`))), ['Home.md', '_Sidebar.md']);
+}));
+
+test('publishWiki follows the first-publish rules again after a commit removed the manifest', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Edited.md', generatedPage('One.'));
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.writeLocal('Old.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Edited.md', 'One.', 'Edited.');
+  await wiki.editRemote((cloneDir) => fs.rm(path.join(cloneDir, MANIFEST)));
+  await wiki.writeLocal('Edited.md', generatedPage('Two.'));
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  await wiki.removeLocal('Old.md');
+
+  const summary = await wiki.publish();
+
+  assert.equal(summary.manifest, 'missing');
+  assert.deepEqual(summary.deleted, []);
+  assert.deepEqual(keptPaths(summary), ['Edited.md']);
+  assert.match(await wiki.readRemote('Home.md'), /Two\./);
+  assert.match(await wiki.readRemote('Old.md'), /One\./);
+}));
+
+test('publishWiki dry run returns the lists of the publish and does not change the remote', () => withRemote('github-pages', async (wiki) => {
+  assert.equal((await wiki.publish({ dryRun: true })).cloned, false);
+  await wiki.writeLocal('Edited.md', generatedPage('One.'));
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.writeLocal('Old.md', generatedPage('One.'));
+  await wiki.publish();
+  await wiki.replaceRemote('Edited.md', 'One.', 'Edited.');
+  await wiki.writeLocal('Edited.md', generatedPage('Two.'));
+  await wiki.removeLocal('Old.md');
+  const head = await wiki.remoteHead();
+
+  const dryRun = await wiki.publish({ dryRun: true });
+
+  assert.equal(await wiki.remoteHead(), head);
+  assert.equal(dryRun.cloned, true);
+  assert.deepEqual(dryRun.deleted, ['Old.md']);
+  assert.deepEqual(keptPaths(dryRun), ['Edited.md']);
+  assert.deepEqual({ ...(await wiki.publish()), status: 'dry-run' }, dryRun);
+}));
+
+/** Each entry maps inherited Git variables to paths in another repository. */
+const INHERITED_GIT_PATHS: Record<string, string>[] = [
+  { GIT_DIR: '.git', GIT_INDEX_FILE: '.git/index' },
+  { GIT_WORK_TREE: '.' },
+  { GIT_COMMON_DIR: '.git' },
+  { GIT_OBJECT_DIRECTORY: '.git/objects' },
+  { GIT_CONFIG: '.git/config' }
+];
+
+for (const dryRun of [true, false]) {
+  for (const gitPaths of INHERITED_GIT_PATHS) {
+    test(`publishWiki ${dryRun ? 'dry run ' : ''}does not change a repository that inherited ${Object.keys(gitPaths).join(' and ')} names`, () => withRemote('github-wiki', async (wiki) => {
+      const otherDir = path.join(wiki.tempDir, 'other');
+      const gitDir = path.join(otherDir, '.git');
+      await git(['init', otherDir]);
+      await fs.writeFile(path.join(otherDir, 'source.txt'), 'source\n');
+      await git(['add', '.'], otherDir);
+      const readState = async () => ({
+        index: await fs.readFile(path.join(gitDir, 'index')),
+        config: await fs.readFile(path.join(gitDir, 'config'), 'utf8'),
+        objects: (await fs.readdir(path.join(gitDir, 'objects'), { recursive: true })).sort()
+      });
+      const before = await readState();
+      await wiki.writeLocal('Home.md', generatedPage('One.'));
+      await wiki.publish();
+      await wiki.writeLocal('Home.md', generatedPage('Two.'));
+
+      let summary: PublishResult['summary'];
+      const env = Object.fromEntries(Object.entries(gitPaths).map(([name, file]) => [name, path.join(otherDir, file)]));
+      await withEnv(env, async () => {
+        summary = await wiki.publish({ dryRun });
+      });
+
+      assert.deepEqual(await readState(), before);
+      assert.equal(summary!.status, dryRun ? 'dry-run' : 'published');
+      assert.match(await wiki.readRemote('Home.md'), dryRun ? /One\./ : /Two\./);
+    }));
+  }
+}

@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { detectPageState, extractHumanNotes, injectHumanNotes, preserveHumanNotes } from '../src/page-ownership.js';
+import { detectPageState, extractHumanNotes, hashPageText, injectHumanNotes, isGeneratedPage, preserveHumanNotes } from '../src/page-ownership.js';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -284,4 +284,32 @@ test('extractHumanNotes round-trips through injectHumanNotes', () => {
     '<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n';
   const rebuilt = injectHumanNotes(cleanPage, notes);
   assert.equal(extractHumanNotes(rebuilt), notes);
+});
+
+// ---------------------------------------------------------------------------
+// hashPageText and isGeneratedPage
+// ---------------------------------------------------------------------------
+
+test('hashPageText ignores the first notes block, line endings and white space at the end of the file', () => {
+  const block = '<!-- HUMAN_NOTES_START -->\nNote.\n<!-- HUMAN_NOTES_END -->';
+  const hash = hashPageText('# Page\n\nText.\n');
+
+  assert.match(hash, /^[0-9a-f]{64}$/);
+  assert.equal(hashPageText('# Page\r\n\r\nText.'), hash);
+  assert.equal(hashPageText(`# Page\n\nText.\n\n${block}\n`), hash);
+  assert.notEqual(hashPageText('# Page\n\nOther text.\n'), hash);
+  assert.notEqual(hashPageText(`# Page\n\nText.\n\n${block}\n${block}\n`), hash);
+  assert.notEqual(hashPageText('# Page\n\nText.\n\n<!-- HUMAN_NOTES_START -->\nNote.\n'), hash);
+});
+
+test('isGeneratedPage reads frontmatter and the provenance block at the start of a page', () => {
+  const provenance = (state: string) => `> **Source commit:** \`abc\`  \n> **Page state:** \`${state}\`\n\n# Page\n`;
+
+  assert.equal(isGeneratedPage(generatedPage()), true);
+  assert.equal(isGeneratedPage(provenance('generated')), true);
+  assert.equal(isGeneratedPage(provenance('mixed').replace(/\n/g, '\r\n')), true);
+  assert.equal(isGeneratedPage(provenance('human-owned')), false);
+  assert.equal(isGeneratedPage(`# Page\n\n${provenance('generated')}`), false);
+  assert.equal(isGeneratedPage(generatedPage().replace('"generated"', '"human-owned"')), false);
+  assert.equal(isGeneratedPage(unmanagedPage()), false);
 });

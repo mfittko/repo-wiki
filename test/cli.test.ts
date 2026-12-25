@@ -11,7 +11,11 @@ const execFileAsync = promisify(execFile);
 const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/repo-wiki.js');
 
 async function captureCli(argv: string[], cwd: string, env: NodeJS.ProcessEnv = {}) {
-  const result = await execFileAsync(process.execPath, [cliPath, ...argv], { cwd, env: { ...process.env, ...env } });
+  // Empty remote variables keep a remote in the environment of the developer out of the tests.
+  const result = await execFileAsync(process.execPath, [cliPath, ...argv], {
+    cwd,
+    env: { ...process.env, LLMWIKI_PUBLISH_REMOTE: '', GITHUB_WIKI_REMOTE: '', ...env }
+  });
   return { stdout: result.stdout.trim(), stderr: result.stderr.trim() };
 }
 
@@ -66,6 +70,34 @@ test('CLI publish wires github-pages target, pages path, and target-specific def
     assert.equal(summary.branch, 'gh-pages');
     assert.equal(summary.path, 'docs');
     assert.equal(summary.frontmatterPolicy, 'preserve');
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI publish --dry-run reads the remote and prints what a publish keeps and deletes', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+  const wikiDir = path.join(tempDir, 'wiki');
+  const remoteDir = path.join(tempDir, 'remote.git');
+  const publishArgs = ['publish', '--wiki', wikiDir, '--remote', remoteDir];
+
+  try {
+    await mkdir(wikiDir, { recursive: true });
+    await writeFile(path.join(wikiDir, 'Home.md'), '# Home\n', 'utf8');
+    await writeFile(path.join(wikiDir, 'Old.md'), '---\nsource_commit: "abc123"\n---\n# Old\n', 'utf8');
+    await execFileAsync('git', ['init', '--bare', remoteDir]);
+    await captureCli(publishArgs, tempDir);
+    await writeFile(path.join(wikiDir, 'Home.md'), '# New home\n', 'utf8');
+    await rm(path.join(wikiDir, 'Old.md'));
+
+    const { stdout } = await captureCli([...publishArgs, '--dry-run'], tempDir);
+    const summary = JSON.parse(stdout);
+
+    assert.equal(summary.status, 'dry-run');
+    assert.equal(summary.cloned, true);
+    assert.equal(summary.manifest, 'found');
+    assert.deepEqual(summary.deleted, ['Old.md']);
+    assert.deepEqual(summary.kept, [{ path: 'Home.md', reason: 'not a generated page in the manifest' }]);
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
