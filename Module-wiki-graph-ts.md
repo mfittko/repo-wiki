@@ -1,19 +1,19 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
+source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
 page_state: "generated"
 source_paths: ["src/wiki-graph.ts"]
-compiled_at: "2024-06-05T00:00:00Z"
+compiled_at: "2024-06-15T00:00:00Z"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
 ---
 
-# Module `wiki-graph.ts`
+# Module wiki-graph.ts
 
 ## Purpose
 
-This module provides functionality for constructing and querying a graph representation of wiki pages. It includes utilities to build an index of wiki graph nodes and edges, retrieve nodes by various criteria, and explore relationships between pages such as adjacency and edge types. The module is implemented in TypeScript and serves as a core source component for managing wiki graph data structures.
+This module provides functionality for constructing and querying a graph representation of a wiki structure. It includes utilities to build an index of wiki pages and their relationships, retrieve nodes and edges based on various criteria, and determine the state of managed pages. The module is implemented in TypeScript and serves as a core source component for managing wiki graph data.
 
 ## Source file list
 
@@ -21,32 +21,32 @@ This module provides functionality for constructing and querying a graph represe
 
 ## Key symbols and entry points
 
-- **AffectedWikiGraphPageSelection** — Likely a type or interface related to selecting affected pages within the wiki graph.
-- **buildWikiGraphIndex** — Function to build an index of the wiki graph, presumably creating nodes and edges from source data.
-- **getAdjacentNodes** — Retrieves nodes adjacent to a given node in the graph.
-- **getEdgesByType** — Fetches edges filtered by their type.
-- **getIncomingEdges** — Gets edges directed towards a specified node.
-- **getManagedPagePaths** — Returns paths of pages managed within the wiki graph.
-- **getNodeById** — Retrieves a node by its unique identifier.
-- **getNodesByKind** — Fetches nodes filtered by their kind or category.
-- **getNodesByPath** — Retrieves nodes based on their associated path.
-- **getOutgoingEdges** — Gets edges originating from a specified node.
+- **buildWikiGraphIndex**: Constructs an index representing the wiki graph.
+- **getAdjacentNodes**: Retrieves nodes adjacent to a given node.
+- **getEdgesByType**: Filters edges by their type.
+- **getIncomingEdges**: Retrieves edges directed towards a specific node.
+- **getManagedPagePaths**: Returns paths of pages managed within the wiki.
+- **getNodeById**: Finds a node by its unique identifier.
+- **getNodesByKind**: Retrieves nodes filtered by their kind/type.
+- **getNodesByPath**: Finds nodes based on their path.
+- **getOutgoingEdges**: Retrieves edges originating from a specific node.
+- **isManagedPageState**: Determines if a page state is managed within the wiki graph.
 
 ## Dependencies and imports
 
-- Imports from `./utils/fs.js` — likely utilities related to filesystem operations.
-- Imports from `node:path` — Node.js core module for handling and transforming file paths.
+- Node.js built-in modules:
+  - `fs` (file system operations)
+  - `path` (path utilities)
 
 ## Related tests
 
-No documentation or source cards indicate the presence of related test files or test suites for this module.
+No explicit test files or test-related documentation cards are associated with this module in the provided source information.
 
 ## Known gaps or open questions
 
-- No explicit documentation or comments are available to clarify the detailed behavior or data structures used.
-- The exact nature and structure of `AffectedWikiGraphPageSelection` and other types are not described.
-- There is no information on error handling, performance considerations, or integration with other modules.
-- Absence of related tests or usage examples limits understanding of practical application and robustness.
+- There is no documentation or test coverage information available for this module.
+- The exact structure and format of the wiki graph data and how it integrates with other parts of the system are not detailed.
+- The module's runtime environment and usage context are not specified.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

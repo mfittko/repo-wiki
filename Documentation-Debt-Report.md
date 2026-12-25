@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
-compiled_at: "2026-12-25T07:53:50.141Z"
+source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+compiled_at: "2026-12-25T08:44:10.038Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -44,11 +44,11 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
 
 - Documentation ingestion enabled: true
 - Documentation files scanned: 24
-- Claims extracted: 35
+- Claims extracted: 36
 - Stale documents: 1
 - Commands found in docs: 29
 - Environment variable mentions: 29
-- File path references: 80
+- File path references: 81
 
 ## Documentation status table
 
@@ -77,7 +77,7 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
 | `docs/plans/wiki-graph.md` | unvalidated | secondary | 0 | 3 | 0 | 0 |
 | `docs/plans/wiki-health.md` | unvalidated | secondary | 0 | 0 | 0 | 0 |
 | `docs/WHY.md` | partially_validated | secondary | 0 | 5 | 0 | 0 |
-| `README.md` | partially_validated | secondary | 0 | 10 | 18 | 19 |
+| `README.md` | partially_validated | secondary | 0 | 11 | 18 | 19 |
 
 ## Command validation
 
@@ -119,7 +119,7 @@ Commands extracted from documentation code blocks, validated against `package.js
 Repository file and directory references extracted from markdown links and inline code spans. Generated-output roots such as `dist/`, `coverage/`, and `.llmwiki/` are excluded from extraction.
 
 - Valid: 39
-- Missing: 41
+- Missing: 42
 
 | Documentation location | Reference | Status | Resolved path |
 |---|---|---|---|
@@ -195,14 +195,15 @@ Repository file and directory references extracted from markdown links and inlin
 | `README.md:59` | `prompts/` | ✅ valid | `prompts` |
 | `README.md:59` | `skills/` | ✅ valid | `skills` |
 | `README.md:63` | `@mfittko/repo-wiki` | ❌ missing | not found |
+| `README.md:63` | `@earendil-works/pi-coding-agent` | ❌ missing | not found |
 | `README.md:96` | `@mfittko/repo-wiki/extension` | ❌ missing | not found |
 | `README.md:96` | `skills/repo-wiki-cli/SKILL.md` | ✅ valid | `skills/repo-wiki-cli/SKILL.md` |
-| `README.md:172` | `src/config.ts` | ✅ valid | `src/config.ts` |
-| `README.md:176` | `README.md` | ✅ valid | `README.md` |
-| `README.md:192` | `Architecture.md` | ❌ missing | not found |
-| `README.md:247` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
-| `README.md:291` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
-| `README.md:291` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
+| `README.md:174` | `src/config.ts` | ✅ valid | `src/config.ts` |
+| `README.md:178` | `README.md` | ✅ valid | `README.md` |
+| `README.md:194` | `Architecture.md` | ❌ missing | not found |
+| `README.md:251` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
+| `README.md:295` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
+| `README.md:295` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
 
 ## Environment variable validation
 
@@ -332,8 +333,9 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 - `README.md:32` references `Architecture.md` (missing).
 - `README.md:40` references `@mfittko/repo-wiki` (missing).
 - `README.md:63` references `@mfittko/repo-wiki` (missing).
+- `README.md:63` references `@earendil-works/pi-coding-agent` (missing).
 - `README.md:96` references `@mfittko/repo-wiki/extension` (missing).
-- `README.md:192` references `Architecture.md` (missing).
+- `README.md:194` references `Architecture.md` (missing).
 
 ### ADR-specific
 

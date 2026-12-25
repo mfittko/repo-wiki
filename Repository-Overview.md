@@ -1,10 +1,10 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
-compiled_at: "2026-12-25T07:53:50.133Z"
+source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+compiled_at: "2026-12-25T08:44:10.034Z"
 kind: "repository_overview"
 claim_status: "grounded"
-source_paths: [".devloops",".env.example",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml",".gitignore",".tsbuildinfo","bin/repo-wiki.ts","LICENSE","package-lock.json","package.json","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","src/cli.ts","src/compiler.ts","src/config.ts","src/context-assembler.ts","src/data-model-signals.ts","src/docs-ingestor.ts","src/docs-linter.ts","src/docs-validation.ts","src/extension-install.ts","src/extension.ts","src/extractors.ts","src/frontmatter.ts","src/index.ts","src/init.ts","src/language.ts","src/linter.ts","src/llm-provider.ts","src/page-ownership.ts","src/planner.ts","src/prompts.ts","src/publisher.ts","src/repository-analysis.ts","src/review-context.ts","src/scanner.ts","src/search.ts","src/secret-patterns.ts","src/utils/args.ts","src/utils/dotenv.ts","src/utils/fs.ts","src/utils/git.ts","src/wiki-graph.ts"]
+source_paths: [".devloops",".env.example",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml",".gitignore",".tsbuildinfo","bin/repo-wiki.ts","LICENSE","package-lock.json","package.json","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","src/cli.ts","src/compiler.ts","src/config.ts","src/context-assembler.ts","src/data-model-signals.ts","src/docs-ingestor.ts","src/docs-linter.ts","src/docs-validation.ts","src/extension-install.ts","src/extension.ts","src/extractors.ts","src/frontmatter.ts","src/index.ts","src/init.ts","src/language.ts","src/linter.ts","src/llm-provider.ts","src/page-ownership.ts","src/planner.ts","src/prompts.ts","src/publisher.ts","src/repository-analysis.ts","src/review-context.ts","src/scanner.ts","src/search.ts","src/secret-patterns.ts","src/utils/fs.ts","src/utils/git.ts","src/wiki-graph.ts","src/wiki-patch.ts","src/wiki-query.ts"]
 confidence: "medium"
 page_state: "generated"
 ---
@@ -14,7 +14,7 @@ page_state: "generated"
 
 | Language | Files |
 |---|---:|
-| TypeScript | 59 |
+| TypeScript | 56 |
 | Markdown | 36 |
 | YAML | 10 |
 | JavaScript | 7 |
@@ -25,19 +25,19 @@ page_state: "generated"
 
 | Category | Files |
 |---|---:|
-| source | 49 |
+| source | 47 |
 | docs | 36 |
-| test | 25 |
+| test | 24 |
 | ci | 7 |
 | package | 5 |
 | infra | 1 |
 
 ## Main knowledge units
 
-- [Repository Root](Repository-Root.html) - 56 files
+- [Repository Root](Repository-Root.html) - 55 files
 - [CI and Automation](CI-and-Automation.html) - 19 files
 - [Documentation](Documentation.html) - 15 files
-- [Module utils](Module-utils.html) - 4 files
+- [Module utils](Module-utils.html) - 2 files
 - [Module cli.ts](Module-cli-ts.html) - 1 files
 - [Module compiler.ts](Module-compiler-ts.html) - 1 files
 - [Module config.ts](Module-config-ts.html) - 1 files

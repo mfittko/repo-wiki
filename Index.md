@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
-compiled_at: "2026-12-25T07:53:50.125Z"
+source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+compiled_at: "2026-12-25T08:44:10.029Z"
 kind: "index"
 confidence: "medium"
 page_state: "generated"
@@ -75,21 +75,21 @@ page_state: "generated"
     "Text": 5,
     "Markdown": 36,
     "YAML": 10,
-    "TypeScript": 59,
+    "TypeScript": 56,
     "JSON": 6,
     "JavaScript": 7
   },
   "categories": {
-    "source": 49,
+    "source": 47,
     "docs": 36,
     "ci": 7,
     "package": 5,
-    "test": 25,
+    "test": 24,
     "infra": 1
   },
   "runtime_hints": {
     "background-work": 11,
-    "environment-variable": 18,
+    "environment-variable": 17,
     "http-route": 8,
     "data-model": 2,
     "orm-model": 2,
@@ -103,10 +103,10 @@ page_state: "generated"
       "stale": 1
     },
     "stale": 1,
-    "claims": 35,
+    "claims": 36,
     "commands": 29,
     "env_vars": 29,
-    "file_paths": 80
+    "file_paths": 81
   }
 }
 ```

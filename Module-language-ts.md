@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
+source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
 page_state: "generated"
 source_paths: ["src/language.ts"]
 compiled_at: "<ISO-8601 timestamp>"
@@ -9,11 +9,11 @@ confidence: "medium"
 claim_status: "source-grounded"
 ---
 
-# Module language.ts
+# Module `language.ts`
 
 ## Purpose
 
-This module provides functionality related to language detection and classification based on file paths. It includes utilities to classify a given path and detect the programming language associated with it. The module is implemented in TypeScript and serves as a source component within the codebase.
+This module provides functionality related to language classification and detection. It exports two main symbols, `classifyPath` and `detectLanguage`, which suggest capabilities for determining the language context or type based on file paths or other inputs. The module is implemented in TypeScript and serves as a source component within the codebase.
 
 ## Source file list
 
@@ -21,22 +21,23 @@ This module provides functionality related to language detection and classificat
 
 ## Key symbols and entry points
 
-- `classifyPath`: A function that classifies a file path, likely to determine its type or category.
-- `detectLanguage`: A function that detects the programming language of a file based on its path or content.
+- **classifyPath**: Likely a function that classifies or categorizes a file path, potentially to infer the language or type of the file.
+- **detectLanguage**: Likely a function that detects the programming language or natural language from given input, possibly using heuristics or pattern matching.
 
 ## Dependencies and imports
 
-- This module does not import any external modules or dependencies.
+- This module does not import any other modules or dependencies, indicating it is self-contained.
 
 ## Related tests
 
-- No documentation or source cards indicate the presence of related tests for this module.
+- No documentation or source cards indicate the presence of related tests for this module at this time.
 
 ## Known gaps or open questions
 
 - The exact implementation details and behavior of `classifyPath` and `detectLanguage` are not described here.
 - There is no information about test coverage or usage examples.
-- The module does not declare any dependencies, but it is unclear if it relies on external configuration or environment.
+- The repository remote URL and commit SHA are unknown, limiting traceability.
+- Further documentation or examples would be beneficial to clarify usage and integration.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

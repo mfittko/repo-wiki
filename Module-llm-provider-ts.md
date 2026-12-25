@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a7d0a546adac5131f20e942593125f6c459b9736"
+source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
 page_state: "generated"
 source_paths: ["src/llm-provider.ts"]
 compiled_at: "2024-06-05T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides core functionality for configuring and interacting with large language model (LLM) providers within the system. It includes abstractions for defining LLM provider configurations, building requests to LLM APIs, and managing provider-specific defaults and error handling. The module is designed to be configurable via environment variables, supporting runtime customization of LLM behavior such as model selection, token limits, and timeouts.
+This module provides core functionality for configuring and interacting with large language model (LLM) providers. It includes utilities to build requests, create provider instances from resolved configurations, and manage default settings and error handling related to LLM interactions. The module is designed to be configurable via environment variables, supporting runtime customization of LLM behavior such as API keys, model selection, output token limits, and timeouts.
 
 ## Source file list
 
@@ -21,33 +21,47 @@ This module provides core functionality for configuring and interacting with lar
 
 ## Key symbols and entry points
 
-- **ArchitecturePageBudget**: Likely a type or interface related to budgeting tokens or resources per page in an architecture context.
-- **buildRequest**: Function to construct a request object for querying an LLM, possibly taking options to customize the request.
-- **BuildRequestOptions**: Interface/type defining options for building LLM requests.
-- **createProvider**: Factory function to instantiate an LLM provider based on configuration.
-- **createProviderFromResolvedConfig**: Similar to `createProvider`, but uses a fully resolved configuration object.
+- **buildRequest**: Function to construct an LLM request based on given options.
+- **BuildRequestOptions**: Interface/type defining options for building requests.
+- **createProvider**: Factory function to create an LLM provider instance.
+- **createProviderFromResolvedConfig**: Creates an LLM provider using a fully resolved configuration.
 - **LLM_DEFAULTS**: Default configuration values for LLM providers.
-- **LLMProvider**: Main class or interface representing an LLM provider instance.
-- **LLMProviderConfig**: Configuration interface/type for setting up an LLM provider.
-- **LLMProviderError**: Custom error class for handling LLM provider-specific errors.
-- **LLMRequest**: Type or interface representing a request sent to an LLM.
+- **LLMProvider**: Main class or interface representing an LLM provider.
+- **LLMProviderConfig**: Configuration interface/type for LLM providers.
+- **LLMProviderError**: Custom error class for handling LLM provider related errors.
+- **LLMRequest**: Type/interface representing a request to an LLM.
+- **LLMResponse**: Type/interface representing a response from an LLM.
 
 ## Dependencies and imports
 
-- Imports from local module: `./prompts.js` — likely contains prompt templates or utilities related to LLM interactions.
-- Node.js built-in module: `node:fs` — used for filesystem operations, possibly for reading configuration or prompt files.
+- Imports from local module: `./prompts.js`
+- Node.js built-in module: `node:fs`
+
+## Environment variables
+
+The module supports configuration via the following environment variables:
+
+- `LLMWIKI_COMPILER_MODE`
+- `LLMWIKI_LLM_API_KEY`
+- `LLMWIKI_LLM_ARCHITECTURE_MAX_OUTPUT_TOKENS`
+- `LLMWIKI_LLM_ARCHITECTURE_MODEL`
+- `LLMWIKI_LLM_ARCHITECTURE_REASONING_EFFORT`
+- `LLMWIKI_LLM_ARCHITECTURE_TIMEOUT_MS`
+- `LLMWIKI_LLM_BASE_URL`
+- `LLMWIKI_LLM_MAX_OUTPUT_TOKENS`
+
+These variables influence runtime behavior such as API authentication, model parameters, and request timeouts.
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are listed for this module. Testing status is unknown.
+No explicit test files or test-related documentation cards are listed for this module.
 
 ## Known gaps or open questions
 
-- No documentation cards or inline documentation are available, limiting detailed understanding of symbol behaviors.
-- The exact nature of environment variable usage and how they influence runtime behavior is implied but not fully detailed.
+- There is no documentation or test coverage information available, which limits insight into usage examples or validation.
+- The exact behavior and implementation details of key functions like `createProvider` and `buildRequest` are not described beyond symbol names.
+- The interaction between environment variables and configuration resolution could benefit from explicit documentation.
 - No information on error handling strategies beyond the presence of `LLMProviderError`.
-- Testing coverage and examples of usage are not provided.
-- The relationship between `ArchitecturePageBudget` and other components is unclear without further context.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->
