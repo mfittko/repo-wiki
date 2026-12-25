@@ -1,7 +1,6 @@
 version: 1
 
-strategy:
-  default: local-first
+strategy: local-first
 
 refinement:
   maxCopilotRounds: 2
@@ -11,14 +10,28 @@ gates:
     requireCi: true
   preApproval:
     angles:
-      - dry
-      - kiss
-      - yagni
-      - srp
-      - soc
-      - deep
-      - docs
+      - name: dry
+      - name: kiss
+      - name: yagni
+      - name: srp
+      - name: soc
+      - name: deep
+      - name: docs
 
 workflow:
   requireDraftFirst: true
   devModeDefault: true
+
+tracker:
+  board:
+    number: 4 # https://github.com/users/mfittko/projects/4 ("repo-wiki planning")
+
+queue:
+  maxParallel: 4
+  statusColumns:
+    next_up: "Ready"
+    in_progress: "In progress"
+    ready_for_review: "In review"
+
+autonomy:
+  humanMergeOnly: false # the maintainer allows agent merges after CI and both gates pass
