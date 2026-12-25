@@ -32,9 +32,9 @@ export async function getGitRemote(repoPath: string, fallback = 'unknown') {
   }
 }
 
-export async function getGitStatus(repoPath: string) {
+export async function getGitStatus(repoPath: string, env?: NodeJS.ProcessEnv) {
   try {
-    const { stdout } = await runGit(['status', '--porcelain'], { cwd: repoPath });
+    const { stdout } = await runGit(['status', '--porcelain'], { cwd: repoPath, env });
     return stdout;
   } catch {
     return '';

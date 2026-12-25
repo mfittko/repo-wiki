@@ -105,9 +105,14 @@ A successful publish returns JSON similar to:
   "status": "published",
   "remote": "https://github.com/OWNER/REPO.wiki.git",
   "branch": "master",
-  "pages": 37
+  "pages": 37,
+  "manifest": "found",
+  "deleted": [],
+  "kept": [{ "path": "Home.md", "reason": "text changed on the remote" }]
 }
 ```
+
+`published` does not mean that every page was updated. `kept` lists each file that publish could not write or delete, and each page whose remote notes replaced other local notes. Report these entries to the user.
 
 If the publish response is `skipped-no-remote`, rerun with `LLMWIKI_PUBLISH_REMOTE`, `GITHUB_WIKI_REMOTE`, or pass `--remote` directly to the CLI.
 
@@ -121,7 +126,7 @@ npx repo-wiki run --mode bootstrap --repo . --wiki .llmwiki/wiki
 npx repo-wiki publish --wiki .llmwiki/wiki --remote https://github.com/OWNER/REPO.wiki.git
 ```
 
-Do not publish from untrusted pull requests. Prefer dry-run or local artifacts in CI unless publish credentials and event context are trusted.
+Do not publish from untrusted pull requests. Prefer dry-run or local artifacts in CI unless publish credentials and event context are trusted. A dry run with a configured remote clones it and needs read access, and a dry run without a remote needs no access.
 
 ## Artifact map
 

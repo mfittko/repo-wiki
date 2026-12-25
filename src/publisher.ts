@@ -1,8 +1,10 @@
-import { promises as fs } from 'node:fs';
+import { isUtf8 } from 'node:buffer';
+import { promises as fs, type StatOptions } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getGitStatus, runGit } from './utils/git.js';
 import { applyFrontmatterPolicy, stripFrontmatter, type FrontmatterPolicy } from './frontmatter.js';
+import { detectPageState, extractHumanNotes, hashPageText, isGeneratedPage, preserveHumanNotes } from './page-ownership.js';
 
 export type PublishTarget = 'github-wiki' | 'github-pages';
 
@@ -18,12 +20,31 @@ const REPO_WIKI_GENERATED_MARKER = 'repo-wiki-generated: regenerated on each pub
 const REPO_WIKI_GENERATED_HTML_COMMENT = `<!-- ${REPO_WIKI_GENERATED_MARKER} -->`;
 const REPO_WIKI_GENERATED_YAML_COMMENT = `# ${REPO_WIKI_GENERATED_MARKER}`;
 
+/** Maps each generated page in the publish folder to the hash of its published text. */
+const PUBLISH_MANIFEST = '.repo-wiki-manifest.json';
+
+/** First publish without a manifest: this subject identifies the pages that publish wrote last. */
+const DEFAULT_COMMIT_SUBJECT = 'Compile repository wiki ';
+
+/** These variables take precedence over the working directory and can name files of another repository. Git exports some of them to hooks. */
+function publishGitEnv(): NodeJS.ProcessEnv {
+  const { GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE, GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_CONFIG, ...env } = process.env;
+  return env;
+}
+
+function runPublishGit(args: string[], options: { cwd?: string } = {}) {
+  return runGit(args, { ...options, env: publishGitEnv() });
+}
+
 type PagesSupportFileKind = 'config' | 'layout';
 
-/** Returns true if the file exists and was written by repo-wiki. */
-async function isRepoWikiGeneratedFile(filePath: string, kind?: PagesSupportFileKind): Promise<boolean> {
+/** Returns true if the remote entry is a regular file that repo-wiki wrote. */
+async function isRepoWikiGeneratedFile(rootDir: string, file: string, kind?: PagesSupportFileKind): Promise<boolean> {
   try {
-    const content = await fs.readFile(filePath, 'utf8');
+    if (await remoteEntryKind(rootDir, file, new Map()) !== 'file') {
+      return false;
+    }
+    const content = await fs.readFile(path.join(rootDir, file), 'utf8');
     return isRepoWikiGeneratedContent(content, kind);
   } catch {
     return false;
@@ -70,6 +91,29 @@ export interface PublishWikiOptions {
   gitUserEmail?: string;
 }
 
+interface KeptFile {
+  path: string;
+  reason: string;
+}
+
+interface PublishSummary {
+  status: string;
+  wikiDir: string;
+  remote: string | null;
+  branch: string;
+  target: PublishTarget;
+  path: string;
+  pages: number;
+  frontmatterPolicy: FrontmatterPolicy;
+  next_step?: string;
+  /** False when Git could not find the remote or the branch. Absent when no remote is configured. */
+  cloned?: boolean;
+  manifest?: 'found' | 'missing';
+  /** Paths in the publish folder, like the paths in `kept`. */
+  deleted?: string[];
+  kept?: KeptFile[];
+}
+
 export async function publishWiki({
   wikiDir,
   remote,
@@ -81,7 +125,7 @@ export async function publishWiki({
   frontmatterPolicy,
   gitUserName = process.env.LLMWIKI_GIT_USER_NAME || 'repo-wiki-bot',
   gitUserEmail = process.env.LLMWIKI_GIT_USER_EMAIL || 'repo-wiki-bot@users.noreply.github.com'
-}: PublishWikiOptions) {
+}: PublishWikiOptions): Promise<{ summary: PublishSummary }> {
   const absoluteWikiDir = path.resolve(wikiDir || '.llmwiki/wiki');
   const publishTarget: PublishTarget = target;
   const publishRemote = resolvePublishRemote(publishTarget, remote);
@@ -98,7 +142,7 @@ export async function publishWiki({
 
   const markdownFileCount = await countMarkdownFiles(absoluteWikiDir);
 
-  if (dryRun) {
+  if (dryRun && !publishRemote) {
     return {
       summary: {
         status: 'dry-run',
@@ -133,60 +177,30 @@ export async function publishWiki({
 
   const tempRoot = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-publish-'));
   const checkoutDir = path.join(tempRoot, 'wiki');
-  const commitMessage = message || `Compile repository wiki ${new Date().toISOString()}`;
+  const commitMessage = message || `${DEFAULT_COMMIT_SUBJECT}${new Date().toISOString()}`;
   let cloned = false;
 
   try {
     try {
-      await runGit(['clone', '--branch', publishBranch, '--', publishRemote, checkoutDir]);
+      await runPublishGit(['clone', '--branch', publishBranch, '--', publishRemote, checkoutDir]);
       cloned = true;
     } catch (error) {
       if (!isCloneFallbackError(error)) {
         throw error;
       }
       await fs.mkdir(checkoutDir, { recursive: true });
-      await runGit(['init'], { cwd: checkoutDir });
-      await runGit(['remote', 'add', 'origin', publishRemote], { cwd: checkoutDir });
+      await runPublishGit(['init'], { cwd: checkoutDir });
+      await runPublishGit(['remote', 'add', 'origin', publishRemote], { cwd: checkoutDir });
     }
 
     const publishDir = resolvedPublishPath.absoluteResolver(checkoutDir);
     assertPublishPathContained(checkoutDir, publishDir);
-    if (publishTarget === 'github-pages') {
-      await cleanGeneratedMarkdown(publishDir);
-    } else {
-      await cleanPublishPath(checkoutDir, publishDir);
-    }
-    await copyGeneratedWiki(absoluteWikiDir, publishDir, publishFrontmatterPolicy, publishTarget === 'github-pages');
-    if (publishTarget === 'github-pages') {
-      await ensurePagesSiteSupport(checkoutDir, publishDir, resolvedPublishPath.relative);
-    }
-    await runGit(['config', 'user.name', gitUserName], { cwd: checkoutDir });
-    await runGit(['config', 'user.email', gitUserEmail], { cwd: checkoutDir });
-    await runGit(['add', '.'], { cwd: checkoutDir });
-
-    const status = await getGitStatus(checkoutDir);
-    if (!status) {
-      return {
-        summary: {
-          status: 'no-changes',
-          wikiDir: absoluteWikiDir,
-          remote: summaryRemote,
-          branch: publishBranch,
-          target: publishTarget,
-          path: resolvedPublishPath.relative,
-          pages: markdownFileCount,
-          frontmatterPolicy: publishFrontmatterPolicy,
-          cloned
-        }
-      };
-    }
-
-    await runGit(['commit', '-m', commitMessage], { cwd: checkoutDir });
-    await runGit(['push', 'origin', `HEAD:${publishBranch}`], { cwd: checkoutDir });
-
-    return {
+    const { manifest, deleted, kept, written } = await syncWiki(
+      absoluteWikiDir, checkoutDir, resolvedPublishPath.relative, publishFrontmatterPolicy, publishTarget === 'github-pages'
+    );
+    const summarize = (status: string): { summary: PublishSummary } => ({
       summary: {
-        status: 'published',
+        status,
         wikiDir: absoluteWikiDir,
         remote: summaryRemote,
         branch: publishBranch,
@@ -194,9 +208,39 @@ export async function publishWiki({
         path: resolvedPublishPath.relative,
         pages: markdownFileCount,
         frontmatterPolicy: publishFrontmatterPolicy,
-        cloned
+        cloned,
+        manifest,
+        deleted,
+        kept
       }
-    };
+    });
+
+    if (publishTarget === 'github-pages') {
+      await ensurePagesSiteSupport(checkoutDir, publishDir, resolvedPublishPath.relative);
+    }
+    await runPublishGit(['config', 'user.name', gitUserName], { cwd: checkoutDir });
+    await runPublishGit(['config', 'user.email', gitUserEmail], { cwd: checkoutDir });
+    await runPublishGit(['add', '.'], { cwd: checkoutDir });
+    // A .gitignore on the remote can match generated pages or the manifest. Other ignored files stay out: they can be private.
+    await runPublishGit(['--literal-pathspecs', 'add', '-f', '--', PUBLISH_MANIFEST, ...written], { cwd: publishDir });
+    if (dryRun) {
+      return summarize('dry-run');
+    }
+
+    const status = await getGitStatus(checkoutDir, publishGitEnv());
+    if (!status) {
+      return summarize('no-changes');
+    }
+
+    await runPublishGit(['commit', '-m', commitMessage], { cwd: checkoutDir });
+    try {
+      await runPublishGit(['push', 'origin', `HEAD:${publishBranch}`], { cwd: checkoutDir });
+    } catch (error) {
+      const reason = error instanceof Error ? error.message : String(error);
+      throw Object.assign(new Error(`Push to branch ${publishBranch} failed. If another commit arrived during the publish, publish again.\n${reason}`), error);
+    }
+
+    return summarize('published');
   } catch (error) {
     throw redactGitError(error, publishRemote);
   } finally {
@@ -252,77 +296,274 @@ function isCloneFallbackError(error: unknown) {
     || details.includes('does not appear to be a git repository');
 }
 
-async function cleanCheckout(targetDir: string) {
-  await fs.mkdir(targetDir, { recursive: true });
-  const entries = await fs.readdir(targetDir, { withFileTypes: true });
+const NOT_A_REGULAR_FILE = 'the remote entry, or a folder above it, is not a regular file or folder in this checkout';
 
-  await Promise.all(entries
-    .filter((entry) => entry.name !== '.git')
-    .map((entry) => fs.rm(path.join(targetDir, entry.name), { recursive: true, force: true })));
-}
+/**
+ * Update the publish folder of the checkout from the local wiki.
+ *
+ * The remote copy wins: publish replaces or deletes a remote file only when the
+ * manifest proves that publish wrote its current text. Remote notes always stay.
+ */
+async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string, frontmatterPolicy: FrontmatterPolicy, isPages: boolean) {
+  const toRemotePath = (file: string) => path.posix.join(pagesPath, file);
+  const tracked = await listTrackedFiles(checkoutDir);
+  await assertRegularPublishFolder(checkoutDir, pagesPath, tracked);
+  const entryKind = (file: string) => remoteEntryKind(checkoutDir, toRemotePath(file), tracked);
+  const readRemote = (file: string) => fs.readFile(path.join(checkoutDir, toRemotePath(file)));
 
-async function cleanPublishPath(checkoutDir: string, publishDir: string) {
-  if (checkoutDir === publishDir) {
-    await cleanCheckout(checkoutDir);
-    return;
-  }
-  await fs.rm(publishDir, { recursive: true, force: true });
-  await fs.mkdir(publishDir, { recursive: true });
-}
+  const manifest = await readPublishManifest(checkoutDir, toRemotePath(PUBLISH_MANIFEST), await entryKind(PUBLISH_MANIFEST));
+  const hashes = manifest ?? new Map<string, string>();
+  const localFiles = (await listLocalFiles(wikiDir)).filter(({ file }) => file !== PUBLISH_MANIFEST);
+  const localPaths = new Set(localFiles.map(({ file }) => file));
+  const deleted: string[] = [];
+  const kept: KeptFile[] = [];
+  /** Generated pages that this publish wrote. */
+  const written: string[] = [];
 
-async function cleanGeneratedMarkdown(publishDir: string) {
-  await fs.mkdir(publishDir, { recursive: true });
-  const entries = await fs.readdir(publishDir, { withFileTypes: true });
-
-  await Promise.all(entries.map(async (entry) => {
-    if (isReservedPublishEntry(entry.name)) {
-      return;
+  /** Return why publish must keep a remote file, or null when publish wrote its current text. */
+  const keepReason = async (file: string, remote: Buffer) => {
+    // Invalid UTF-8 cannot come from publish, and decoding it would damage the notes.
+    const isText = isUtf8(remote);
+    if (!manifest) {
+      return isText && isGeneratedPage(remote.toString('utf8')) && await isLastWrittenByPublish(checkoutDir, toRemotePath(file))
+        ? null
+        : 'no manifest, and the file is not a generated page that a default publish commit wrote last';
     }
-
-    const entryPath = path.join(publishDir, entry.name);
-    if (entry.isDirectory()) {
-      await cleanGeneratedMarkdown(entryPath);
-      return;
+    if (!hashes.has(file)) {
+      return 'not a generated page in the manifest';
     }
-    if (entry.isFile() && entry.name.endsWith('.md') && !isPreservedPagesMarkdown(entry.name)) {
-      await fs.rm(entryPath, { force: true });
-    }
-  }));
-}
+    return isText && hashPageText(remote.toString('utf8')) === hashes.get(file) ? null : 'text changed on the remote';
+  };
 
-function isReservedPublishEntry(name: string) {
-  return name === '.git' || name === '.github' || name === '_layouts';
-}
-
-function isPreservedPagesMarkdown(name: string) {
-  return name === 'index.md' || name === 'Navigation.md';
-}
-
-async function copyGeneratedWiki(sourceDir: string, targetDir: string, frontmatterPolicy: FrontmatterPolicy, isPages = false) {
-  await fs.mkdir(targetDir, { recursive: true });
-  const entries = await fs.readdir(sourceDir, { withFileTypes: true });
-
-  for (const entry of entries) {
-    if (entry.name === '.git') {
+  // Deletions run first. On a case-insensitive file system, a new page can differ from an old page only in case.
+  for (const file of [...hashes.keys()].sort()) {
+    if (localPaths.has(file)) {
       continue;
     }
+    // Manifest paths are untrusted. Only a normalized path inside the publish folder that Git tracks reaches the file system.
+    const isTracked = tracked.has(toRemotePath(file));
+    const isBlocked = !isTracked && isPathTakenByOtherEntry(toRemotePath(file), tracked);
+    if (!file || path.posix.join('/', file) !== `/${file}` || !isTracked && !isBlocked) {
+      hashes.delete(file);
+      continue;
+    }
+    if (isBlocked || await entryKind(file) !== 'file') {
+      kept.push({ path: file, reason: NOT_A_REGULAR_FILE });
+      continue;
+    }
+    const remote = await readRemote(file);
+    const reason = await keepReason(file, remote)
+      || (extractHumanNotes(remote.toString('utf8')).trim() ? 'page has remote notes' : null);
+    if (reason) {
+      kept.push({ path: file, reason });
+      continue;
+    }
+    await runPublishGit(['--literal-pathspecs', 'rm', '-q', '-f', '--', toRemotePath(file)], { cwd: checkoutDir });
+    hashes.delete(file);
+    deleted.push(file);
+  }
 
-    const source = path.join(sourceDir, entry.name);
-    const target = path.join(targetDir, entry.name);
+  for (const { file, isLink } of localFiles) {
+    const source = path.join(wikiDir, file);
+    const target = path.join(checkoutDir, toRemotePath(file));
+    const isPage = !isLink && file.endsWith('.md');
+    const localPage = isPage ? await fs.readFile(source, 'utf8') : '';
+    const isGenerated = isPage && ['generated', 'mixed'].includes(detectPageState(localPage));
+    const transformed = applyFrontmatterPolicy(localPage, frontmatterPolicy);
+    let content = isPages ? rewriteInternalWikiLinks(transformed) : transformed;
 
-    if (entry.isSymbolicLink()) {
+    const kind = await entryKind(file);
+    if (kind === 'link' && isLink && await fs.readlink(target) === await fs.readlink(source)) {
+      continue;
+    }
+    if (kind === 'link' || kind === 'other') {
+      kept.push({ path: file, reason: NOT_A_REGULAR_FILE });
+      continue;
+    }
+    if (kind === 'file') {
+      const remote = await readRemote(file);
+      if (!isLink && hasSameContent(remote, isPage ? Buffer.from(content) : await fs.readFile(source))) {
+        // An entry lets a later publish replace or delete the page. Only a generated page that publish wrote gets one.
+        if (!isGenerated) {
+          hashes.delete(file);
+        } else if (!await keepReason(file, remote)) {
+          hashes.set(file, hashPageText(content));
+        }
+        continue;
+      }
+      const reason = await keepReason(file, remote);
+      if (reason) {
+        kept.push({ path: file, reason });
+        continue;
+      }
+      const remoteNotes = extractHumanNotes(remote.toString('utf8'));
+      if (remoteNotes.trim()) {
+        const localNotes = extractHumanNotes(content);
+        content = preserveHumanNotes(content, remoteNotes);
+        if (!isPage || extractHumanNotes(content) !== remoteNotes) {
+          kept.push({ path: file, reason: 'remote notes do not fit in the new page' });
+          continue;
+        }
+        if (localNotes.trim() && normalizeNotes(localNotes) !== normalizeNotes(remoteNotes)) {
+          kept.push({ path: file, reason: 'remote notes replaced different local notes' });
+        }
+      }
+    }
+
+    await fs.mkdir(path.dirname(target), { recursive: true });
+    if (isLink) {
       await copySymlink(source, target);
-    } else if (entry.isDirectory()) {
-      await copyGeneratedWiki(source, target, frontmatterPolicy, isPages);
-    } else if (entry.isFile() && entry.name.endsWith('.md')) {
-      const content = await fs.readFile(source, 'utf8');
-      const transformed = applyFrontmatterPolicy(content, frontmatterPolicy);
-      const finalContent = isPages ? rewriteInternalWikiLinks(transformed) : transformed;
-      await fs.writeFile(target, finalContent, 'utf8');
-    } else if (entry.isFile()) {
+    } else if (isPage) {
+      await fs.writeFile(target, content, 'utf8');
+    } else {
       await fs.copyFile(source, target);
     }
+    if (isGenerated) {
+      hashes.set(file, hashPageText(content));
+      written.push(file);
+    } else {
+      hashes.delete(file);
+    }
   }
+
+  const manifestPath = path.join(checkoutDir, toRemotePath(PUBLISH_MANIFEST));
+  await fs.mkdir(path.dirname(manifestPath), { recursive: true });
+  const sortedHashes = Object.fromEntries([...hashes.keys()].sort().map((file) => [file, hashes.get(file)]));
+  await fs.writeFile(manifestPath, `${JSON.stringify(sortedHashes, null, 2)}\n`, 'utf8');
+
+  return { manifest: manifest ? 'found' as const : 'missing' as const, deleted, kept, written };
+}
+
+function normalizeLineEndings(text: string) {
+  return text.replace(/\r\n?/g, '\n');
+}
+
+function normalizeNotes(notes: string) {
+  return normalizeLineEndings(notes).trim();
+}
+
+/** Git can convert the line endings of a text file in the checkout. */
+function hasSameContent(a: Buffer, b: Buffer) {
+  return a.equals(b)
+    || isUtf8(a) && isUtf8(b) && normalizeLineEndings(a.toString('utf8')) === normalizeLineEndings(b.toString('utf8'));
+}
+
+/** Return the Git mode of each tracked file. */
+async function listTrackedFiles(checkoutDir: string) {
+  const { stdout } = await runPublishGit(['ls-files', '-s', '-z'], { cwd: checkoutDir });
+  const tracked = new Map(stdout.split('\0').filter(Boolean).map((line): [string, string] => {
+    return [line.slice(line.indexOf('\t') + 1), line.slice(0, line.indexOf(' '))];
+  }));
+
+  // A fresh clone differs from the index when two names differ only in case and the file
+  // system cannot hold both. All such files stay: `git add` can commit the content of one name under the other.
+  const { stdout: modified } = await runPublishGit(['diff', '--name-only', '-z'], { cwd: checkoutDir });
+  const filesByInode = new Map<string, string[]>();
+  for (const file of tracked.keys()) {
+    const stat = await lstatOrNull(path.join(checkoutDir, file), { bigint: true });
+    if (stat) {
+      const inode = `${stat.dev}:${stat.ino}`;
+      filesByInode.set(inode, [...filesByInode.get(inode) ?? [], file]);
+    }
+  }
+  // Names with the same text share one file without a difference from the index.
+  const shared = [...filesByInode.values()].filter((files) => files.length > 1).flat();
+  const unusable = [...new Set([...modified.split('\0').filter(Boolean), ...shared])];
+  if (unusable.length > 0) {
+    await runPublishGit(['update-index', '--skip-worktree', '--', ...unusable], { cwd: checkoutDir });
+    unusable.forEach((file) => tracked.set(file, 'unusable'));
+  }
+  return tracked;
+}
+
+async function lstatOrNull(filePath: string, options?: StatOptions) {
+  return fs.lstat(filePath, options).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
+      return null;
+    }
+    throw error;
+  });
+}
+
+/** Stop when the publish folder, or a folder above it, is not a regular folder on the remote. */
+async function assertRegularPublishFolder(checkoutDir: string, pagesPath: string, tracked: Map<string, string>) {
+  const segments = pagesPath.split('/');
+  for (let count = 1; count <= segments.length; count++) {
+    const folder = segments.slice(0, count).join('/');
+    const stat = await lstatOrNull(path.join(checkoutDir, folder));
+    // Git tracks a submodule as an entry of its own. It never tracks a regular folder.
+    if (stat && (!stat.isDirectory() || tracked.has(folder))) {
+      throw new Error(`Cannot publish to "${pagesPath}": "${folder}" on the remote is a symbolic link or is not a folder. Replace it with a folder, or use another publish path.`);
+    }
+  }
+}
+
+/** Return true when an untracked path is a folder of tracked files, or is below a tracked file, link or submodule. */
+function isPathTakenByOtherEntry(remotePath: string, tracked: Map<string, string>) {
+  return [...tracked.keys()].some((entry) => entry.startsWith(`${remotePath}/`) || remotePath.startsWith(`${entry}/`));
+}
+
+/** Classify a remote path without following a symbolic link in it. */
+async function remoteEntryKind(checkoutDir: string, remotePath: string, tracked: Map<string, string>): Promise<'missing' | 'file' | 'link' | 'other'> {
+  // An unusable file can be absent from the checkout. Its remote entry still exists.
+  if (tracked.get(remotePath) === 'unusable') {
+    return 'other';
+  }
+  const segments = remotePath.split('/');
+  for (let count = 1; count <= segments.length; count++) {
+    const current = segments.slice(0, count).join('/');
+    const isLast = count === segments.length;
+    const stat = await lstatOrNull(path.join(checkoutDir, current));
+    if (!stat) {
+      return 'missing';
+    }
+    if (isLast && stat.isSymbolicLink()) {
+      return 'link';
+    }
+    const mode = tracked.get(current);
+    const isRegular = mode === undefined || mode.startsWith('100');
+    if (!isRegular || !(isLast ? stat.isFile() : stat.isDirectory())) {
+      return 'other';
+    }
+  }
+  return 'file';
+}
+
+async function readPublishManifest(checkoutDir: string, manifestPath: string, kind: string): Promise<Map<string, string> | null> {
+  if (kind === 'missing') {
+    return null;
+  }
+  let parsed: unknown;
+  try {
+    parsed = kind === 'file' ? JSON.parse(await fs.readFile(path.join(checkoutDir, manifestPath), 'utf8')) : undefined;
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) {
+      throw error;
+    }
+  }
+  const isManifest = typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
+    && Object.values(parsed).every((hash) => typeof hash === 'string' && /^[0-9a-f]{64}$/.test(hash));
+  if (!isManifest) {
+    throw new Error(`Cannot read the publish manifest ${manifestPath} on the remote. Restore the file from the wiki history, or delete it and publish again as a first publish.`);
+  }
+  return new Map(Object.entries(parsed as Record<string, string>));
+}
+
+async function isLastWrittenByPublish(checkoutDir: string, remotePath: string) {
+  const { stdout } = await runPublishGit(['--literal-pathspecs', 'log', '-1', '--format=%s', '--', remotePath], { cwd: checkoutDir });
+  return stdout.startsWith(DEFAULT_COMMIT_SUBJECT);
+}
+
+async function listLocalFiles(wikiDir: string, folder = ''): Promise<{ file: string; isLink: boolean }[]> {
+  const entries = await fs.readdir(path.join(wikiDir, folder), { withFileTypes: true });
+  const files = await Promise.all(entries.filter((entry) => entry.name !== '.git').map(async (entry) => {
+    const file = path.posix.join(folder, entry.name);
+    if (entry.isDirectory()) {
+      return listLocalFiles(wikiDir, file);
+    }
+    return entry.isFile() || entry.isSymbolicLink() ? [{ file, isLink: entry.isSymbolicLink() }] : [];
+  }));
+  return files.flat().sort((a, b) => (a.file < b.file ? -1 : 1));
 }
 
 async function copySymlink(source: string, target: string) {
@@ -412,19 +653,33 @@ async function ensurePagesSiteSupport(siteRootDir: string, publishDir: string, p
   await ensurePagesMermaidSupport(siteRootDir, pagesPath);
 }
 
+/** A symbolic link does not count: its target can be outside the checkout. */
+async function isRegularFile(filePath: string) {
+  return (await lstatOrNull(filePath))?.isFile() ?? false;
+}
+
+/** Write a support file, but never through a remote entry that is not a regular file or folder. */
+async function writePagesSupportFile(rootDir: string, file: string, content: string) {
+  if (!['missing', 'file'].includes(await remoteEntryKind(rootDir, file, new Map()))) {
+    return;
+  }
+  await fs.mkdir(path.dirname(path.join(rootDir, file)), { recursive: true });
+  await fs.writeFile(path.join(rootDir, file), content, 'utf8');
+}
+
 async function ensurePagesEntryAndNavigation(publishDir: string) {
   const homePath = path.join(publishDir, 'Home.md');
   const indexPath = path.join(publishDir, 'index.md');
-  if ((await fs.access(homePath).then(() => true).catch(() => false)) && !(await fs.access(indexPath).then(() => true).catch(() => false))) {
+  if (await isRegularFile(homePath) && !(await fs.access(indexPath).then(() => true).catch(() => false))) {
     const homeContent = await fs.readFile(homePath, 'utf8');
-    await fs.writeFile(indexPath, homeContent, 'utf8');
+    await writePagesSupportFile(publishDir, 'index.md', homeContent);
   }
 
   const sidebarPath = path.join(publishDir, '_Sidebar.md');
   const navigationPath = path.join(publishDir, 'Navigation.md');
-  if ((await fs.access(sidebarPath).then(() => true).catch(() => false)) && !(await fs.access(navigationPath).then(() => true).catch(() => false))) {
+  if (await isRegularFile(sidebarPath) && !(await fs.access(navigationPath).then(() => true).catch(() => false))) {
     const sidebarContent = await fs.readFile(sidebarPath, 'utf8');
-    await fs.writeFile(navigationPath, rewritePagesNavigationLinks(sidebarContent), 'utf8');
+    await writePagesSupportFile(publishDir, 'Navigation.md', rewritePagesNavigationLinks(sidebarContent));
   }
 }
 
@@ -462,15 +717,13 @@ async function ensurePagesMermaidSupport(siteRootDir: string, pagesPath: string)
   const configPath = path.join(siteRootDir, '_config.yml');
   // Regenerate if new, marked as repo-wiki generated, or matching known legacy repo-wiki defaults.
   // Preserve markerless files that do not match those legacy signatures as user-customized.
-  if (!(await fs.access(configPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(configPath, 'config')) {
-    await fs.writeFile(configPath, buildPagesConfig(pagesPath), 'utf8');
+  if (!(await fs.access(configPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(siteRootDir, '_config.yml', 'config')) {
+    await writePagesSupportFile(siteRootDir, '_config.yml', buildPagesConfig(pagesPath));
   }
 
-  const layoutDir = path.join(siteRootDir, '_layouts');
-  const layoutPath = path.join(layoutDir, 'repo-wiki.html');
-  if (!(await fs.access(layoutPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(layoutPath, 'layout')) {
-    await fs.mkdir(layoutDir, { recursive: true });
-    await fs.writeFile(layoutPath, PAGES_LAYOUT, 'utf8');
+  const layoutPath = path.join(siteRootDir, '_layouts/repo-wiki.html');
+  if (!(await fs.access(layoutPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(siteRootDir, '_layouts/repo-wiki.html', 'layout')) {
+    await writePagesSupportFile(siteRootDir, '_layouts/repo-wiki.html', PAGES_LAYOUT);
   }
 }
 
@@ -486,13 +739,12 @@ function buildPagesConfig(pagesPath: string): string {
 }
 
 async function ensurePagesNavInclude(siteRootDir: string, publishDir: string) {
-  const includesDir = path.join(siteRootDir, '_includes');
-  const navIncludePath = path.join(includesDir, 'wiki_nav.html');
+  const navIncludePath = path.join(siteRootDir, '_includes/wiki_nav.html');
 
   // Preserve every markerless existing nav include as user-customized. Even markup
   // resembling an older generated nav may have been edited by hand, so only files
   // with the current repo-wiki marker are safe to refresh automatically.
-  if ((await fs.access(navIncludePath).then(() => true).catch(() => false)) && !await isRepoWikiGeneratedFile(navIncludePath)) {
+  if ((await fs.access(navIncludePath).then(() => true).catch(() => false)) && !await isRepoWikiGeneratedFile(siteRootDir, '_includes/wiki_nav.html')) {
     return;
   }
 
@@ -500,15 +752,14 @@ async function ensurePagesNavInclude(siteRootDir: string, publishDir: string) {
   const sidebarPath = path.join(publishDir, '_Sidebar.md');
   const navMdPath = path.join(publishDir, 'Navigation.md');
 
-  if ((await fs.access(sidebarPath).then(() => true).catch(() => false))) {
+  if (await isRegularFile(sidebarPath)) {
     navBody = parseSidebarToNavHtml(await fs.readFile(sidebarPath, 'utf8'));
-  } else if ((await fs.access(navMdPath).then(() => true).catch(() => false))) {
+  } else if (await isRegularFile(navMdPath)) {
     navBody = parseSidebarToNavHtml(await fs.readFile(navMdPath, 'utf8'));
   }
 
-  await fs.mkdir(includesDir, { recursive: true });
   const navContent = navBody ? `${REPO_WIKI_GENERATED_HTML_COMMENT}\n${navBody}` : REPO_WIKI_GENERATED_HTML_COMMENT;
-  await fs.writeFile(navIncludePath, navContent, 'utf8');
+  await writePagesSupportFile(siteRootDir, '_includes/wiki_nav.html', navContent);
 }
 
 /**
