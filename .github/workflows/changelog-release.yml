@@ -30,13 +30,16 @@ jobs:
 
       - name: Determine release metadata
         id: release
+        env:
+          INPUT_VERSION: ${{ github.event.inputs.version }}
+          INPUT_DATE: ${{ github.event.inputs.date }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
         run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            version="${{ github.event.inputs.version }}"
-            date="${{ github.event.inputs.date }}"
+          if [ "$GITHUB_EVENT_NAME" = "workflow_dispatch" ]; then
+            version="$INPUT_VERSION"
+            date="$INPUT_DATE"
           else
-            version="${{ github.event.release.tag_name }}"
-            version="${version#v}"
+            version="${RELEASE_TAG#v}"
             date="$(date -u +%F)"
           fi
           if [ -z "$date" ]; then
@@ -46,9 +49,14 @@ jobs:
           echo "date=$date" >> "$GITHUB_OUTPUT"
 
       - name: Rotate unreleased changelog entries
-        run: node ./scripts/update-changelog.mjs release --version "${{ steps.release.outputs.version }}" --date "${{ steps.release.outputs.date }}"
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          RELEASE_DATE: ${{ steps.release.outputs.date }}
+        run: node ./scripts/update-changelog.mjs release --version "$VERSION" --date "$RELEASE_DATE"
 
       - name: Commit rotated changelog
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
         run: |
           if git diff --quiet -- CHANGELOG.md; then
             echo "No changelog rotation needed"
@@ -57,5 +65,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add CHANGELOG.md
-          git commit -m "Rotate changelog for release ${{ steps.release.outputs.version }}"
+          git commit -m "Rotate changelog for release $VERSION"
           git push origin HEAD:main

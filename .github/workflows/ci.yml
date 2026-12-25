@@ -39,6 +39,8 @@ jobs:
             command: npm run pack:check
           - name: Consumer install smoke
             command: npm run smoke:consumer
+          - name: Dependency audit
+            command: npm audit --omit=dev --audit-level=high
 
     steps:
       - uses: actions/checkout@v5

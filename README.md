@@ -24,6 +24,7 @@ Today the package includes:
 - bootstrap and incremental command flow (`incremental` is wired through the CLI, but scanning is still broad rather than diff-minimal)
 - JavaScript/TypeScript AST-backed extraction for imports, symbols, exports, and route-adjacent surfaces
 - regex/baseline extraction for Python, Go, Rust, and Ruby imports and symbols
+- resolution of relative imports to repository files for JavaScript, TypeScript, and Python (for other languages, file edges can be missing from the dependency map)
 - route detection for Express, Fastify, NestJS, Hono, Koa, tRPC, GraphQL, OpenAPI, and file-based route handlers
 - migration/model detection for SQL-style migrations plus Prisma, TypeORM, Sequelize, and Mongoose-style model signals
 - test-to-source mapping, package-script extraction, CI command extraction, dependency-edge analysis, and environment-variable collection
@@ -256,9 +257,9 @@ Publish writes the file `.repo-wiki-manifest.json` into the publish folder, in t
 - Publish deletes a remote page only when, in addition, the page has no remote notes and the local wiki no longer has the page.
 - Remote notes win. Publish copies a non-empty remote `HUMAN_NOTES` block into the new page, also when the local page has other notes.
 - All other remote files stay, for example hand-written pages, images, human-owned pages, and files that an earlier publish uploaded but that are not generated.
-- On GitHub Pages, publish still refreshes its own support files, such as `_layouts/repo-wiki.html`.
+- On GitHub Pages, publish still refreshes its own support files, such as `_layouts/repo-wiki.html`. It skips a support file that is not a regular file on the remote.
 
-The JSON summary has these fields when a remote is configured:
+The JSON summary has these fields when a remote is configured. The paths in `deleted` and `kept` are relative to the publish folder:
 
 - `manifest`: `found` or `missing`
 - `deleted`: the paths of the deleted pages
@@ -274,11 +275,11 @@ When the remote has no manifest, publish deletes nothing. It overwrites a page o
 
 After an upgrade from version 0.2.6 or earlier, all pages stay that were published with `strip`, `html-comment` or a custom `--message`. Pages that version 0.2.6 left on the remote and that the local wiki no longer has also stay. Delete these pages by hand if you do not need them.
 
-When the manifest is not readable, publish stops before it writes. Restore the file from the wiki history, or delete it and publish again as a first publish.
+When the manifest is not readable, publish stops before it writes. Restore the file from the wiki history, or delete it and publish again as a first publish. Publish also stops before it writes when the publish folder, or a folder above it, is a symbolic link, a file or a submodule on the remote. Replace it with a folder, or use another publish path.
 
 When a push fails because another commit arrived during the publish, publish again.
 
-The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`.
+The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`. Only one run per branch works at a time, and only the newest waiting run is kept. A manual run on `main` can replace a waiting push run. Unless the manual run uses `publish_pages=true` and `pages_path=.`, GitHub Pages gets the update with the next push.
 
 ## Library API
 
@@ -316,6 +317,7 @@ Notes:
 - `npm test` aliases `npm run check`
 - tests run against built output in `dist/`
 - `npm run coverage` enforces a 95% line-coverage gate on compiled source
+- CI runs `npm audit --omit=dev --audit-level=high` and fails on a high or critical advisory in production dependencies
 - `npm run self:wiki` runs the package against this repository
 
 ## Current status and near-term gaps

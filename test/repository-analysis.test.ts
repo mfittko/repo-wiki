@@ -167,6 +167,61 @@ test('buildRepositoryAnalysis resolves package subpaths and remains deterministi
   assert.deepEqual(forward.dependency_graph, reversed.dependency_graph);
 });
 
+function resolveEdges(importer: string, imports: string[], files: string[]) {
+  const cards = [
+    { path: importer, category: 'source', imports },
+    ...files.map((file) => ({ path: file, category: 'source', imports: [] }))
+  ];
+  return Object.fromEntries(
+    buildRepositoryAnalysis(cards).dependency_graph.edges.map((edge) => [edge.specifier, edge.to])
+  );
+}
+
+for (const [specifier, target] of [
+  ['./b.js', 'src/b.ts'],
+  ['./b.js', 'src/b.tsx'],
+  ['./b.jsx', 'src/b.tsx'],
+  ['./b.mjs', 'src/b.mts'],
+  ['./b.cjs', 'src/b.cts']
+]) {
+  test(`buildRepositoryAnalysis resolves ${specifier} to ${target}`, () => {
+    assert.deepEqual(resolveEdges('src/a.ts', [specifier], [target]), { [specifier]: target });
+  });
+}
+
+test('buildRepositoryAnalysis prefers the exact JavaScript file over the TypeScript file', () => {
+  assert.deepEqual(resolveEdges('src/a.ts', ['./b.js'], ['src/b.ts', 'src/b.js']), { './b.js': 'src/b.js' });
+});
+
+test('buildRepositoryAnalysis resolves dotted names to files and index files', () => {
+  assert.deepEqual(
+    resolveEdges('src/a.ts', ['./user.service', './v1.0', './missing.service'], ['src/user.service.ts', 'src/v1.0/index.ts']),
+    { './user.service': 'src/user.service.ts', './v1.0': 'src/v1.0/index.ts' }
+  );
+});
+
+test('buildRepositoryAnalysis resolves Python relative imports', () => {
+  assert.deepEqual(
+    resolveEdges(
+      'pkg/sub/a.py',
+      ['.', '..', '.mod', '..top', '..lib.deep', '.missing', '.....outside', 'pkg.top'],
+      ['pkg/__init__.py', 'pkg/sub/__init__.py', 'pkg/sub/mod.py', 'pkg/top.py', 'pkg/lib/deep/__init__.py', 'pkg/lib/deep.py', 'outside.py']
+    ),
+    {
+      '.': 'pkg/sub/__init__.py',
+      '..': 'pkg/__init__.py',
+      '.mod': 'pkg/sub/mod.py',
+      '..top': 'pkg/top.py',
+      '..lib.deep': 'pkg/lib/deep/__init__.py',
+      'pkg.top': 'package:pkg.top'
+    }
+  );
+});
+
+test('buildRepositoryAnalysis does not resolve a bare Python dot to a module beside the folder', () => {
+  assert.deepEqual(resolveEdges('pkg/a.py', ['.'], ['pkg.py']), {});
+});
+
 test('extractPackageMetadata resolves script lines only from top-level scripts object', () => {
   const content = `{
   "dependencies": {

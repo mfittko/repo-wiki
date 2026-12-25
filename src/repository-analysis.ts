@@ -2,6 +2,13 @@ import { builtinModules } from 'node:module';
 import path from 'node:path';
 
 const RESOLVABLE_EXTENSIONS = ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.json'];
+// TypeScript sources are imported by the name of their JavaScript output.
+const TYPESCRIPT_SOURCE_EXTENSIONS: Record<string, string[]> = {
+  '.js': ['.ts', '.tsx'],
+  '.jsx': ['.tsx'],
+  '.mjs': ['.mts'],
+  '.cjs': ['.cts']
+};
 
 type SourceCard = {
   path: string;
@@ -423,13 +430,25 @@ function resolveImportTarget(importerPath, specifier, fileIndex) {
 
   if (specifier.startsWith('.')) {
     const importerDir = path.posix.dirname(importerPath);
-    const basePath = normalizeRepoPath(path.posix.join(importerDir, specifier));
-    const resolvedPath = resolveCandidateTarget(basePath, fileIndex);
+    const resolvedPath = importerPath.endsWith('.py')
+      ? resolvePythonRelativeImport(importerDir, specifier, fileIndex)
+      : resolveCandidateTarget(path.posix.join(importerDir, specifier), fileIndex);
     return resolvedPath ? { type: 'file', path: resolvedPath } : null;
   }
 
   const packageName = resolvePackageSpecifier(specifier);
   return packageName ? { type: 'package', name: packageName } : null;
+}
+
+function resolvePythonRelativeImport(importerDir, specifier, fileIndex) {
+  const moduleName = specifier.replace(/^\.+/, '');
+  const parentLevels = specifier.length - moduleName.length - 1;
+  const basePath = path.posix.join(importerDir, '../'.repeat(parentLevels), moduleName.replaceAll('.', '/'));
+  const candidates = [path.posix.join(basePath, '__init__.py')];
+  if (moduleName) {
+    candidates.push(`${basePath}.py`);
+  }
+  return candidates.find((candidate) => fileIndex.has(candidate)) || null;
 }
 
 function resolveStemTarget(stem, fileIndex) {
@@ -448,24 +467,14 @@ function resolveCandidateTarget(candidatePath, fileIndex) {
 
 function expandCandidatePaths(candidatePath) {
   const normalized = normalizeRepoPath(candidatePath);
-  const candidates = [];
-  const extension = path.posix.extname(normalized);
+  const typescriptExtensions = TYPESCRIPT_SOURCE_EXTENSIONS[path.posix.extname(normalized)] || [];
 
-  if (extension) {
-    candidates.push(normalized);
-  } else {
-    candidates.push(normalized);
-
-    for (const ext of RESOLVABLE_EXTENSIONS) {
-      candidates.push(`${normalized}${ext}`);
-    }
-
-    for (const ext of RESOLVABLE_EXTENSIONS) {
-      candidates.push(path.posix.join(normalized, `index${ext}`));
-    }
-  }
-
-  return [...new Set(candidates)];
+  return [
+    normalized,
+    ...typescriptExtensions.map((ext) => `${stripExtension(normalized)}${ext}`),
+    ...RESOLVABLE_EXTENSIONS.map((ext) => `${normalized}${ext}`),
+    ...RESOLVABLE_EXTENSIONS.map((ext) => path.posix.join(normalized, `index${ext}`))
+  ];
 }
 
 function normalizeScripts(value) {

@@ -45,7 +45,7 @@ export function classifyPath(filePath) {
   const lower = filePath.toLowerCase();
   const isRubyTestFile = /(?:^|[\\/])spec[\\/].+\.rb$/.test(lower) || /_test\.rb$/.test(lower);
 
-  if (/[\\/]test[\\/]/.test(lower) || /[\\/]tests[\\/]/.test(lower) || /\.(test|spec)\.[mc]?[jt]sx?$/.test(lower) || isRubyTestFile) {
+  if (/(?:^|[\\/])tests?[\\/]/.test(lower) || /_test\.go$/.test(lower) || /\.(test|spec)\.[mc]?[jt]sx?$/.test(lower) || isRubyTestFile) {
     return 'test';
   }
 

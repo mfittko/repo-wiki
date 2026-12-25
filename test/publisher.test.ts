@@ -1808,6 +1808,57 @@ test('publishWiki does not copy the target of a remote symlink into the Pages su
   }
 }));
 
+test('publishWiki writes no Pages support file through a remote symlink', () => withRemote('github-pages', async (wiki) => {
+  const outsideDir = path.join(wiki.tempDir, 'outside');
+  await fs.mkdir(outsideDir);
+  await wiki.writeLocal('Other.md', generatedPage('One.'));
+  const fileLinks = ['index.md', 'Navigation.md', '_config.yml', '_layouts/repo-wiki.html', '_includes/wiki_nav.html'];
+
+  for (const links of [fileLinks, ['_layouts', '_includes']]) {
+    await wiki.editRemote(async (cloneDir) => {
+      await fs.writeFile(path.join(cloneDir, 'Home.md'), '# By hand\n');
+      await fs.writeFile(path.join(cloneDir, '_Sidebar.md'), '- [Other](Other)\n');
+      for (const link of links) {
+        await fs.rm(path.join(cloneDir, link), { recursive: true, force: true });
+        await fs.mkdir(path.dirname(path.join(cloneDir, link)), { recursive: true });
+        await fs.symlink(links === fileLinks ? path.join(outsideDir, path.basename(link)) : outsideDir, path.join(cloneDir, link));
+      }
+    });
+
+    for (const dryRun of [true, false]) {
+      await wiki.publish({ dryRun });
+      assert.deepEqual(await fs.readdir(outsideDir), []);
+    }
+    for (const link of links) {
+      assert.match((await git(['ls-tree', 'gh-pages', link], wiki.remoteDir)).stdout, /^120000 /, link);
+    }
+  }
+}));
+
+test('publishWiki commits a new page that a remote .gitignore matches', () => withRemote('github-pages', async (wiki) => {
+  await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, '.gitignore'), 'Build*\n.*\n!.gitignore\n'));
+  await wiki.writeLocal('Build-Test-and-Run.md', generatedPage('One.'));
+
+  assert.equal((await wiki.publish()).status, 'published');
+
+  assert.match(await wiki.readRemote('Build-Test-and-Run.md'), /One\./);
+  assert.ok(JSON.parse(await wiki.readRemote(MANIFEST))['Build-Test-and-Run.md']);
+  assert.equal((await wiki.publish()).status, 'no-changes');
+}));
+
+test('publishWiki without a manifest keeps a generated page with invalid UTF-8', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  await wiki.editRemote((cloneDir) => fs.writeFile(
+    path.join(cloneDir, 'Home.md'),
+    Buffer.concat([Buffer.from(generatedPage('One.')), Buffer.from([0xff, 0x0a])])
+  ), 'Compile repository wiki 2026-01-01T00:00:00.000Z');
+
+  const summary = await wiki.publish();
+
+  assert.deepEqual(keptPaths(summary), ['Home.md']);
+  assert.match(await wiki.readRemote('Home.md'), /One\./);
+}));
+
 for (const [name, folder, replace] of [
   ['is a symbolic link', 'site/docs', (entry: string) => fs.symlink('../other', entry)],
   ['is a file', 'site/docs', (entry: string) => fs.writeFile(entry, 'a file\n')],

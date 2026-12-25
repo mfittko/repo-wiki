@@ -207,9 +207,8 @@ export async function publishWiki({
     }
     await runGit(['config', 'user.name', gitUserName], { cwd: checkoutDir });
     await runGit(['config', 'user.email', gitUserEmail], { cwd: checkoutDir });
-    await runGit(['add', '.'], { cwd: checkoutDir });
-    // A .gitignore on the remote can match dot files. The manifest must be in the commit of its pages.
-    await runGit(['add', '-f', '--', PUBLISH_MANIFEST], { cwd: publishDir });
+    // A .gitignore on the remote can match pages or the manifest. Each untracked file here comes from this publish.
+    await runGit(['add', '-f', '.'], { cwd: checkoutDir });
     if (dryRun) {
       return summarize('dry-run');
     }
@@ -307,16 +306,17 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
 
   /** Return why publish must keep a remote file, or null when publish wrote its current text. */
   const keepReason = async (file: string, remote: Buffer) => {
+    // Invalid UTF-8 cannot come from publish, and decoding it would damage the notes.
+    const isText = isUtf8(remote);
     if (!manifest) {
-      return isGeneratedPage(remote.toString('utf8')) && await isLastWrittenByPublish(checkoutDir, toRemotePath(file))
+      return isText && isGeneratedPage(remote.toString('utf8')) && await isLastWrittenByPublish(checkoutDir, toRemotePath(file))
         ? null
         : 'no manifest, and the file is not a generated page that a default publish commit wrote last';
     }
     if (!hashes.has(file)) {
       return 'not a generated page in the manifest';
     }
-    // Invalid UTF-8 cannot come from publish, and decoding it would damage the notes.
-    return isUtf8(remote) && hashPageText(remote.toString('utf8')) === hashes.get(file) ? null : 'text changed on the remote';
+    return isText && hashPageText(remote.toString('utf8')) === hashes.get(file) ? null : 'text changed on the remote';
   };
 
   // Deletions run first. On a case-insensitive file system, a new page can differ from an old page only in case.
@@ -610,19 +610,28 @@ async function isRegularFile(filePath: string) {
   return (await lstatOrNull(filePath))?.isFile() ?? false;
 }
 
+/** Write a support file, but never through a remote entry that is not a regular file or folder. */
+async function writePagesSupportFile(rootDir: string, file: string, content: string) {
+  if (!['missing', 'file'].includes(await remoteEntryKind(rootDir, file, new Map()))) {
+    return;
+  }
+  await fs.mkdir(path.dirname(path.join(rootDir, file)), { recursive: true });
+  await fs.writeFile(path.join(rootDir, file), content, 'utf8');
+}
+
 async function ensurePagesEntryAndNavigation(publishDir: string) {
   const homePath = path.join(publishDir, 'Home.md');
   const indexPath = path.join(publishDir, 'index.md');
   if (await isRegularFile(homePath) && !(await fs.access(indexPath).then(() => true).catch(() => false))) {
     const homeContent = await fs.readFile(homePath, 'utf8');
-    await fs.writeFile(indexPath, homeContent, 'utf8');
+    await writePagesSupportFile(publishDir, 'index.md', homeContent);
   }
 
   const sidebarPath = path.join(publishDir, '_Sidebar.md');
   const navigationPath = path.join(publishDir, 'Navigation.md');
   if (await isRegularFile(sidebarPath) && !(await fs.access(navigationPath).then(() => true).catch(() => false))) {
     const sidebarContent = await fs.readFile(sidebarPath, 'utf8');
-    await fs.writeFile(navigationPath, rewritePagesNavigationLinks(sidebarContent), 'utf8');
+    await writePagesSupportFile(publishDir, 'Navigation.md', rewritePagesNavigationLinks(sidebarContent));
   }
 }
 
@@ -661,14 +670,12 @@ async function ensurePagesMermaidSupport(siteRootDir: string, pagesPath: string)
   // Regenerate if new, marked as repo-wiki generated, or matching known legacy repo-wiki defaults.
   // Preserve markerless files that do not match those legacy signatures as user-customized.
   if (!(await fs.access(configPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(configPath, 'config')) {
-    await fs.writeFile(configPath, buildPagesConfig(pagesPath), 'utf8');
+    await writePagesSupportFile(siteRootDir, '_config.yml', buildPagesConfig(pagesPath));
   }
 
-  const layoutDir = path.join(siteRootDir, '_layouts');
-  const layoutPath = path.join(layoutDir, 'repo-wiki.html');
+  const layoutPath = path.join(siteRootDir, '_layouts/repo-wiki.html');
   if (!(await fs.access(layoutPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(layoutPath, 'layout')) {
-    await fs.mkdir(layoutDir, { recursive: true });
-    await fs.writeFile(layoutPath, PAGES_LAYOUT, 'utf8');
+    await writePagesSupportFile(siteRootDir, '_layouts/repo-wiki.html', PAGES_LAYOUT);
   }
 }
 
@@ -684,8 +691,7 @@ function buildPagesConfig(pagesPath: string): string {
 }
 
 async function ensurePagesNavInclude(siteRootDir: string, publishDir: string) {
-  const includesDir = path.join(siteRootDir, '_includes');
-  const navIncludePath = path.join(includesDir, 'wiki_nav.html');
+  const navIncludePath = path.join(siteRootDir, '_includes/wiki_nav.html');
 
   // Preserve every markerless existing nav include as user-customized. Even markup
   // resembling an older generated nav may have been edited by hand, so only files
@@ -704,9 +710,8 @@ async function ensurePagesNavInclude(siteRootDir: string, publishDir: string) {
     navBody = parseSidebarToNavHtml(await fs.readFile(navMdPath, 'utf8'));
   }
 
-  await fs.mkdir(includesDir, { recursive: true });
   const navContent = navBody ? `${REPO_WIKI_GENERATED_HTML_COMMENT}\n${navBody}` : REPO_WIKI_GENERATED_HTML_COMMENT;
-  await fs.writeFile(navIncludePath, navContent, 'utf8');
+  await writePagesSupportFile(siteRootDir, '_includes/wiki_nav.html', navContent);
 }
 
 /**
