@@ -232,6 +232,8 @@ export default (
 test('language detection and classification cover the major path cases', () => {
   assert.equal(detectLanguage('Dockerfile'), 'Dockerfile');
   assert.equal(detectLanguage('src/component.tsx'), 'TypeScript React');
+  assert.equal(detectLanguage('src/module.mts'), 'TypeScript');
+  assert.equal(detectLanguage('src/module.cts'), 'TypeScript');
   assert.equal(detectLanguage('src/module.py'), 'Python');
   assert.equal(detectLanguage('src/lib.rs'), 'Rust');
   assert.equal(detectLanguage('src/module.rb'), 'Ruby');
