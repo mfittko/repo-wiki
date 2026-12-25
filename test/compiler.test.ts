@@ -230,6 +230,41 @@ test('compileWiki falls back cleanly when richer analysis is absent', async () =
   }
 });
 
+test('compileWiki links files only and states the language limit on the dependency page', async () => {
+  const limit = 'Relative imports are resolved to files for JavaScript, TypeScript and Python. For other languages, file edges can be missing.';
+  const edges = [
+    { from: 'src/index.ts', to: 'package:@scope/pkg', specifier: '@scope/pkg/sub' },
+    { from: 'src/index.ts', to: 'src/utils.ts', specifier: './utils.js' }
+  ];
+
+  for (const graphEdges of [edges, []]) {
+    const manifest = {
+      remote: 'git@github.com:owner/example.git',
+      commit: 'abc123456789',
+      mode: 'bootstrap',
+      totals: { languages: { TypeScript: 1 }, categories: { source: 1 }, runtime_hints: {} },
+      files: [
+        { path: 'src/index.ts', category: 'source', language: 'TypeScript', imports: ['./utils.js'], runtime_hints: [], reasons: ['source'] }
+      ],
+      analysis: { package_scripts: [], dependency_graph: { edges: graphEdges, summary: {} }, test_to_source: { mappings: [], summary: {} } }
+    };
+    const { dir, scanDir, wikiDir, planFile } = await writeFixture({ manifest, plan: createPlan() });
+
+    try {
+      await compileWiki({ scanDir, planFile, wikiDir });
+      const page = await fs.readFile(path.join(wikiDir, 'Dependency-Map.md'), 'utf8');
+
+      assert.ok(page.includes(limit));
+      if (graphEdges.length > 0) {
+        assert.ok(page.includes('| `package:@scope/pkg` | `@scope/pkg/sub` |'));
+        assert.ok(page.includes('[src/utils.ts](https://github.com/owner/example/blob/abc123456789/src/utils.ts)'));
+      }
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  }
+});
+
 test('compileWiki redacts sensitive CI command arguments in Build-Test-and-Run output', async () => {
   const manifest = {
     remote: 'origin',

@@ -1917,16 +1917,22 @@ ${adrFindings.join('\n') || '- None detected.'}
 
 function renderDependencyMap(manifest) {
   const dependencyEdges = manifest.analysis?.dependency_graph?.edges || [];
+  const intro = '# Dependency Map\n\nRelative imports are resolved to files for JavaScript, TypeScript and Python. For other languages, file edges can be missing.\n\n';
+  const isPackage = (target) => String(target).startsWith('package:');
 
   if (dependencyEdges.length > 0) {
-    const rows = dependencyEdges.slice(0, 200).map((edge) => [sourcePathLink(manifest, edge.from), sourcePathLink(manifest, edge.to), code(edge.specifier)]);
+    const rows = dependencyEdges.slice(0, 200).map((edge) => [
+      sourcePathLink(manifest, edge.from),
+      isPackage(edge.to) ? code(edge.to) : sourcePathLink(manifest, edge.to),
+      code(edge.specifier)
+    ]);
     const summary = manifest.analysis?.dependency_graph?.summary || {};
 
     return `${frontmatter(manifest, {
       kind: 'dependency_map',
       claim_status: 'grounded',
-      source_paths: uniqueSorted(dependencyEdges.flatMap((edge) => [edge.from, edge.to]).filter((value) => !String(value).startsWith('package:'))).slice(0, 50)
-    })}# Dependency Map\n\n## Resolved internal dependency edges\n\n- Edges detected: ${summary.edges ?? dependencyEdges.length}\n- Importing files: ${summary.importers ?? uniqueCount(dependencyEdges.map((edge) => edge.from))}\n- Imported files: ${summary.imported_files ?? uniqueCount(dependencyEdges.map((edge) => edge.to))}\n\n${markdownTable(['From', 'To', 'Specifier'], rows)}\n`;
+      source_paths: uniqueSorted(dependencyEdges.flatMap((edge) => [edge.from, edge.to]).filter((value) => !isPackage(value))).slice(0, 50)
+    })}${intro}## Resolved internal dependency edges\n\n- Edges detected: ${summary.edges ?? dependencyEdges.length}\n- Importing files: ${summary.importers ?? uniqueCount(dependencyEdges.map((edge) => edge.from))}\n- Imported files: ${summary.imported_files ?? uniqueCount(dependencyEdges.map((edge) => edge.to))}\n\n${markdownTable(['From', 'To', 'Specifier'], rows)}\n`;
   }
 
   const importRows = manifest.files
@@ -1938,7 +1944,7 @@ function renderDependencyMap(manifest) {
     kind: 'dependency_map',
     claim_status: 'grounded',
     source_paths: uniqueSorted(manifest.files.filter((file) => file.imports?.length).map((file) => file.path)).slice(0, 50)
-  })}# Dependency Map\n\n| Source file | Imports |\n|---|---|\n${importRows.join('\n') || '| None detected | |'}\n`;
+  })}${intro}| Source file | Imports |\n|---|---|\n${importRows.join('\n') || '| None detected | |'}\n`;
 }
 
 function renderTestingStrategy(manifest) {
