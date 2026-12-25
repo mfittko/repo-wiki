@@ -248,7 +248,7 @@ Notes:
 - `--dry-run` reports target, branch/path, page count, and frontmatter policy without pushing
 - `LLMWIKI_PUBLISH_REMOTE` is the primary publish remote env var; GitHub Wiki publishing also falls back to `GITHUB_WIKI_REMOTE`
 
-The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`. Only one run per branch works at a time, and only the newest waiting run is kept. A manual run on `main` that does not publish Pages to the root path (`publish_pages=true` with `pages_path=.`) can replace a waiting push run. GitHub Pages then gets the update with the next push.
+The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`. Only one run per branch works at a time, and only the newest waiting run is kept. A manual run on `main` can replace a waiting push run. Unless the manual run uses `publish_pages=true` and `pages_path=.`, GitHub Pages gets the update with the next push.
 
 ## Library API
 
