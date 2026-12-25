@@ -26,9 +26,9 @@ const PUBLISH_MANIFEST = '.repo-wiki-manifest.json';
 /** First publish without a manifest: this subject identifies the pages that publish wrote last. */
 const DEFAULT_COMMIT_SUBJECT = 'Compile repository wiki ';
 
-/** Git exports these variables to hooks. They take precedence over the working directory and name the repository of the caller. */
+/** These variables take precedence over the working directory and can name files of another repository. Git exports some of them to hooks. */
 function publishGitEnv(): NodeJS.ProcessEnv {
-  const { GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE, ...env } = process.env;
+  const { GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE, GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_CONFIG, ...env } = process.env;
   return env;
 }
 

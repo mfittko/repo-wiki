@@ -2285,28 +2285,42 @@ test('publishWiki dry run returns the lists of the publish and does not change t
   assert.deepEqual({ ...(await wiki.publish()), status: 'dry-run' }, dryRun);
 }));
 
+/** Each entry maps inherited Git variables to paths in another repository. */
+const INHERITED_GIT_PATHS: Record<string, string>[] = [
+  { GIT_DIR: '.git', GIT_INDEX_FILE: '.git/index' },
+  { GIT_WORK_TREE: '.' },
+  { GIT_COMMON_DIR: '.git' },
+  { GIT_OBJECT_DIRECTORY: '.git/objects' },
+  { GIT_CONFIG: '.git/config' }
+];
+
 for (const dryRun of [true, false]) {
-  test(`publishWiki ${dryRun ? 'dry run ' : ''}does not change a repository that inherited Git variables name`, () => withRemote('github-wiki', async (wiki) => {
-    const otherDir = path.join(wiki.tempDir, 'other');
-    const gitDir = path.join(otherDir, '.git');
-    await git(['init', otherDir]);
-    await fs.writeFile(path.join(otherDir, 'source.txt'), 'source\n');
-    await git(['add', '.'], otherDir);
-    const readState = () => Promise.all(['index', 'config'].map((file) => fs.readFile(path.join(gitDir, file))));
-    const before = await readState();
-    await wiki.writeLocal('Home.md', generatedPage('One.'));
-    await wiki.publish();
-    await wiki.writeLocal('Home.md', generatedPage('Two.'));
+  for (const gitPaths of INHERITED_GIT_PATHS) {
+    test(`publishWiki ${dryRun ? 'dry run ' : ''}does not change a repository that inherited ${Object.keys(gitPaths).join(' and ')} names`, () => withRemote('github-wiki', async (wiki) => {
+      const otherDir = path.join(wiki.tempDir, 'other');
+      const gitDir = path.join(otherDir, '.git');
+      await git(['init', otherDir]);
+      await fs.writeFile(path.join(otherDir, 'source.txt'), 'source\n');
+      await git(['add', '.'], otherDir);
+      const readState = async () => ({
+        index: await fs.readFile(path.join(gitDir, 'index')),
+        config: await fs.readFile(path.join(gitDir, 'config'), 'utf8'),
+        objects: (await fs.readdir(path.join(gitDir, 'objects'), { recursive: true })).sort()
+      });
+      const before = await readState();
+      await wiki.writeLocal('Home.md', generatedPage('One.'));
+      await wiki.publish();
+      await wiki.writeLocal('Home.md', generatedPage('Two.'));
 
-    let summary: PublishResult['summary'];
-    await withEnv({ GIT_DIR: gitDir, GIT_INDEX_FILE: path.join(gitDir, 'index') }, async () => {
-      summary = await wiki.publish({ dryRun });
-    });
+      let summary: PublishResult['summary'];
+      const env = Object.fromEntries(Object.entries(gitPaths).map(([name, file]) => [name, path.join(otherDir, file)]));
+      await withEnv(env, async () => {
+        summary = await wiki.publish({ dryRun });
+      });
 
-    assert.deepEqual(await readState(), before);
-    assert.equal(summary!.status, dryRun ? 'dry-run' : 'published');
-    assert.match(await wiki.readRemote('Home.md'), dryRun ? /One\./ : /Two\./);
-    // Git refuses to clone when this variable names an existing folder.
-    await withEnv({ GIT_WORK_TREE: otherDir }, () => wiki.publish({ dryRun }));
-  }));
+      assert.deepEqual(await readState(), before);
+      assert.equal(summary!.status, dryRun ? 'dry-run' : 'published');
+      assert.match(await wiki.readRemote('Home.md'), dryRun ? /One\./ : /Two\./);
+    }));
+  }
 }
