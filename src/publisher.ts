@@ -1,5 +1,5 @@
 import { isUtf8 } from 'node:buffer';
-import { promises as fs } from 'node:fs';
+import { promises as fs, type StatOptions } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { getGitStatus, runGit } from './utils/git.js';
@@ -441,9 +441,19 @@ async function listTrackedFiles(checkoutDir: string) {
   }));
 
   // A fresh clone differs from the index when two names differ only in case and the file
-  // system cannot hold both. Such a file stays: `git add` must not commit the other content.
+  // system cannot hold both. All such files stay: `git add` can commit the content of one name under the other.
   const { stdout: modified } = await runPublishGit(['diff', '--name-only', '-z'], { cwd: checkoutDir });
-  const unusable = modified.split('\0').filter(Boolean);
+  const filesByInode = new Map<string, string[]>();
+  for (const file of tracked.keys()) {
+    const stat = await lstatOrNull(path.join(checkoutDir, file), { bigint: true });
+    if (stat) {
+      const inode = `${stat.dev}:${stat.ino}`;
+      filesByInode.set(inode, [...filesByInode.get(inode) ?? [], file]);
+    }
+  }
+  // Names with the same text share one file without a difference from the index.
+  const shared = [...filesByInode.values()].filter((files) => files.length > 1).flat();
+  const unusable = [...new Set([...modified.split('\0').filter(Boolean), ...shared])];
   if (unusable.length > 0) {
     await runPublishGit(['update-index', '--skip-worktree', '--', ...unusable], { cwd: checkoutDir });
     unusable.forEach((file) => tracked.set(file, 'unusable'));
@@ -451,9 +461,9 @@ async function listTrackedFiles(checkoutDir: string) {
   return tracked;
 }
 
-async function lstatOrNull(filePath: string) {
-  return fs.lstat(filePath).catch((error: NodeJS.ErrnoException) => {
-    if (error.code === 'ENOENT') {
+async function lstatOrNull(filePath: string, options?: StatOptions) {
+  return fs.lstat(filePath, options).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === 'ENOENT' || error.code === 'ENOTDIR') {
       return null;
     }
     throw error;
@@ -475,6 +485,10 @@ async function assertRegularPublishFolder(checkoutDir: string, pagesPath: string
 
 /** Classify a remote path without following a symbolic link in it. */
 async function remoteEntryKind(checkoutDir: string, remotePath: string, tracked: Map<string, string>): Promise<'missing' | 'file' | 'link' | 'other'> {
+  // An unusable file can be absent from the checkout. Its remote entry still exists.
+  if (tracked.get(remotePath) === 'unusable') {
+    return 'other';
+  }
   const segments = remotePath.split('/');
   for (let count = 1; count <= segments.length; count++) {
     const current = segments.slice(0, count).join('/');

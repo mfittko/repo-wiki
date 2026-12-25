@@ -1921,23 +1921,103 @@ test('publishWiki publishes a page whose name changes only in case',() => withRe
   assert.match(await wiki.readRemote('docs/setup.md'), /Two\./);
 }));
 
-// This test proves the behavior only on a case-insensitive file system.
-test('publishWiki does not mix two remote pages whose names differ only in case',() => withRemote('github-wiki', async (wiki) => {
-  await wiki.writeLocal('Home.md', generatedPage('One.'));
-  await wiki.publish();
-  // Build the commit without a checkout, because the test file system can be case-insensitive.
+/** Commit files to a wiki remote without a checkout, because the test file system can be case-insensitive. */
+async function commitWithoutCheckout(wiki: { tempDir: string; remoteDir: string }, files: Record<string, string>) {
   const blobs: string[] = [];
-  for (const file of ['Index.md', 'index.md']) {
+  for (const [file, content] of Object.entries(files)) {
     const source = path.join(wiki.tempDir, 'blob');
-    await fs.writeFile(source, `# ${file}\n`);
+    await fs.writeFile(source, content);
     const { stdout } = await git(['hash-object', '-w', source], wiki.remoteDir);
     blobs.push('--cacheinfo', `100644,${stdout.trim()},${file}`);
   }
   await git(['read-tree', 'master'], wiki.remoteDir);
   await git(['-c', 'core.ignorecase=false', 'update-index', '--add', ...blobs], wiki.remoteDir);
   const tree = (await git(['write-tree'], wiki.remoteDir)).stdout.trim();
-  const commit = await git(['-c', 'user.name=person', '-c', 'user.email=person@example.com', 'commit-tree', tree, '-p', 'master', '-m', 'Add two pages'], wiki.remoteDir);
+  const commit = await git(['-c', 'user.name=person', '-c', 'user.email=person@example.com', 'commit-tree', tree, '-p', 'master', '-m', 'Add pages'], wiki.remoteDir);
   await git(['update-ref', 'refs/heads/master', commit.stdout.trim()], wiki.remoteDir);
+}
+
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki does not change a remote page when an identical page differs only in case', () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Notes.md', generatedPage('One.'));
+  await wiki.publish();
+  const published = await wiki.readRemote('Notes.md');
+  await commitWithoutCheckout(wiki, { 'notes.md': published });
+  await wiki.writeLocal('Notes.md', generatedPage('Two.'));
+
+  const keptFiles = keptPaths(await wiki.publish());
+  assert.equal(await wiki.readRemote('notes.md'), published);
+  // A case-insensitive checkout cannot hold both pages, so publish keeps and reports the page.
+  if (await fileExists(import.meta.filename.toUpperCase())) {
+    assert.deepEqual(keptFiles, ['Notes.md']);
+    assert.equal(await wiki.readRemote('Notes.md'), published);
+  } else {
+    assert.deepEqual(keptFiles, []);
+    assert.match(await wiki.readRemote('Notes.md'), /Two\./);
+  }
+}));
+
+test('publishWiki does not delete or replace two managed pages that share one file in the checkout', async (t) => {
+  if (!await fileExists(import.meta.filename.toUpperCase())) {
+    t.skip('needs a case-insensitive file system');
+    return;
+  }
+  const pages: Record<string, string> = { 'Index.md': generatedPage('Upper.'), 'index.md': generatedPage('Lower.') };
+  for (const [local, removed] of [['Index.md', 'index.md'], ['index.md', 'Index.md']]) {
+    await withRemote('github-wiki', async (wiki) => {
+      await wiki.writeLocal('Home.md', generatedPage('One.'));
+      await wiki.publish();
+      const hashes = Object.fromEntries(Object.entries(pages).map(([file, content]) => [file, hashPageText(content)]));
+      const manifest = { ...JSON.parse(await wiki.readRemote(MANIFEST)), ...hashes };
+      await commitWithoutCheckout(wiki, { ...pages, [MANIFEST]: JSON.stringify(manifest) });
+      await wiki.writeLocal(local, generatedPage('Two.'));
+
+      const summary = await wiki.publish();
+      assert.deepEqual(summary.deleted, []);
+      assert.deepEqual(keptPaths(summary), [removed, local]);
+      assert.equal(await wiki.readRemote('Index.md'), pages['Index.md']);
+      assert.equal(await wiki.readRemote('index.md'), pages['index.md']);
+    });
+  }
+});
+
+test('publishWiki keeps a page that is absent from the checkout after it deletes the page in its place', async (t) => {
+  if (!await fileExists(import.meta.filename.toUpperCase())) {
+    t.skip('needs a case-insensitive file system');
+    return;
+  }
+  // The checkout holds only one of these pages, because a file and a folder need the same name.
+  const pages: Record<string, string> = { 'Docs.md/Page.md': generatedPage('Folder.'), 'docs.md': generatedPage('File.') };
+  const results: string[] = [];
+  for (const [local, removed] of [['Docs.md/Page.md', 'docs.md'], ['docs.md', 'Docs.md/Page.md']]) {
+    await withRemote('github-wiki', async (wiki) => {
+      await wiki.writeLocal('Home.md', generatedPage('One.'));
+      await wiki.publish();
+      const hashes = Object.fromEntries(Object.entries(pages).map(([file, content]) => [file, hashPageText(content)]));
+      const manifest = { ...JSON.parse(await wiki.readRemote(MANIFEST)), ...hashes };
+      await commitWithoutCheckout(wiki, { ...pages, [MANIFEST]: JSON.stringify(manifest) });
+      await wiki.writeLocal(local, generatedPage('Two.'));
+
+      const summary = await wiki.publish();
+      if (summary.deleted!.includes(removed)) {
+        assert.deepEqual(keptPaths(summary), [local]);
+        assert.equal(await wiki.readRemote(local), pages[local]);
+        results.push('deleted');
+      } else {
+        assert.ok(keptPaths(summary).includes(removed));
+        assert.equal(await wiki.readRemote(removed), pages[removed]);
+        results.push('kept');
+      }
+    });
+  }
+  assert.deepEqual(results.sort(), ['deleted', 'kept']);
+});
+
+// This test proves the behavior only on a case-insensitive file system.
+test('publishWiki does not mix two remote pages whose names differ only in case',() => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  await wiki.publish();
+  await commitWithoutCheckout(wiki, { 'Index.md': '# Index.md\n', 'index.md': '# index.md\n' });
   await wiki.writeLocal('Home.md', generatedPage('Two.'));
   await wiki.writeLocal('Index.md', generatedPage('Two.'));
 
