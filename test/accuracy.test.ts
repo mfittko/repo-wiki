@@ -78,6 +78,7 @@ def test_add_item():
     assert add_item() == "1EUR"
 `
     },
+    // The tool does not resolve absolute Python imports to files, so the import in tests/check_items.py is not listed.
     imports: ['shop/cart/items.py -> shop/cart/price.py', 'shop/cart/price.py -> shop/config.py'],
     tests: ['tests/check_items.py'],
     routes: []
