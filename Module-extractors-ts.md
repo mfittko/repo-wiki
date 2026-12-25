@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
+source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
 page_state: "generated"
 source_paths: ["src/extractors.ts"]
 compiled_at: "2024-06-05T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides a collection of functions designed to analyze and extract various elements from source code and runtime environments. It focuses on identifying runtime hints, environment variables, exported symbols, Go package information, imports, and different types of surfaces such as migration, model, and route surfaces. The module serves as a foundational source component for extracting structured information from codebases, likely to support further processing or tooling.
+This module provides a collection of functions designed to analyze and extract various elements from source code and runtime environments. It focuses on identifying runtime hints, environment variables, exported symbols, Go package information, imports, and different types of surfaces such as migration, model, and route surfaces. The module serves as a foundational source component for code analysis and extraction tasks within the project.
 
 ## Source file list
 
@@ -21,54 +21,30 @@ This module provides a collection of functions designed to analyze and extract v
 
 ## Key symbols and entry points
 
-- `detectRuntimeHints`  
-  Detects hints related to runtime behavior or configuration within the source.
-
-- `extractEnvironmentVariables`  
-  Extracts environment variable definitions or usages from the source.
-
-- `extractExportedSymbols`  
-  Identifies and extracts symbols that are exported from modules or packages.
-
-- `extractGoPackage`  
-  Extracts metadata or structural information about Go packages.
-
-- `extractImports`  
-  Parses and extracts import statements and related information.
-
-- `extractMigrationSurfaces`  
-  Extracts migration-related surfaces, possibly related to database or schema migrations.
-
-- `extractModelSurfaces`  
-  Extracts model-related surfaces, likely representing data models or domain entities.
-
-- `extractRouteSurfaces`  
-  Extracts route-related surfaces, potentially representing API or web routes.
-
-- `extractSymbols`  
-  General symbol extraction utility for gathering symbol information from source.
+- `detectRuntimeHints` — Detects hints related to runtime behavior or configuration.
+- `extractEnvironmentVariables` — Extracts environment variables from the source or environment.
+- `extractExportedSymbols` — Retrieves symbols that are exported from a module or package.
+- `extractGoPackage` — Extracts Go package information from source files.
+- `extractImports` — Parses and extracts import statements.
+- `extractMigrationSurfaces` — Identifies migration-related surfaces in the codebase.
+- `extractModelSurfaces` — Extracts model-related surfaces.
+- `extractRouteSurfaces` — Extracts route-related surfaces.
+- `extractSymbols` — General symbol extraction utility.
 
 ## Dependencies and imports
 
-- `path` (Node.js core module)  
-  Used for handling and transforming file paths.
-
-- `typescript`  
-  Utilized for parsing and analyzing TypeScript source code, enabling extraction of symbols and other code structures.
+- `path` — Node.js path module, used for file path manipulations.
+- `typescript` — TypeScript compiler API, used for parsing and analyzing TypeScript source code.
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are listed for this module. It is unclear if dedicated tests exist or are integrated elsewhere.
+No explicit test files or test documentation cards are associated with this module in the current source data.
 
 ## Known gaps or open questions
 
-- The module's internal implementation details and how each extraction function operates are not documented here, limiting understanding of their exact behavior and usage.
-
-- There is no information about the module's integration context or how its outputs are consumed downstream.
-
-- Absence of related tests or documentation cards leaves the testing coverage and reliability of the module uncertain.
-
-- The source repository and commit SHA are unknown, which restricts traceability and versioning context.
+- There is no documentation or test coverage information available for this module.
+- The exact implementation details and usage contexts of the extraction functions are not described.
+- The module's integration with other parts of the system or its runtime environment is not detailed.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

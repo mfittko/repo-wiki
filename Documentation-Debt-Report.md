@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
-compiled_at: "2026-12-25T09:08:21.063Z"
+source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
+compiled_at: "2026-12-25T09:16:34.354Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -203,8 +203,8 @@ Repository file and directory references extracted from markdown links and inlin
 | `README.md:179` | `README.md` | ✅ valid | `README.md` |
 | `README.md:195` | `Architecture.md` | ❌ missing | not found |
 | `README.md:252` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
-| `README.md:296` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
-| `README.md:296` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
+| `README.md:297` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
+| `README.md:297` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
 
 ## Environment variable validation
 

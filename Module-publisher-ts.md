@@ -1,9 +1,9 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
+source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
 page_state: "generated"
 source_paths: ["src/publisher.ts"]
-compiled_at: "2024-06-01T00:00:00Z"
+compiled_at: "2024-06-05T00:00:00Z"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
@@ -26,7 +26,7 @@ The `publisher.ts` module provides functionality related to publishing content t
 - **PublishTarget**: Type or interface representing a publishing target.
 - **publishWiki**: Main function to publish content to a GitHub Wiki repository.
 - **PublishWikiOptions**: Options interface/type for configuring the `publishWiki` function.
-- **rewriteInternalWikiLinks**: Utility function to rewrite internal links within wiki pages to ensure correct linking after publishing.
+- **rewriteInternalWikiLinks**: Utility function to adjust internal wiki links within content before publishing.
 
 ## Dependencies and imports
 
@@ -42,14 +42,14 @@ The `publisher.ts` module provides functionality related to publishing content t
 
 ## Related tests
 
-No documentation or source cards indicate the presence of related tests for this module.
+No explicit test files or documentation cards related to tests were identified for this module.
 
 ## Known gaps or open questions
 
-- No explicit test coverage or test files are documented.
-- The exact behavior and configuration details of `defaultFrontmatterPolicyForTarget` and `PUBLISH_TARGETS` are not described in detail.
-- The interaction with environment variables such as `GITHUB_WIKI_REMOTE`, `LLMWIKI_GIT_USER_EMAIL`, `LLMWIKI_GIT_USER_NAME`, and `LLMWIKI_PUBLISH_REMOTE` suggests runtime configuration, but usage patterns are not fully documented.
-- No documentation cards or user-facing documentation exist for this module, indicating potential areas for future documentation improvements.
+- No documentation cards or test references are available, indicating a potential lack of formal documentation or automated tests.
+- The exact behavior and configuration details of `defaultFrontmatterPolicyForTarget` and `PUBLISH_TARGETS` are not described here.
+- The interaction with environment variables such as `GITHUB_WIKI_REMOTE`, `LLMWIKI_GIT_USER_EMAIL`, `LLMWIKI_GIT_USER_NAME`, and `LLMWIKI_PUBLISH_REMOTE` suggests runtime configuration, but details on their usage and defaults are not provided.
+- The role of Mermaid integration within the publishing workflow is not fully explained.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

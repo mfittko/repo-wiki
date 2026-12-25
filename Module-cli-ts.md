@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
+source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
 page_state: "generated"
 source_paths: ["src/cli.ts"]
 compiled_at: "2024-06-01T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides the command-line interface (CLI) entry point for the application. It primarily exposes the `runCli` symbol, which likely orchestrates the CLI execution flow. The module serves as the interface between the user and the underlying system components, enabling command-line interactions.
+This module provides the command-line interface (CLI) entry point for the application. It exposes the `runCli` symbol, which likely orchestrates the CLI execution flow. The module is implemented in TypeScript and serves as a source module responsible for handling CLI interactions and integrating various internal components.
 
 ## Source file list
 
@@ -21,11 +21,11 @@ This module provides the command-line interface (CLI) entry point for the applic
 
 ## Key symbols and entry points
 
-- `runCli`: The main exported function symbol from this module, representing the CLI execution entry point.
+- `runCli`: The primary exported function symbol from this module, representing the main CLI execution routine.
 
 ## Dependencies and imports
 
-The module imports several other internal modules, indicating its role in coordinating various subsystems:
+The module imports several internal modules, indicating its role in coordinating multiple subsystems:
 
 - `./compiler.js`
 - `./config.js`
@@ -33,7 +33,7 @@ The module imports several other internal modules, indicating its role in coordi
 - `./extension-install.js`
 - `./frontmatter.js`
 
-Additional imports mentioned in the excerpt but not explicitly listed in the source cards may include:
+Additional imports referenced in the excerpt but not explicitly listed in the source cards may include:
 
 - `./init.js`
 - `./linter.js`
@@ -47,11 +47,11 @@ No documentation or test cards are currently associated with this module. It is 
 
 ## Known gaps or open questions
 
-- The exact behavior and interface of `runCli` are not detailed in the available source cards.
-- There is no information on CLI commands supported or how the module handles user input.
+- The exact behavior and implementation details of `runCli` are not described beyond its presence.
+- There is no information on CLI argument parsing, command structure, or user interaction patterns.
 - No test coverage or documentation is currently linked to this module.
 - The source repository and commit SHA are unknown, limiting traceability.
-- Additional imported modules listed in the excerpt but not in the source cards may indicate incomplete import tracking.
+- The presence of additional imports in the excerpt but not in the source cards suggests partial or incomplete import listing.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

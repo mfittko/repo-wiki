@@ -1,9 +1,9 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
+source_commit: "3f31dbf0c428db0fdc5dc9d19f699ecdab9fdaf8"
 page_state: "generated"
 source_paths: [".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/agents/coordinator.agent.md",".github/agents/developer.agent.md",".github/agents/docs.agent.md",".github/agents/fixer.agent.md",".github/agents/quality.agent.md",".github/agents/review.agent.md",".github/copilot-review-instructions.md",".github/pull_request_template.md",".github/skills/keep-a-changelog/SKILL.md",".github/skills/repo-wiki-navigation/SKILL.md",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml"]
-compiled_at: "<ISO-8601 timestamp>"
+compiled_at: "2024-06-01T00:00:00Z"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
@@ -13,17 +13,21 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides comprehensive continuous integration (CI) and automation infrastructure for the repository. It includes configuration files, workflow definitions, issue and pull request templates, and documentation agents that collectively support automated testing, code quality checks, changelog management, publishing, and wiki compilation.
+This module provides comprehensive continuous integration (CI) and automation infrastructure for the repository. It includes configuration files, workflow definitions, issue and pull request templates, and documentation agents that collectively support automated testing, release management, changelog generation, code quality assurance, and documentation publishing.
 
-Key goals and responsibilities reflected in the source include:
+The module's workflows automate key development lifecycle tasks such as:
 
-- **Issue and PR Management:** Standardized issue templates (`config.yml`, `epic.yml`, `task.yml`) and a pull request template to ensure consistent reporting and review processes.
-- **Agent Roles:** Documentation describing specialized agents (`coordinator.agent.md`, `developer.agent.md`, `docs.agent.md`, `fixer.agent.md`, `quality.agent.md`, `review.agent.md`) that automate or assist in various aspects of the development lifecycle, such as coordination, development, documentation, fixing, quality assurance, and review.
-- **Automated Workflows:** YAML workflow files (`ci.yml`, `changelog-on-merge.yml`, `changelog-release.yml`, `npm-publish.yml`, `review-context.yml`, `wiki.yml`) that automate CI pipelines, changelog generation, npm package publishing, review context setup, and wiki compilation.
-- **Skills Documentation:** Guides on repository skills like changelog maintenance and wiki navigation to support contributors in following best practices.
-- **Copilot Integration:** Instructions for using Copilot in pull request reviews to enhance automation and developer assistance.
+- Running CI pipelines on code changes (`ci.yml`)
+- Publishing npm packages (`npm-publish.yml`)
+- Generating and updating changelogs on merges and releases (`changelog-on-merge.yml`, `changelog-release.yml`)
+- Managing review contexts and pull request metadata (`review-context.yml`)
+- Publishing and updating the project wiki (`wiki.yml`)
 
-Together, these components form a robust automation backbone that improves code quality, streamlines collaboration, and maintains up-to-date documentation.
+Additionally, the module defines GitHub issue templates (`config.yml`, `epic.yml`, `task.yml`) and pull request templates to standardize contribution processes.
+
+The `.github/agents` markdown documents describe specialized automation agents responsible for coordinating workflows, developer interactions, documentation generation, fixing issues, quality assurance, and code review processes. These agents encapsulate roles and responsibilities that guide the automated and human-assisted parts of the CI and automation system.
+
+Supporting skills such as "keep-a-changelog" and "repo-wiki-navigation" provide structured guidance for maintaining changelogs and navigating the repository wiki, enhancing automation and documentation quality.
 
 ## Source File List
 
@@ -49,43 +53,51 @@ Together, these components form a robust automation backbone that improves code 
 
 ## Key Symbols and Entry Points
 
-- **Issue Templates:** `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml` define structured issue reporting formats.
-- **Pull Request Template:** `.github/pull_request_template.md` guides contributors on PR content and acceptance criteria.
-- **Agents:** Markdown documents describing roles and workflows for automation agents:
-  - `coordinator.agent.md` — orchestrates workflows and constraints.
-  - `developer.agent.md` — outlines developer expectations and principles.
-  - `docs.agent.md` — manages documentation output.
-  - `fixer.agent.md` — handles fixes and review workflows.
-  - `quality.agent.md` — ensures quality standards.
-  - `review.agent.md` — manages review inputs and follow-ups.
-- **Copilot Review Instructions:** `.github/copilot-review-instructions.md` provides guidance for AI-assisted code reviews.
-- **Skills Documentation:** `.github/skills/keep-a-changelog/SKILL.md` and `.github/skills/repo-wiki-navigation/SKILL.md` describe repository best practices.
 - **Workflows:**
-  - `ci.yml` — main continuous integration pipeline.
-  - `changelog-on-merge.yml` and `changelog-release.yml` — automate changelog updates.
-  - `npm-publish.yml` — automates npm package publishing.
-  - `review-context.yml` — sets up environment for review automation.
-  - `wiki.yml` — automates wiki compilation and publishing.
+  - `ci.yml`: Main continuous integration pipeline triggered on code changes.
+  - `npm-publish.yml`: Automates publishing npm packages.
+  - `changelog-on-merge.yml`: Updates changelog automatically on merges.
+  - `changelog-release.yml`: Manages changelog updates during releases.
+  - `review-context.yml`: Sets up review context and metadata for pull requests.
+  - `wiki.yml`: Automates wiki compilation and publishing.
+
+- **Agents:**
+  - `coordinator.agent.md`: Defines the coordinator agent managing workflow orchestration.
+  - `developer.agent.md`: Describes developer agent roles and engineering principles.
+  - `docs.agent.md`: Covers documentation generation and expectations.
+  - `fixer.agent.md`: Details the fixer agent's purpose and review workflow.
+  - `quality.agent.md`: Defines quality assurance agent responsibilities.
+  - `review.agent.md`: Explains the review agent's scope and inputs.
+
+- **Templates:**
+  - Issue templates (`config.yml`, `epic.yml`, `task.yml`) for standardized issue reporting.
+  - Pull request template (`pull_request_template.md`) for consistent PR descriptions.
+
+- **Skills:**
+  - `keep-a-changelog/SKILL.md`: Guidance on maintaining changelogs.
+  - `repo-wiki-navigation/SKILL.md`: Instructions for navigating the repository wiki.
 
 ## Dependencies and Imports
 
-- The workflows rely on environment variables such as `GH_TOKEN` for authentication and `LLMWIKI_COMPILER_MODE`, `LLMWIKI_PUBLISH_REMOTE` for wiki compilation and publishing.
-- No explicit external imports are declared in the YAML workflows or Markdown documentation.
-- The module integrates tightly with GitHub Actions infrastructure and GitHub repository settings.
+This module primarily consists of YAML and Markdown configuration and documentation files designed for GitHub Actions and GitHub repository automation. It depends on:
+
+- GitHub Actions environment and runner infrastructure.
+- Environment variables such as `GH_TOKEN`, `PR_NUMBER`, `INPUT_VERSION`, `VERSION`, `LLMWIKI_COMPILER_MODE`, `LLMWIKI_PUBLISH_REMOTE`, and `MODE` for workflow execution.
+- GitHub repository features like issue templates, pull request templates, and wiki pages.
+
+No external code libraries or imports are directly referenced within the source files.
 
 ## Related Tests
 
-- No explicit test files or test suites are included in this module.
-- Testing is implicitly handled via the CI workflows defined in `.github/workflows/ci.yml` and related YAML files.
-- Quality and review agents suggest automated checks and review processes that contribute to validation.
+No explicit test files or test suites are included in this module. Testing of workflows and automation is likely performed via GitHub Actions runs and manual verification of automation outcomes.
 
 ## Known Gaps or Open Questions
 
-- The documentation agent files are marked as unvalidated; further review may be needed to confirm completeness and accuracy.
-- No explicit test coverage or unit tests are referenced; the extent of automated testing beyond CI pipeline execution is unclear.
-- The exact implementation details and runtime behavior of the agents described in Markdown are not detailed in source code form.
-- Environment variable requirements for workflows imply external secrets management but details are not provided.
-- The interaction between Copilot review instructions and automated workflows could be further elaborated.
+- The documentation agent markdown files are marked as unvalidated, indicating that their content may require review or updates.
+- There is no explicit mention of automated test coverage or validation workflows for the CI and automation configurations themselves.
+- The source repository URL and commit SHA are unknown, limiting traceability.
+- The integration details between agents and workflows are described in documentation but lack executable code references.
+- The extent of human versus automated intervention in the agents' workflows is not fully detailed.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->
