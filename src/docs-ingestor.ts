@@ -114,10 +114,6 @@ export function extractCiCommandSources(content: string): CiWorkflowCommandSourc
   return commands;
 }
 
-export function extractMakeTargets(content: string): string[] {
-  return [...new Set(extractMakeTargetSources(content).map((entry) => entry.target))];
-}
-
 export function extractMakeTargetSources(content: string): MakeTargetSource[] {
   const targets: MakeTargetSource[] = [];
   const seen = new Set<string>();
@@ -139,10 +135,6 @@ export function extractMakeTargetSources(content: string): MakeTargetSource[] {
   return targets;
 }
 
-export function extractJustfileTargets(content: string): string[] {
-  return [...new Set(extractJustfileTargetSources(content).map((entry) => entry.target))];
-}
-
 export function extractJustfileTargetSources(content: string): TaskRunnerTargetSource[] {
   const targets: TaskRunnerTargetSource[] = [];
   const seen = new Set<string>();
@@ -160,10 +152,6 @@ export function extractJustfileTargetSources(content: string): TaskRunnerTargetS
     targets.push({ target, runner: 'just', line: index + 1 });
   }
   return targets;
-}
-
-export function extractTaskfileTargets(content: string): string[] {
-  return [...new Set(extractTaskfileTargetSources(content).map((entry) => entry.target))];
 }
 
 export function extractTaskfileTargetSources(content: string): TaskRunnerTargetSource[] {

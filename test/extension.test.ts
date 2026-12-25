@@ -51,6 +51,23 @@ function createFakeExtensionApi() {
   return { pi, commands, tools, events };
 }
 
+test('repoWikiExtension tool schemas list their required parameters', () => {
+  const { pi } = createFakeExtensionApi();
+  const required: Record<string, string[]> = {};
+  pi.registerTool = (tool: any) => {
+    if (tool.parameters.required) required[tool.name] = tool.parameters.required;
+  };
+
+  repoWikiExtension(pi as unknown as import('@earendil-works/pi-coding-agent').ExtensionAPI);
+
+  assert.deepEqual(required, {
+    repo_wiki_query: ['question'],
+    repo_wiki_path: ['from', 'to'],
+    repo_wiki_explain: ['target'],
+    repo_wiki_search: ['query'],
+  });
+});
+
 test('repoWikiExtension registers the repo_wiki command and expected tools', () => {
   const { pi, commands, tools } = createFakeExtensionApi();
 

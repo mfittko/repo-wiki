@@ -60,7 +60,7 @@ No clone or local build step is required for normal downstream consumption. The 
 
 ## Use as a pi extension
 
-`@mfittko/repo-wiki` also ships as a [pi-coding-agent](https://github.com/earendil-works/pi-coding-agent) extension. After installing the npm package, enable the extension and skill:
+`@mfittko/repo-wiki` also ships as a [pi-coding-agent](https://github.com/earendil-works/pi-coding-agent) extension. The extension needs the pi package `@earendil-works/pi-coding-agent`, which `npm install @mfittko/repo-wiki` does not install. Install it separately. The CLI does not need it. After installing both packages, enable the extension and skill:
 
 ```bash
 npm install @mfittko/repo-wiki
@@ -141,6 +141,8 @@ repo-wiki explain   Explain a page or graph node with local evidence.
 repo-wiki run       Run scan -> plan -> lint-docs -> compile -> lint, optionally followed by publish.
 ```
 
+An unknown option stops the command with an error.
+
 `run` blocks compilation and publish when `lint-docs` reports error-level issues.
 
 Search is fully local and page-first:
@@ -213,6 +215,8 @@ Useful environment variables include:
 - `LLMWIKI_LLM_ARCHITECTURE_MAX_OUTPUT_TOKENS`
 - `LLMWIKI_LLM_ARCHITECTURE_TIMEOUT_MS`
 - `LLMWIKI_LLM_ARCHITECTURE_REASONING_EFFORT`
+
+The CLI also reads these variables from a `.env` file. `init`, `scan`, `compile`, `lint-docs` and `run` read it from the `--repo` folder. Other commands, and calls without `--repo`, read it from the current folder. An existing environment variable keeps its value. Put a `.env` value that contains `#` in quotes, because an unquoted `#` starts a comment. Put a value that contains double quotes in single quotes, for example `LLMWIKI_LLM_SYSTEM_PROMPT='Use "quoted" text'`. A backslash does not escape a double quote: `"Use \"quoted\" text"` loads as `Use \`. In double quotes, only `\n` becomes a line break. Other sequences, such as `\t`, stay as they are.
 
 ## Publish targets
 
