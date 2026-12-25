@@ -23,6 +23,10 @@ on:
     branches:
       - main
 
+concurrency:
+  group: wiki-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   compile-wiki:
     runs-on: ubuntu-latest
@@ -44,15 +48,9 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Determine mode
-        run: |
-          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            echo "MODE=${{ github.event.inputs.mode }}" >> "$GITHUB_ENV"
-          else
-            echo "MODE=incremental" >> "$GITHUB_ENV"
-          fi
-
       - name: Scan
+        env:
+          MODE: ${{ github.event.inputs.mode || 'incremental' }}
         run: node ./dist/bin/repo-wiki.js scan --mode "$MODE" --repo . --out .llmwiki/run
 
       - name: Plan

@@ -46,7 +46,8 @@ jobs:
       - name: Build review-context bundle (local artifact)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: node scripts/attach-review-context.mjs --pr ${{ github.event.pull_request.number }} --repo . --format both
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: node scripts/attach-review-context.mjs --pr "$PR_NUMBER" --repo . --format both
         continue-on-error: true
 
       - name: Upload bundle as workflow artifact

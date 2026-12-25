@@ -249,7 +249,7 @@ Notes:
 - `--dry-run` reports target, branch/path, page count, and frontmatter policy without pushing
 - `LLMWIKI_PUBLISH_REMOTE` is the primary publish remote env var; GitHub Wiki publishing also falls back to `GITHUB_WIKI_REMOTE`
 
-The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`.
+The repository also ships `.github/workflows/wiki.yml`, which compiles on `main`, publishes the GitHub Wiki on `main`, publishes GitHub Pages automatically on pushes to `main`, and can also publish Pages on manual dispatch when `publish_pages=true`. Only one run per branch works at a time, and only the newest waiting run is kept. A manual run on `main` can replace a waiting push run. Unless the manual run uses `publish_pages=true` and `pages_path=.`, GitHub Pages gets the update with the next push.
 
 ## Library API
 
@@ -287,6 +287,7 @@ Notes:
 - `npm test` aliases `npm run check`
 - tests run against built output in `dist/`
 - `npm run coverage` enforces a 95% line-coverage gate on compiled source
+- CI runs `npm audit --omit=dev --audit-level=high` and fails on a high or critical advisory in production dependencies
 - `npm run self:wiki` runs the package against this repository
 
 ## Current status and near-term gaps
