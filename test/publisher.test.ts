@@ -1791,7 +1791,51 @@ test('publishWiki keeps and reports remote entries that are not regular files', 
   assert.equal(await fs.readFile(path.join(outsideDir, 'Target.md'), 'utf8'), 'outside\n');
 }));
 
-test('publishWiki does not copy the target of a remote symlink into the Pages support files', () => withRemote('github-pages', async (wiki) => {
+test('publishWiki keeps the manifest entry of a removed page while another remote entry takes its path', () => withRemote('github-pages', async (wiki) => {
+  const blocked = ['Old.md', 'file/Page.md', 'linked/Page.md', 'module/Page.md'];
+  await wiki.writeLocal('Home.md', generatedPage('One.'));
+  for (const file of [...blocked, 'Gone.md']) {
+    await wiki.writeLocal(file, generatedPage('One.'));
+  }
+  await wiki.publish({ pagesPath: 'docs' });
+  const oldPage = await wiki.readRemote('docs/Old.md');
+  await wiki.editRemote(async (cloneDir) => {
+    const docsDir = path.join(cloneDir, 'docs');
+    for (const entry of ['Old.md', 'file', 'linked', 'module', 'Gone.md']) {
+      await fs.rm(path.join(docsDir, entry), { recursive: true });
+    }
+    await fs.mkdir(path.join(docsDir, 'Old.md'));
+    await fs.writeFile(path.join(docsDir, 'Old.md', 'keep.txt'), 'keep\n');
+    await fs.writeFile(path.join(docsDir, 'file'), 'a file\n');
+    await fs.symlink('Old.md', path.join(docsDir, 'linked'));
+    // Git records the nested clone as a submodule only when no file below `module` is tracked.
+    await git(['rm', '-r', '-q', '--cached', 'docs/module'], cloneDir);
+    await git(['clone', wiki.remoteDir, path.join(docsDir, 'module')]);
+  });
+  for (const file of [...blocked, 'Gone.md']) {
+    await wiki.removeLocal(file);
+  }
+  const files = await wiki.remoteFiles();
+
+  // The second publish proves that the entries stay in the manifest.
+  for (let count = 0; count < 2; count++) {
+    const summary = await wiki.publish({ pagesPath: 'docs' });
+    assert.deepEqual(keptPaths(summary), blocked);
+    assert.ok(summary.kept!.every((entry) => entry.reason.includes('not a regular file')));
+    assert.deepEqual(summary.deleted, []);
+    assert.deepEqual(await wiki.remoteFiles(), files);
+    assert.deepEqual(Object.keys(JSON.parse(await wiki.readRemote(`docs/${MANIFEST}`))), ['Home.md', ...blocked]);
+  }
+
+  // The retained hash lets publish delete the page after a person restores it.
+  await wiki.editRemote(async (cloneDir) => {
+    await fs.rm(path.join(cloneDir, 'docs', 'Old.md'), { recursive: true });
+    await fs.writeFile(path.join(cloneDir, 'docs', 'Old.md'), oldPage);
+  });
+  assert.deepEqual((await wiki.publish({ pagesPath: 'docs' })).deleted, ['Old.md']);
+}));
+
+test('publishWiki does not copy the target of a remote symlink into the Pages support files',() => withRemote('github-pages', async (wiki) => {
   const outsideFile = path.join(wiki.tempDir, 'outside.md');
   await fs.writeFile(outsideFile, '- [Secret](Secret)\n');
   await wiki.writeLocal('Other.md', generatedPage('One.'));
@@ -2169,7 +2213,7 @@ test('publishWiki never deletes a file for a manifest path that is not normalize
     for (const file of ['README.md', 'docs/Absolute.md', 'docs/Dot.md']) {
       await fs.writeFile(path.join(cloneDir, file), text);
     }
-    await fs.writeFile(path.join(cloneDir, 'docs', MANIFEST), JSON.stringify({ '../README.md': hash, '/Absolute.md': hash, './Dot.md': hash }));
+    await fs.writeFile(path.join(cloneDir, 'docs', MANIFEST), JSON.stringify({ '': hash, '../README.md': hash, '/Absolute.md': hash, './Dot.md': hash }));
   });
 
   assert.deepEqual((await wiki.publish({ pagesPath: 'docs' })).deleted, []);

@@ -338,11 +338,13 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
       continue;
     }
     // Manifest paths are untrusted. Only a normalized path inside the publish folder that Git tracks reaches the file system.
-    if (path.posix.join('/', file) !== `/${file}` || !tracked.has(toRemotePath(file))) {
+    const isTracked = tracked.has(toRemotePath(file));
+    const isBlocked = !isTracked && isPathTakenByOtherEntry(toRemotePath(file), tracked);
+    if (!file || path.posix.join('/', file) !== `/${file}` || !isTracked && !isBlocked) {
       hashes.delete(file);
       continue;
     }
-    if (await entryKind(file) !== 'file') {
+    if (isBlocked || await entryKind(file) !== 'file') {
       kept.push({ path: file, reason: NOT_A_REGULAR_FILE });
       continue;
     }
@@ -481,6 +483,11 @@ async function assertRegularPublishFolder(checkoutDir: string, pagesPath: string
       throw new Error(`Cannot publish to "${pagesPath}": "${folder}" on the remote is a symbolic link or is not a folder. Replace it with a folder, or use another publish path.`);
     }
   }
+}
+
+/** Return true when an untracked path is a folder of tracked files, or is below a tracked file, link or submodule. */
+function isPathTakenByOtherEntry(remotePath: string, tracked: Map<string, string>) {
+  return [...tracked.keys()].some((entry) => entry.startsWith(`${remotePath}/`) || remotePath.startsWith(`${entry}/`));
 }
 
 /** Classify a remote path without following a symbolic link in it. */
