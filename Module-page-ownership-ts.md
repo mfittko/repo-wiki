@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: ["src/page-ownership.ts"]
 compiled_at: "2024-06-01T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides functionality related to managing and preserving human-generated notes on pages. It includes utilities to detect the state of a page, extract human notes, inject them back, and preserve these notes across operations. The module is implemented in TypeScript and contains core logic for handling page ownership aspects in the source code.
+This module provides functionality related to managing and preserving human-generated notes and page state within a system. It includes utilities to detect the current state of a page, extract human notes embedded in the page, inject such notes back into the page, and preserve these notes across operations. The module is implemented in TypeScript and contains no external imports.
 
 ## Source file list
 
@@ -23,8 +23,8 @@ This module provides functionality related to managing and preserving human-gene
 
 - **detectPageState**: Function to determine the current state of a page.
 - **extractHumanNotes**: Function to extract human-authored notes from a page.
-- **injectHumanNotes**: Function to inject human notes back into a page.
-- **preserveHumanNotes**: Function to maintain human notes during page transformations or updates.
+- **injectHumanNotes**: Function to insert or re-insert human notes into a page.
+- **preserveHumanNotes**: Function to maintain human notes intact during page transformations or updates.
 - **PageState**: Likely a type or interface representing the state of a page.
 
 ## Dependencies and imports
@@ -39,7 +39,8 @@ This module provides functionality related to managing and preserving human-gene
 
 - There is no explicit documentation or test coverage information available.
 - The exact implementation details and usage contexts of the exported symbols are not described.
-- The module's integration with other parts of the system is not detailed.
+- The relationship between the `PageState` type and the functions is not detailed.
+- No information on how human notes are formatted or stored within the page.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

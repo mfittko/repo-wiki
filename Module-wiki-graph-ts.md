@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: ["src/wiki-graph.ts"]
 compiled_at: "2024-06-15T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides functionality for constructing and querying a graph representation of a wiki structure. It includes utilities to build an index of wiki pages and their relationships, retrieve nodes and edges based on various criteria, and determine the state of managed pages. The module is implemented in TypeScript and serves as a core source component for managing wiki graph data.
+This module provides functionality to build and query a graph representation of a wiki structure. It includes utilities to index wiki pages, retrieve nodes and edges by various criteria, and determine relationships between pages. The module is implemented in TypeScript and is designed to work with file system paths and page states relevant to managed wiki content.
 
 ## Source file list
 
@@ -21,16 +21,16 @@ This module provides functionality for constructing and querying a graph represe
 
 ## Key symbols and entry points
 
-- **buildWikiGraphIndex**: Constructs an index representing the wiki graph.
-- **getAdjacentNodes**: Retrieves nodes adjacent to a given node.
-- **getEdgesByType**: Filters edges by their type.
-- **getIncomingEdges**: Retrieves edges incoming to a specified node.
-- **getManagedPagePaths**: Returns paths of pages managed within the wiki.
-- **getNodeById**: Finds a node by its unique identifier.
-- **getNodesByKind**: Retrieves nodes filtered by their kind/type.
-- **getNodesByPath**: Finds nodes based on their path.
-- **getOutgoingEdges**: Retrieves edges outgoing from a specified node.
-- **isManagedPageState**: Determines if a page state is managed within the wiki.
+- `buildWikiGraphIndex`: Constructs an index representing the wiki graph.
+- `getAdjacentNodes`: Retrieves nodes adjacent to a given node.
+- `getEdgesByType`: Filters edges by their type.
+- `getIncomingEdges`: Gets edges directed towards a specific node.
+- `getManagedPagePaths`: Lists paths of pages managed within the wiki.
+- `getNodeById`: Finds a node by its unique identifier.
+- `getNodesByKind`: Retrieves nodes filtered by their kind/type.
+- `getNodesByPath`: Finds nodes associated with a specific path.
+- `getOutgoingEdges`: Gets edges originating from a specific node.
+- `isManagedPageState`: Determines if a page state is managed within the wiki.
 
 ## Dependencies and imports
 
@@ -40,13 +40,14 @@ This module provides functionality for constructing and querying a graph represe
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are associated with this module in the current source data.
+No explicit test files or test-related documentation cards are listed for this module.
 
 ## Known gaps or open questions
 
-- There is no documentation or test coverage information available for this module.
-- The exact structure and format of the wiki graph data and how it integrates with other parts of the system are not detailed.
-- The module's runtime environment and usage context are not specified.
+- There is no documentation or test coverage information available.
+- The exact structure and format of the wiki graph data are not detailed.
+- The module's integration points or usage examples are not provided.
+- The source repository and commit information are unknown, limiting traceability.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

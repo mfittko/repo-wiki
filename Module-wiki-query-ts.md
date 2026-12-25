@@ -1,9 +1,9 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: ["src/wiki-query.ts"]
-compiled_at: "<ISO-8601 timestamp>"
+compiled_at: "2024-06-01T00:00:00Z"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides functionality for constructing, formatting, and querying wiki-related data structures and explanations. It includes utilities to build and format wiki explanations and query answers, as well as to find and handle graph paths relevant to wiki content. The module appears to be a core part of handling wiki queries and explanations within the source codebase.
+This module provides functionality related to querying and formatting explanations from a wiki-style knowledge graph. It includes utilities to build and format wiki explanations, query answers, and graph paths. The module appears to facilitate the extraction and presentation of structured wiki evidence and explanations, likely supporting a system that interprets or generates responses based on wiki graph data.
 
 ## Source file list
 
@@ -21,40 +21,38 @@ This module provides functionality for constructing, formatting, and querying wi
 
 ## Key symbols and entry points
 
-- **Functions:**
-  - `buildWikiExplanation` — Constructs a wiki explanation object or structure.
-  - `buildWikiQueryAnswer` — Builds an answer to a wiki query.
-  - `defaultGraphPathForWiki` — Provides a default graph path used in wiki queries.
-  - `findWikiGraphPath` — Finds a graph path relevant to a wiki query.
-  - `formatWikiExplanation` — Formats a wiki explanation for output or display.
-  - `formatWikiGraphPath` — Formats a wiki graph path.
-  - `formatWikiQueryAnswer` — Formats the answer to a wiki query.
-
-- **Types / Interfaces:**
-  - `WikiEvidence` — Represents evidence used in wiki explanations or queries.
-  - `WikiExplanation` — Represents a structured explanation related to wiki content.
-  - `WikiGraphPathResult` — Represents the result of finding a graph path in the wiki context.
+- **buildWikiExplanation**: Constructs a structured explanation from wiki data.
+- **buildWikiQueryAnswer**: Builds an answer to a query using wiki graph information.
+- **defaultGraphPathForWiki**: Provides a default graph path configuration for wiki queries.
+- **findWikiGraphPath**: Finds a path within the wiki graph relevant to a query.
+- **formatWikiExplanation**: Formats a wiki explanation into a presentable form.
+- **formatWikiGraphPath**: Formats the graph path data for display or further processing.
+- **formatWikiQueryAnswer**: Formats the answer generated from a wiki query.
+- **WikiEvidence**: A type or interface representing evidence extracted from the wiki.
+- **WikiExplanation**: A type or interface representing the explanation structure.
+- **WikiGraphPathResult**: A type or interface representing the result of a graph path search.
 
 ## Dependencies and imports
 
 - Internal modules:
-  - `./search.js` — Likely provides search-related utilities or functions.
-  - `./wiki-graph.js` — Likely provides graph-related utilities or data structures for wiki content.
-
+  - `./search.js`
+  - `./wiki-graph.js`
 - Node.js built-in modules:
-  - `node:fs` — File system operations.
-  - `node:path` — Path utilities.
+  - `node:fs`
+  - `node:path`
+
+These dependencies suggest the module interacts with file system paths and performs search operations on wiki graph data structures.
 
 ## Related tests
 
-No documentation or test cards were found related to this module in the provided source cards. It is unclear if dedicated tests exist for this module.
+No documentation or test cards were found associated with this module. It is unclear if dedicated tests exist for `wiki-query.ts`.
 
 ## Known gaps or open questions
 
-- There is no explicit documentation or test coverage information available for this module.
-- The exact nature and structure of the wiki explanations, graph paths, and query answers are not detailed beyond their symbol names.
-- The interaction between this module and the imported modules (`search.js` and `wiki-graph.js`) is not described in detail.
-- The module's role within the larger system or application context is not specified.
+- There is no explicit documentation or test coverage information available.
+- The exact nature of the wiki graph data structure and how queries are formulated or executed is not detailed here.
+- The relationship between the exported types and functions and their usage context remains unspecified.
+- Further exploration of `./search.js` and `./wiki-graph.js` would be necessary to fully understand the module's operational context.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: ["src/linter.ts"]
 compiled_at: "<ISO-8601 timestamp>"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides linting functionality encapsulated by the symbol `lintWiki`. It is implemented in TypeScript and serves as a source-level component within the codebase. The module likely performs linting operations on wiki content or related data structures, as suggested by its name and the imported dependencies.
+This module provides linting functionality as indicated by the presence of the `lintWiki` symbol. It is implemented in TypeScript and serves as a source module within the codebase. The module likely performs linting operations on wiki content or related data structures, leveraging imported utilities and patterns.
 
 ## Source file list
 
@@ -21,17 +21,17 @@ This module provides linting functionality encapsulated by the symbol `lintWiki`
 
 ## Key symbols and entry points
 
-- `lintWiki`: The primary exported symbol from this module, representing the main linting functionality or interface.
+- `lintWiki`: The primary exported symbol from this module, presumably the main function or object responsible for linting wiki content.
 
 ## Dependencies and imports
 
 The module imports the following dependencies:
 
-- `./frontmatter.js`: Presumably for handling frontmatter metadata in wiki pages or documents.
-- `./secret-patterns.js`: Likely contains patterns or rules related to secrets detection or filtering.
-- `./wiki-graph.js`: Possibly manages or interacts with the wiki's graph structure or relationships.
-- `node:fs`: Node.js filesystem module, used for file operations.
-- `node:path`: Node.js path module, used for file path manipulations.
+- `./frontmatter.js`: Likely used for parsing or handling frontmatter metadata in wiki pages.
+- `./secret-patterns.js`: Possibly provides regex patterns or rules related to secrets detection or similar linting concerns.
+- `./wiki-graph.js`: May be used for analyzing or traversing wiki page relationships or structure.
+- `node:fs`: Node.js filesystem module, probably for reading or writing files during linting.
+- `node:path`: Node.js path module, likely for handling file paths.
 
 ## Related tests
 
@@ -39,10 +39,10 @@ No documentation or test cards are currently associated with this module, and no
 
 ## Known gaps or open questions
 
-- There is no explicit documentation or test coverage information available for this module.
-- The exact behavior and interface of `lintWiki` are not detailed in the source cards.
-- The role of imported modules in the linting process is not fully described.
-- Further exploration of `src/linter.ts` source code is needed to clarify implementation details and usage.
+- The exact behavior and API of `lintWiki` are not documented here.
+- There are no associated test files or documentation cards, so the testing coverage and usage examples are unknown.
+- The module's integration with other parts of the system or its invocation context is not specified.
+- The purpose of imported modules like `secret-patterns.js` and `wiki-graph.js` in the linting process is inferred but not explicitly described.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

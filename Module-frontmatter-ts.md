@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: ["src/frontmatter.ts"]
 compiled_at: "2024-06-05T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides utilities and types for handling frontmatter blocks within text files. It includes functionality to extract, parse, and apply policies to frontmatter sections, which are commonly used to embed metadata in documents. The module supports parsing simple YAML objects and managing frontmatter policies to control how frontmatter content is interpreted and processed.
+This module provides utilities for handling frontmatter blocks within text files, primarily focusing on parsing, extracting, and applying policies to frontmatter content. It includes functionality to identify and manipulate frontmatter sections, parse YAML-like objects, and enforce or interpret frontmatter policies.
 
 ## Source file list
 
@@ -21,29 +21,30 @@ This module provides utilities and types for handling frontmatter blocks within 
 
 ## Key symbols and entry points
 
-- **applyFrontmatterPolicy**: Applies a specified frontmatter policy to a frontmatter block.
-- **extractFrontmatterBlock**: Extracts the frontmatter block from a given text input.
-- **FRONTMATTER_POLICIES**: A collection of predefined frontmatter policies.
-- **FrontmatterBlock**: Type representing a frontmatter block.
-- **FrontmatterPolicy**: Type defining the structure of a frontmatter policy.
-- **isFrontmatterPolicy**: Type guard to check if an object is a frontmatter policy.
-- **parseFrontmatterPolicy**: Parses a frontmatter policy from input data.
-- **parseSimpleYamlObject**: Parses a simple YAML object from a string.
-- **stripFrontmatter**: Removes the frontmatter block from a text input.
+- **applyFrontmatterPolicy**: Applies a specified frontmatter policy to a given frontmatter block.
+- **extractFrontmatterBlock**: Extracts the frontmatter block from a text source.
+- **FRONTMATTER_POLICIES**: A collection or enumeration of predefined frontmatter policies.
+- **FrontmatterBlock**: Type or interface representing a frontmatter block structure.
+- **FrontmatterPolicy**: Type or interface defining the shape of a frontmatter policy.
+- **isFrontmatterPolicy**: Type guard or predicate function to check if an object is a frontmatter policy.
+- **parseFrontmatterPolicy**: Parses a frontmatter policy from a given input.
+- **parseSimpleYamlObject**: Parses a simplified YAML object, likely used for interpreting frontmatter content.
+- **stripFrontmatter**: Removes the frontmatter block from a text source.
 
 ## Dependencies and imports
 
-- Imports from `./secret-patterns.js`
+- Imports from `./secret-patterns.js`, indicating reliance on secret pattern definitions or utilities that may assist in frontmatter processing or policy enforcement.
 
 ## Related tests
 
-No documentation or test cards were found for this module. It is unclear if dedicated tests exist for the frontmatter utilities.
+- No documentation or test cards were found for this module, so related tests are currently unknown or not documented.
 
 ## Known gaps or open questions
 
-- The module documentation and tests are currently not available, limiting insight into usage examples and edge cases.
-- The exact nature and definitions of the frontmatter policies in `FRONTMATTER_POLICIES` are not detailed here.
-- The relationship and interaction with `./secret-patterns.js` are not elaborated, leaving the role of imported patterns unclear.
+- The module's documentation and test coverage are not present, limiting insight into usage examples or edge cases.
+- The exact nature and definitions of `FRONTMATTER_POLICIES` and how policies are applied or enforced remain unspecified.
+- The relationship between frontmatter parsing and secret patterns imported from `./secret-patterns.js` is not detailed.
+- Further information on how `parseSimpleYamlObject` differs from full YAML parsing would clarify its scope and limitations.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

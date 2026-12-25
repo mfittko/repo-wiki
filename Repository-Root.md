@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: [".devloops",".env.example",".gitignore",".llmwiki/schema.md",".pi/AGENTS.md",".tsbuildinfo","AGENTS.md","CHANGELOG.md","LICENSE","README.md","bin/repo-wiki.ts","package-lock.json","package.json","prompts/compiler.md","prompts/lint.md","prompts/page-templates.md","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","skills/repo-wiki-cli/SKILL.md","test/cli.test.ts"]
 compiled_at: "2024-06-15T12:00:00Z"
@@ -13,17 +13,16 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-The Repository Root module represents the top-level structure and configuration of the entire repository. It encompasses a diverse set of files including source code, documentation, configuration, package manifests, and tests. This module serves as the foundational layer that organizes and integrates the repository's components such as API surface definitions, ORM models, documentation, package metadata, and testing infrastructure.
+The Repository Root module represents the foundational structure and configuration of the entire project repository. It encompasses a diverse set of files including source code, documentation, configuration manifests, and tests that collectively define the repository's API surface, data models, ORM models, package metadata, and documentation. This module serves as the entry point for tooling, build processes, and testing frameworks, providing essential scripts, environment configurations, and documentation to support development and maintenance workflows.
 
-Key purposes grounded in the source files and cards include:
+Key aspects include:
 
-- **Source and Configuration Management:** Files like `.env.example`, `.gitignore`, `.devloops`, `.tsbuildinfo`, and scripts under `scripts/` provide environment configuration, build metadata, and automation utilities.
-- **Documentation and Data Models:** Markdown files such as `README.md`, `CHANGELOG.md`, `AGENTS.md`, `.llmwiki/schema.md`, and prompt templates under `prompts/` document the repository's design, agents, changelog, and data schemas.
-- **Package and Dependency Management:** `package.json` and `package-lock.json` define the package manifest and dependency lockfile, essential for package management and reproducible builds.
-- **Source Code Entry Points:** The `bin/repo-wiki.ts` script acts as a CLI entry point, importing core functionality from the source.
-- **Testing and Validation:** A comprehensive suite of tests under `test/` validates compiler behavior, CLI functionality, documentation linting, context assembly, and more, ensuring code quality and correctness.
+- **Source code and scripts**: Core CLI entry points (`bin/repo-wiki.ts`), utility scripts (`scripts/attach-review-context.mjs`, `scripts/update-changelog.mjs`), and configuration files (`.env.example`, `.gitignore`, `.devloops`).
+- **Documentation**: Multiple Markdown files documenting agents, changelogs, prompts, skills, and schema definitions (`AGENTS.md`, `CHANGELOG.md`, `README.md`, `.llmwiki/schema.md`, `prompts/*.md`, `skills/repo-wiki-cli/SKILL.md`).
+- **Package management**: `package.json` and `package-lock.json` define dependencies and package metadata.
+- **Testing**: A comprehensive suite of tests covering CLI, compiler, context assembly, linting, extraction utilities, and integration fixtures under the `test/` directory.
 
-This module is critical for orchestrating the repository's lifecycle from development, documentation, packaging, to testing.
+This module is critical for orchestrating the repository's build, test, and deployment lifecycle, as well as for providing a structured and documented foundation for contributors.
 
 ## Source File List
 
@@ -80,55 +79,43 @@ This module is critical for orchestrating the repository's lifecycle from develo
 
 ## Key Symbols and Entry Points
 
-- **bin/repo-wiki.ts**  
-  CLI entry point script importing core CLI logic from `../src/cli.js`.
-
-- **scripts/attach-review-context.mjs**  
-  Provides functions such as `execFileAsync`, `execGh`, `findExistingCommentId`, and `main` to attach review context in CI environments.
-
-- **scripts/update-changelog.mjs**  
-  Contains changelog management utilities including `appendEntry`, `classifyPrimaryCategory`, and `deriveChangelogEntries`.
-
-- **test/cli.test.ts**  
-  Defines CLI test helpers like `captureCli`, `captureCliResult`, and `execFileAsync`.
-
-- **test/compiler.test.ts**  
-  Exposes test utilities and assertions such as `assertNoWallClockFields`, `buildArchManifest`, and `createPlan` for compiler validation.
-
-- **test/compiler-eval.test.ts**  
-  Includes fixtures and functions like `assertAllPathsGrounded`, `initializeGitRepository`, and `runFixturePipeline` for end-to-end compiler evaluation.
-
-- **Other test files**  
-  Provide targeted tests for context assembly, docs linting, extractors, frontmatter parsing, repository analysis, and more.
+- **bin/repo-wiki.ts**: CLI entry point importing `../src/cli.js`, likely the main executable script for repository wiki operations.
+- **scripts/attach-review-context.mjs**: Provides functions such as `execFileAsync`, `execGh`, and `findExistingCommentId` to attach review context, relying on environment variables like `GITHUB_REPOSITORY`.
+- **scripts/update-changelog.mjs**: Implements changelog update logic with symbols like `appendEntry`, `classifyPrimaryCategory`, and `deriveChangelogEntries`.
+- **test/cli.test.ts**: Contains CLI test helpers such as `captureCli` and `captureCliResult`.
+- **test/compiler.test.ts**: Tests compiler functionality with symbols like `assertNoWallClockFields`, `buildArchManifest`, and `createPlan`.
+- **test/compiler-eval.test.ts**: Provides evaluation tests for compiler and related modules.
+- **test/context-assembler.test.ts**: Tests context assembly with `createFixture`.
+- **test/docs-linter.test.ts**: Tests documentation linting and validation.
+- Various test files under `test/` and `test/fixtures/` provide extensive coverage of repository features.
 
 ## Dependencies and Imports
 
-- **Node.js built-in modules:**  
-  `child_process`, `fs`, `fs/promises`, `path`, `url`, `util`, `assert/strict`, `os`, `test`
-
-- **Internal imports:**  
-  - `bin/repo-wiki.ts` imports `../src/cli.js`  
-  - Various test files import source modules such as `../src/compiler.js`, `../src/linter.js`, `../src/llm-provider.js`, `../src/page-ownership.js`, `../src/context-assembler.js`, `../src/docs-ingestor.js`, `../src/docs-linter.js`, `../src/docs-validation.js`, `../src/scanner.js`, and utility modules like `../src/utils/git.js`.
-
-- **Environment variables:**  
-  `.env.example` and scripts rely on environment variables such as `GITHUB_REPOSITORY`, `GITHUB_TOKEN`, `LLMWIKI_COMPILER_MODE`, `LLMWIKI_LLM_API_KEY`, `APP_MODE`, `LLMWIKI_LLM_BASE_URL`, `PORT`, and `REPO_WIKI_MISSING_TEST_KEY`.
+- **bin/repo-wiki.ts** imports `../src/cli.js`.
+- **scripts/attach-review-context.mjs** imports Node.js core modules: `child_process`, `fs`, `path`, `url`, `util`.
+- **scripts/update-changelog.mjs** imports Node.js core modules: `child_process`, `fs/promises`, `path`, `util`.
+- Test files import various internal modules such as `../src/compiler.js`, `../src/llm-provider.js`, `../src/planner.js`, `../src/scanner.js`, `../src/linter.js`, `../src/page-ownership.js`, and Node.js core modules like `assert/strict`, `fs/promises`, `os`, `path`, `test`, `url`, `util`.
+- Package manifests (`package.json`, `package-lock.json`) define external dependencies (not detailed here).
 
 ## Related Tests
 
-The module includes an extensive test suite covering:
+The module includes a comprehensive test suite covering:
 
 - CLI functionality (`test/cli.test.ts`)
-- Compiler correctness and evaluation (`test/compiler.test.ts`, `test/compiler-eval.test.ts`)
+- Compiler behavior and evaluation (`test/compiler.test.ts`, `test/compiler-eval.test.ts`)
 - Context assembly (`test/context-assembler.test.ts`)
 - Documentation linting and validation (`test/docs-linter.test.ts`)
-- Extractors for Go, Rust, and utilities (`test/extractors-go.test.ts`, `test/extractors-rust.test.ts`, `test/extractors-utils.test.ts`)
+- Extension and extractor utilities (`test/extension.test.ts`, `test/extractors-go.test.ts`, `test/extractors-rust.test.ts`, `test/extractors-utils.test.ts`)
 - Frontmatter parsing (`test/frontmatter.test.ts`)
 - Initialization planning (`test/init-planner.test.ts`)
 - Linter tests (`test/linter.test.ts`)
 - LLM provider integration (`test/llm-provider.test.ts`)
-- Page ownership logic (`test/page-ownership.test.ts`)
-- Publishing workflows (`test/publisher.test.ts`)
-- Repository analysis (`test/repository-analysis.test.ts`)
-- Review context attachment (`test/review-context.test.ts`)
+- Page ownership and publishing (`test/page-ownership.test.ts`, `test/publisher.test.ts`)
+- Repository analysis and review context (`test/repository-analysis.test.ts`, `test/review-context.test.ts`)
 - Scanner and search functionality (`test/scanner.test.ts`, `test/search.test.ts`)
-- Running compiled tests (`test/run-
+- Integration fixtures simulating real repository scenarios (`test/fixtures/compiler-e2e/`)
+
+## Known Gaps or Open Questions
+
+- The exact repository remote URL and commit SHA are unknown, limiting traceability.
+- Source files reference imports from `../src/` directory, which is not included in this

@@ -1,300 +1,347 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: [".devloops",".env.example",".github/agents/coordinator.agent.md",".github/agents/developer.agent.md",".github/agents/docs.agent.md",".github/agents/fixer.agent.md",".github/agents/quality.agent.md",".github/agents/review.agent.md",".github/copilot-review-instructions.md",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/pull_request_template.md",".github/skills/keep-a-changelog/SKILL.md",".github/skills/repo-wiki-navigation/SKILL.md",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml"]
-arch_inputs_fingerprint: "7ac011bc8dbdb1d5"
+arch_inputs_fingerprint: "bf2961bd6d6c49d7"
 compiled_at: "2026-12-25T00:00:00Z"
 kind: "architecture"
 confidence: "low_to_medium"
-claim_status: "partially_verified_from_configuration_and_documentation_cards"
+claim_status: "partially_validated_from_repository_metadata_and_ci_cards"
 ---
 
 # Architecture
 
 ## Executive Architecture Summary
 
-`repo-wiki` is a repository-oriented wiki/compiler project whose documented product intent is to maintain an LLM-readable GitHub Wiki from repository sources, with raw source files treated as authoritative and the wiki treated as a generated, persistent knowledge artifact. This intent is described in the documentation cards for `README.md`, `docs/PLAN.md`, and `docs/WHY.md`; however, the source-card set available for this page contains configuration, CI, schema, and contributor/agent files rather than the implementation source files for the compiler or package entry points. Therefore, this page treats operational claims as **configuration-verified only where CI/configuration evidence exists**, and otherwise marks product-level architecture as documentation-derived. [README.md documentation card; docs/PLAN.md documentation card; docs/WHY.md documentation card; `.llmwiki/schema.md`]
+`repo-wiki` appears to be a repository-to-wiki tooling project whose intended product direction is to compile repository evidence into a persistent GitHub Wiki-style knowledge base. The project documentation describes it as an implementation of an “LLM Wiki” pattern for software repositories, where immutable source files are compiled into a maintained wiki artifact, with schema guidance for generated pages. That product intent is documented in `docs/PLAN.md`, `docs/WHY.md`, and `.llmwiki/schema.md`; however, the source cards available for this page do not include application source files, package manifests, or implementation modules, so runtime implementation details are only partially validated.
 
-At this commit, the source evidence supports these architectural areas:
+The repository evidence available for this architecture page shows several high-level subsystems:
 
-| Area | Evidence | Confidence |
-|---|---|---:|
-| Wiki generation/publishing automation | Dedicated `wiki.yml` workflow with environment variables for compiler mode and publish remote. | Medium, from `.github/workflows/wiki.yml` |
-| CI and package publication | Workflows exist for CI and npm publishing. | Medium, from `.github/workflows/ci.yml`, `.github/workflows/npm-publish.yml` |
-| Changelog automation | Merge/release changelog workflows and a keep-a-changelog skill exist. | Medium, from `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/skills/keep-a-changelog/SKILL.md` |
-| Review/context automation | Review-context workflow, Copilot review instructions, PR template, issue templates, and agent instructions exist. | Medium, from `.github/workflows/review-context.yml`, `.github/copilot-review-instructions.md`, `.github/pull_request_template.md`, `.github/ISSUE_TEMPLATE/*.yml`, `.github/agents/*.agent.md` |
-| Configuration boundary | Example environment variables include GitHub repository/token configuration, compiler mode, and LLM API key. | Medium, from `.env.example` |
-| Wiki data-model/schema guidance | `.llmwiki/schema.md` exists and is identified as data-model documentation. | Medium, from `.llmwiki/schema.md` |
+| Subsystem | Responsibility | Evidence |
+|---|---|---|
+| Wiki/schema layer | Defines or documents the wiki knowledge-base shape and generated-page expectations. | `.llmwiki/schema.md`; `docs/PLAN.md` |
+| CI and publishing automation | Runs CI, wiki compilation/publishing, changelog automation, release workflows, review-context generation, and npm publishing. | `.github/workflows/ci.yml`, `.github/workflows/wiki.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/workflows/review-context.yml` |
+| Configuration surface | Uses environment variables for GitHub repository access, tokens, compiler mode, LLM API key, and wiki publish remote. | `.env.example`, `.github/workflows/wiki.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml` |
+| Repository process and quality guidance | Provides issue templates, PR template, Copilot review instructions, agent guidance, and skills for changelog/wiki navigation workflows. | `.github/ISSUE_TEMPLATE/*.yml`, `.github/pull_request_template.md`, `.github/copilot-review-instructions.md`, `.github/agents/*.agent.md`, `.github/skills/*/SKILL.md`, `.pi/AGENTS.md` |
+| Planning documentation | Describes intended architecture for CI publishing, GitHub Action behavior, LLM compiler boundaries, and incremental mode, but some cards are only partially validated or stale. | `docs/plans/ci-publishing.md`, `docs/plans/github-action.md`, `docs/plans/llm-compiler.md`, `docs/plans/incremental-mode.md` |
 
-The main design decision visible from the available evidence is that the repository is organized around **GitHub-native automation surfaces**: workflows, issue/PR templates, Copilot/agent instructions, and wiki schema documentation. The actual compiler implementation, package scripts, exported APIs, and runtime import graph are not present in the supplied source cards, so module boundaries below are intentionally conservative. [`.github/workflows/wiki.yml`, `.github/workflows/ci.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/review-context.yml`, `.github/agents/coordinator.agent.md`, `.llmwiki/schema.md`]
+Key architectural decisions visible from the available evidence:
+
+- The project treats GitHub and GitHub Wiki publishing as important operational boundaries, supported by workflow files and environment variables such as `GITHUB_REPOSITORY`, `GITHUB_TOKEN`, `GH_TOKEN`, and `LLMWIKI_PUBLISH_REMOTE` (`.env.example`, `.github/workflows/wiki.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml`).
+- The project has an LLM-facing configuration surface through `LLMWIKI_LLM_API_KEY` and `LLMWIKI_COMPILER_MODE` (`.env.example`, `.github/workflows/wiki.yml`).
+- Documentation explicitly positions the wiki as a compiled artifact derived from repository sources (`docs/PLAN.md`, `docs/WHY.md`, `.llmwiki/schema.md`).
+- Automation is a first-class architecture component: CI, wiki publishing, changelog generation, review context, release, and npm publish workflows are all present under `.github/workflows/` (`.github/workflows/*.yml`).
+
+Because implementation source files were not included in the supplied source cards, this architecture page should be treated as a conservative, repository-structure-and-CI-level architecture rather than a complete code-level component architecture.
 
 ## System and Repository Context
 
-The repository boundary supported by the source-card set includes:
+The repository boundary visible from the supplied evidence includes configuration files, CI workflows, documentation/process files, schema documentation, issue templates, skills, and agent instructions. The available cards do not include the actual package manifest, source tree, test tree, or compiled distribution files, so public APIs and entry points can only be described where they are documented rather than directly verified from code.
 
-- GitHub Actions workflows under `.github/workflows/`, covering CI, wiki generation/publishing, npm publishing, changelog updates/releases, and review-context automation. [`.github/workflows/ci.yml`, `.github/workflows/wiki.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/workflows/review-context.yml`]
-- GitHub issue and pull request contribution surfaces, including issue templates, a pull request template, and Copilot review instructions. [`.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md`, `.github/copilot-review-instructions.md`]
-- Agent/skill instruction surfaces for coordinated development, review, documentation, fixing, quality, changelog maintenance, and repo-wiki navigation. [`.github/agents/coordinator.agent.md`, `.github/agents/developer.agent.md`, `.github/agents/docs.agent.md`, `.github/agents/fixer.agent.md`, `.github/agents/quality.agent.md`, `.github/agents/review.agent.md`, `.github/skills/keep-a-changelog/SKILL.md`, `.github/skills/repo-wiki-navigation/SKILL.md`]
-- Environment configuration examples for GitHub access, compiler mode, and an LLM API key. No concrete secret values are present in this generated page. [`.env.example`]
-- A wiki/schema documentation area under `.llmwiki/`. [`.llmwiki/schema.md`]
+Documented external surfaces include:
 
-The documentation cards describe additional public/product surfaces: a package extension entry point named `@mfittko/repo-wiki/extension`, a skill at `skills/repo-wiki-cli/SKILL.md`, and local bootstrap commands. These are **not directly verified by the supplied source cards**, so they are treated as documentation-derived open evidence rather than confirmed repository structure in this page. [README.md documentation card]
+| External surface | Role | Evidence | Validation status |
+|---|---|---|---|
+| GitHub repository and token configuration | Used for repository access and automation. | `.env.example`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml` | Source/config validated at file level. |
+| GitHub Wiki publishing remote | Used by wiki workflow to publish wiki output. | `.github/workflows/wiki.yml` | Source/config validated at file level. |
+| LLM API key and compiler mode | Used by local or CI wiki compilation modes. | `.env.example`, `.github/workflows/wiki.yml`; `docs/plans/llm-compiler.md` | Config validated; provider behavior not code-validated from supplied cards. |
+| npm publishing | Release/distribution path for an npm package. | `.github/workflows/npm-publish.yml`; README.md | Workflow presence validated; package metadata not supplied. |
+| Changelog/release automation | Maintains changelog and release artifacts. | `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/skills/keep-a-changelog/SKILL.md` | Workflow and skill files validated at file level. |
+| Review context automation | Generates or supports review context for pull requests/reviews. | `.github/workflows/review-context.yml`, `.github/copilot-review-instructions.md`, `.github/agents/review.agent.md` | Workflow and docs validated at file level. |
+| Issue and PR workflow | Standardizes task/epic intake and pull request review. | `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md` | Source/docs validated at file level. |
+
+The README documentation card states that the extension entrypoint is published as `@mfittko/repo-wiki/extension` and that a skill is shipped in `skills/repo-wiki-cli/SKILL.md` (README.md). Those paths and package entry points were not present in the supplied source cards, so they are recorded here as documented intent rather than verified current implementation.
 
 ```mermaid
 flowchart LR
-  Maintainer["Maintainer / Contributor"] --> GitHubRepo["repo-wiki GitHub repository"]
+  User["Developer / Maintainer"] --> Repo["repo-wiki repository"]
 
-  GitHubRepo --> IssuesPRs["Issue / PR surfaces<br/>templates, PR template, review instructions"]
-  GitHubRepo --> Workflows["GitHub Actions workflows"]
-  GitHubRepo --> AgentsSkills["Agent and skill instructions"]
-  GitHubRepo --> WikiSchema[".llmwiki schema documentation"]
+  Repo --> Config["Configuration files\n.env.example, .gitignore"]
+  Repo --> WikiSchema["Wiki schema/documentation\n.llmwiki/schema.md"]
+  Repo --> GitHubAutomation["GitHub automation\n.github/workflows/*.yml"]
+  Repo --> ProcessDocs["Process guidance\nissue templates, PR template,\nagents, skills"]
 
-  Workflows --> CI["CI workflow"]
-  Workflows --> WikiAutomation["Wiki workflow"]
-  Workflows --> NpmPublish["npm publish workflow"]
-  Workflows --> ChangelogAutomation["Changelog workflows"]
-  Workflows --> ReviewContext["Review-context workflow"]
+  GitHubAutomation --> GitHub["GitHub platform\nActions, issues, PRs, wiki/remotes"]
+  GitHubAutomation --> Npm["npm publishing surface"]
+  GitHubAutomation --> Changelog["Changelog/release artifacts"]
 
-  Env["Environment variables<br/>GitHub repo/token, compiler mode,<br/>LLM API key, publish remote"] --> Workflows
+  Config --> LLMProvider["LLM provider/API\nconfigured by LLMWIKI_LLM_API_KEY"]
 
-  WikiAutomation -. "publishing target inferred from workflow env name" .-> GitHubWiki["GitHub Wiki / remote wiki target"]
+  classDef uncertain fill:#fff3cd,stroke:#b58900,color:#000;
+  class LLMProvider,Npm uncertain;
 ```
 
-Diagram status: the repository boundary and workflow categories are directly supported by file paths in `.github/workflows/` and `.env.example`. The final edge from wiki automation to a GitHub Wiki/remote wiki target is inferred from the `wiki.yml` workflow name and `LLMWIKI_PUBLISH_REMOTE` environment variable, not from inspected workflow steps. [`.github/workflows/wiki.yml`, `.env.example`]
+Diagram evidence and limits:
+
+- Repository-internal boxes are supported by visible source paths: `.env.example`, `.llmwiki/schema.md`, `.github/workflows/*.yml`, `.github/ISSUE_TEMPLATE/*.yml`, `.github/agents/*.agent.md`, `.github/skills/*/SKILL.md`, `.github/pull_request_template.md`, and `.github/copilot-review-instructions.md`.
+- GitHub Actions, issue/PR, changelog, wiki publish, and npm publishing relationships are supported by workflow filenames and source-card runtime hints (`.github/workflows/*.yml`).
+- The LLM provider/API relationship is inferred from `LLMWIKI_LLM_API_KEY` in `.env.example` and LLM compiler planning documentation (`docs/plans/llm-compiler.md`), but provider-specific runtime behavior is not verified from implementation code.
 
 ## Major Modules and Responsibilities
 
-### Wiki compiler and wiki schema surface
+### Wiki Knowledge Model and Schema
 
-The repository’s documented core purpose is to compile repository information into a GitHub Wiki-style knowledge base. The schema/data-model surface is represented by `.llmwiki/schema.md`, which is identified in the source cards as data-model documentation. [`.llmwiki/schema.md`; README.md documentation card; docs/PLAN.md documentation card]
+The wiki knowledge model is represented by `.llmwiki/schema.md`, which is categorized as documentation and data-model evidence. Planning documentation describes the product as applying an LLM Wiki pattern to software repositories, where source materials remain authoritative and a schema guides wiki compilation (`docs/PLAN.md`, `docs/WHY.md`, `.llmwiki/schema.md`).
 
-The available configuration evidence shows that wiki-related execution can be controlled by:
+Responsibilities inferred from available evidence:
 
-- `LLMWIKI_COMPILER_MODE`, present in `.env.example` and referenced by the wiki workflow. [`.env.example`, `.github/workflows/wiki.yml`]
-- `LLMWIKI_PUBLISH_REMOTE`, referenced by the wiki workflow. [`.github/workflows/wiki.yml`]
-- `LLMWIKI_LLM_API_KEY`, present in `.env.example`, implying an LLM-provider credential may be used by local or automated compiler operation. [`.env.example`]
+- Define page and knowledge-base expectations for compiled wiki output (`.llmwiki/schema.md`).
+- Provide terminology and durable structure for generated documentation (`.llmwiki/schema.md`, `docs/PLAN.md`).
+- Support a compilation model that distinguishes source evidence from generated wiki pages (`docs/PLAN.md`, `docs/WHY.md`).
 
-The documentation card for `docs/plans/llm-compiler.md` says the planned/partially validated production LLM boundary should be provider-agnostic and compatible with OpenAI-style chat completions. This is a design-intent claim from documentation, not implementation evidence in the supplied source cards. [docs/plans/llm-compiler.md documentation card]
+Implementation caveat: no compiler source files were supplied in the source cards, so the exact schema parser, validators, and page-generation code paths are not verified here.
 
-### GitHub Actions automation module
+### Wiki Compilation and Publishing Automation
 
-The `.github/workflows/` directory is the strongest verified operational surface in the supplied evidence. It contains workflows for:
+The wiki automation surface is represented by `.github/workflows/wiki.yml`, which is marked as CI/configuration evidence and uses environment variables including `LLMWIKI_COMPILER_MODE` and `LLMWIKI_PUBLISH_REMOTE`. `.env.example` also declares `GITHUB_REPOSITORY`, `GITHUB_TOKEN`, `LLMWIKI_COMPILER_MODE`, and `LLMWIKI_LLM_API_KEY`.
 
-| Workflow | Responsibility indicated by filename/source card | Evidence |
+Responsibilities visible from evidence:
+
+- Run wiki compilation or wiki-related CI behavior (`.github/workflows/wiki.yml`).
+- Configure compiler mode through `LLMWIKI_COMPILER_MODE` (`.env.example`, `.github/workflows/wiki.yml`).
+- Configure publication destination through `LLMWIKI_PUBLISH_REMOTE` (`.github/workflows/wiki.yml`).
+- Support GitHub access via repository/token configuration (`.env.example`).
+
+Planning documentation describes CI publishing and GitHub Action architecture, including fetching existing wiki state, uploading local wiki artifacts, and conditional publishing based on credentials (`docs/plans/ci-publishing.md`, `docs/plans/github-action.md`). These claims are useful design context but are only partially validated by the supplied source cards.
+
+### LLM Compiler Boundary
+
+The LLM-facing boundary is visible through configuration and planning documentation:
+
+- `.env.example` defines `LLMWIKI_LLM_API_KEY`.
+- `.env.example` and `.github/workflows/wiki.yml` define or use `LLMWIKI_COMPILER_MODE`.
+- `docs/plans/llm-compiler.md` describes an intended provider-agnostic boundary compatible with OpenAI-style chat completions.
+
+Responsibilities documented or inferred:
+
+- Select local/deterministic versus LLM-enabled compiler behavior via compiler mode (`.env.example`, `.github/workflows/wiki.yml`).
+- Use an API key for LLM-enabled compilation (`.env.example`).
+- Maintain a provider abstraction for chat-completion-compatible LLMs as an architectural goal (`docs/plans/llm-compiler.md`).
+
+Implementation caveat: no LLM client source code, request schema, retry policy, prompt assembly, or provider adapter implementation was available in the supplied source cards.
+
+### CI, Release, and npm Distribution
+
+The CI/release module is represented by multiple GitHub Actions workflow files:
+
+| Workflow file | Architectural role | Evidence status |
 |---|---|---|
-| `ci.yml` | Continuous integration. | `.github/workflows/ci.yml` |
-| `wiki.yml` | Wiki generation/publishing automation; references compiler/publish environment variables. | `.github/workflows/wiki.yml` |
-| `npm-publish.yml` | npm package publication. | `.github/workflows/npm-publish.yml` |
-| `changelog-on-merge.yml` | Changelog automation on merge; references `GH_TOKEN`. | `.github/workflows/changelog-on-merge.yml` |
-| `changelog-release.yml` | Changelog/release automation. | `.github/workflows/changelog-release.yml` |
-| `review-context.yml` | Review-context automation; references `GH_TOKEN`. | `.github/workflows/review-context.yml` |
+| `.github/workflows/ci.yml` | General CI/test/build automation entry point. | CI source card. |
+| `.github/workflows/wiki.yml` | Wiki compile/publish automation. | CI/config source card. |
+| `.github/workflows/npm-publish.yml` | npm publication automation. | CI source card. |
+| `.github/workflows/changelog-on-merge.yml` | Changelog update automation on merge; uses `GH_TOKEN`. | CI/config source card. |
+| `.github/workflows/changelog-release.yml` | Changelog/release workflow. | CI source card. |
+| `.github/workflows/review-context.yml` | Review-context automation; uses `GH_TOKEN`. | CI/config source card. |
 
-These workflow responsibilities are inferred from file names and source-card metadata only; step-level behavior is not available in the provided cards. [`.github/workflows/ci.yml`, `.github/workflows/wiki.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/workflows/review-context.yml`]
+The README documentation card states that the project can be installed with `npm install @mfittko/repo-wiki` and references an extension entrypoint `@mfittko/repo-wiki/extension` (README.md). This aligns with the presence of `npm-publish.yml`, but package metadata and implementation exports were not supplied in source cards, so exact npm package entry points are not verified here.
 
-### Contribution and review governance module
+### Repository Process, Agents, Skills, and Review Guidance
 
-The repository includes GitHub-native contribution governance files:
+The repository includes process and contributor-support files:
 
-- Issue template configuration and templates for epics and tasks. [`.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml`]
-- Pull request template. [`.github/pull_request_template.md`]
-- Copilot review instructions. [`.github/copilot-review-instructions.md`]
-
-Together, these files define the repository’s human-facing workflow and review expectations. Exact field-level template requirements are not available from the source-card excerpts, so this page does not claim specific required issue or PR fields. [`.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md`, `.github/copilot-review-instructions.md`]
-
-### Agent and skill instruction module
-
-The repository includes multiple agent instruction files under `.github/agents/`:
-
-- Coordinator agent. [`.github/agents/coordinator.agent.md`]
-- Developer agent. [`.github/agents/developer.agent.md`]
-- Documentation agent. [`.github/agents/docs.agent.md`]
-- Fixer agent. [`.github/agents/fixer.agent.md`]
-- Quality agent. [`.github/agents/quality.agent.md`]
-- Review agent. [`.github/agents/review.agent.md`]
-
-It also includes skill instructions for changelog work and repo-wiki navigation. [`.github/skills/keep-a-changelog/SKILL.md`, `.github/skills/repo-wiki-navigation/SKILL.md`]
-
-The source-card metadata marks the coordinator agent and `.devloops` as having background-work hints, and several workflows are also marked as background-work. This suggests the repository is designed to support asynchronous automation and AI-assisted repository maintenance, but exact orchestration behavior is not verified from implementation source. [`.github/agents/coordinator.agent.md`, `.devloops`, `.github/workflows/wiki.yml`, `.github/workflows/ci.yml`]
-
-### Environment and operational configuration module
-
-The `.env.example` file declares example environment-variable names used by local or automated operations:
-
-| Variable | Architectural role inferred from name/source card | Evidence |
+| Group | Files | Responsibility |
 |---|---|---|
-| `GITHUB_REPOSITORY` | Identifies the target GitHub repository. | `.env.example` |
-| `GITHUB_TOKEN` | Authenticates GitHub API or remote operations. | `.env.example` |
-| `LLMWIKI_COMPILER_MODE` | Selects compiler mode. | `.env.example`, `.github/workflows/wiki.yml` |
-| `LLMWIKI_LLM_API_KEY` | Authenticates to an LLM provider or LLM-compatible service. | `.env.example` |
+| Issue templates | `.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml` | Standardize issue intake for epics and tasks. |
+| PR/review guidance | `.github/pull_request_template.md`, `.github/copilot-review-instructions.md` | Standardize pull request content and automated/manual review expectations. |
+| Agent instructions | `.github/agents/coordinator.agent.md`, `.github/agents/developer.agent.md`, `.github/agents/docs.agent.md`, `.github/agents/fixer.agent.md`, `.github/agents/quality.agent.md`, `.github/agents/review.agent.md`, `.pi/AGENTS.md` | Provide role-specific automation or human/AI contributor guidance. |
+| Skills | `.github/skills/keep-a-changelog/SKILL.md`, `.github/skills/repo-wiki-navigation/SKILL.md` | Provide reusable guidance for changelog maintenance and repo-wiki navigation. |
 
-Additional workflow-specific environment variables include:
+These files are architectural in the sense that they define repository operating model and quality controls, but they are not runtime application modules.
 
-| Variable | Used by | Evidence |
-|---|---|---|
-| `GH_TOKEN` | Changelog-on-merge and review-context workflows. | `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml` |
-| `LLMWIKI_PUBLISH_REMOTE` | Wiki workflow publishing target/configuration. | `.github/workflows/wiki.yml` |
+### Development Environment and Repository Hygiene
 
-No values are reproduced here. [`.env.example`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml`, `.github/workflows/wiki.yml`]
-
-### Planning and product architecture documentation
-
-The documentation cards contain several architecture-relevant plans:
-
-- `docs/plans/ci-publishing.md` describes a CI/publishing architecture involving testing and fetching existing wiki state. [docs/plans/ci-publishing.md documentation card]
-- `docs/plans/github-action.md` describes a GitHub Action architecture that can upload a local wiki as an artifact and conditionally publish when credentials are configured. [docs/plans/github-action.md documentation card]
-- `docs/plans/incremental-mode.md` is marked stale and describes an incremental-mode architecture. It should not be treated as current behavior without source confirmation. [docs/plans/incremental-mode.md documentation card]
-- `docs/plans/llm-compiler.md` describes a provider-agnostic LLM compiler boundary compatible with OpenAI-style chat completions. [docs/plans/llm-compiler.md documentation card]
-
-These plans help explain intended architecture but are lower authority than code, workflow definitions, and configuration. [docs/PLAN.md documentation card]
-
-```mermaid
-flowchart TB
-  Repo["Repository source tree"]
-
-  Repo --> WikiSurface["Wiki/compiler surface<br/>.llmwiki schema + wiki workflow"]
-  Repo --> Automation["GitHub Actions automation"]
-  Repo --> Governance["Contribution and review governance"]
-  Repo --> AgentSkills["Agent and skill instructions"]
-  Repo --> EnvConfig["Environment configuration"]
-
-  WikiSurface --> Schema[".llmwiki/schema.md"]
-  WikiSurface --> WikiWorkflow[".github/workflows/wiki.yml"]
-
-  Automation --> CI["ci.yml"]
-  Automation --> Publish["npm-publish.yml"]
-  Automation --> Changelog["changelog-on-merge.yml<br/>changelog-release.yml"]
-  Automation --> ReviewCtx["review-context.yml"]
-
-  Governance --> Issues["issue templates"]
-  Governance --> PRs["pull_request_template.md"]
-  Governance --> Copilot["copilot-review-instructions.md"]
-
-  AgentSkills --> Agents["coordinator/developer/docs/fixer/quality/review agents"]
-  AgentSkills --> Skills["keep-a-changelog<br/>repo-wiki-navigation"]
-
-  EnvConfig --> EnvExample[".env.example"]
-```
-
-Diagram status: this is a source-structure diagram derived from verified paths in the supplied source cards. It does not represent an implementation import graph. [`.llmwiki/schema.md`, `.github/workflows/wiki.yml`, `.github/workflows/ci.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/workflows/review-context.yml`, `.github/ISSUE_TEMPLATE/config.yml`, `.github/pull_request_template.md`, `.github/copilot-review-instructions.md`, `.github/agents/coordinator.agent.md`, `.github/skills/keep-a-changelog/SKILL.md`, `.env.example`]
+`.env.example` defines expected environment variables for local or CI-like execution, including GitHub and LLM configuration. `.gitignore` exists as repository hygiene evidence. `.devloops` is marked as source with a background-work hint, suggesting local or automation-oriented development loop configuration, but the supplied excerpt does not expose its content beyond categorization.
 
 ## Runtime, Data, and Control-Flow Relationships
 
-The supplied source cards do not include implementation files with imports, functions, classes, package exports, or concrete runtime call chains. As a result, this section is limited to configuration- and workflow-level relationships. [Source-card set; `.github/workflows/*.yml`; `.env.example`]
+The strongest runtime/control-flow evidence in the supplied cards is at the workflow and configuration level rather than source-code import level. No import graph or application source files were provided, so the following relationships should be read as operational flows supported by configuration evidence.
 
-Supported runtime/control-flow observations:
+### Wiki Compilation/Publication Flow
 
-1. **Environment-driven operation**  
-   Local or automated execution is configured through environment variables for GitHub repository identity, GitHub credentials, compiler mode, LLM API access, and wiki publish remote. [`.env.example`, `.github/workflows/wiki.yml`]
+A conservative wiki compilation flow can be described from `.env.example`, `.github/workflows/wiki.yml`, `.llmwiki/schema.md`, and planning documentation:
 
-2. **Wiki automation is a GitHub Actions concern**  
-   The presence of `.github/workflows/wiki.yml` and its use of `LLMWIKI_COMPILER_MODE` and `LLMWIKI_PUBLISH_REMOTE` indicates that wiki generation/publishing is operationalized through GitHub Actions. Step-level data flow is not available in the source-card excerpt. [`.github/workflows/wiki.yml`]
+1. Source repository files and schema documentation provide input context for wiki generation (`.llmwiki/schema.md`, `docs/PLAN.md`).
+2. Compiler behavior is configured by `LLMWIKI_COMPILER_MODE` (`.env.example`, `.github/workflows/wiki.yml`).
+3. LLM-enabled compilation may require `LLMWIKI_LLM_API_KEY` (`.env.example`).
+4. Publishing may use `LLMWIKI_PUBLISH_REMOTE` in the wiki workflow (`.github/workflows/wiki.yml`).
+5. GitHub repository/token configuration supports repository access (`.env.example`).
 
-3. **Changelog/review workflows use GitHub authentication**  
-   The changelog-on-merge and review-context workflows reference `GH_TOKEN`, indicating authenticated GitHub operations. The exact API calls or commands are not available from the source-card excerpt. [`.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml`]
+```mermaid
+flowchart TD
+  Sources["Repository sources and docs"] --> Schema["Wiki schema\n.llmwiki/schema.md"]
+  Schema --> Compiler["Wiki compiler\nimplementation not visible in supplied cards"]
 
-4. **Agent/skill files are instruction surfaces, not confirmed executable modules**  
-   The `.github/agents/*.agent.md` and `.github/skills/*/SKILL.md` files are Markdown instruction/configuration assets. The provided evidence does not show a runtime loader or invocation path for these files. [`.github/agents/coordinator.agent.md`, `.github/agents/developer.agent.md`, `.github/agents/docs.agent.md`, `.github/agents/fixer.agent.md`, `.github/agents/quality.agent.md`, `.github/agents/review.agent.md`, `.github/skills/keep-a-changelog/SKILL.md`, `.github/skills/repo-wiki-navigation/SKILL.md`]
+  EnvMode["LLMWIKI_COMPILER_MODE"] --> Compiler
+  LLMKey["LLMWIKI_LLM_API_KEY"] -. "only for LLM-enabled mode" .-> Compiler
 
-Because scanner/import/runtime evidence is absent for implementation modules, no concrete sequence diagram is included.
+  Compiler --> WikiOutput["Generated wiki pages/artifacts"]
+  WikiOutput --> Publish{"Publish configured?"}
+  Publish -->|LLMWIKI_PUBLISH_REMOTE| RemoteWiki["Wiki publish remote"]
+
+  GitHubConfig["GITHUB_REPOSITORY / GITHUB_TOKEN"] --> Compiler
+
+  classDef uncertain fill:#fff3cd,stroke:#b58900,color:#000;
+  class Compiler,WikiOutput,RemoteWiki uncertain;
+```
+
+This diagram is intentionally limited: the compiler node is documented by project plans and configuration, but no implementation source path was available in the supplied source cards. The data-flow relationship between generated wiki artifacts and a publish remote is supported by `.github/workflows/wiki.yml` and `docs/plans/github-action.md`, but exact commands and failure behavior are not verified here.
+
+### Changelog and Release Automation Flow
+
+Changelog and release automation is supported by workflow files and a changelog skill:
+
+- `.github/workflows/changelog-on-merge.yml` uses `GH_TOKEN` and has background-work/runtime hints.
+- `.github/workflows/changelog-release.yml` exists as CI evidence for release/changelog behavior.
+- `.github/skills/keep-a-changelog/SKILL.md` provides changelog-maintenance guidance.
+
+```mermaid
+flowchart TD
+  Merge["Merge event / repository change"] --> ChangelogWorkflow["changelog-on-merge workflow"]
+  ChangelogWorkflow --> Changelog["Changelog update or maintenance"]
+  Changelog --> ReleaseWorkflow["changelog-release workflow"]
+  ReleaseWorkflow --> Release["Release artifacts / release process"]
+
+  GHToken["GH_TOKEN"] --> ChangelogWorkflow
+```
+
+The diagram reflects workflow-level responsibility only. Exact triggers, commands, changelog file path, and release artifact contents are not visible in the supplied excerpts.
+
+### Review Context and Quality Flow
+
+Review-related surfaces include `.github/workflows/review-context.yml`, `.github/copilot-review-instructions.md`, `.github/agents/review.agent.md`, `.github/agents/quality.agent.md`, and `.github/pull_request_template.md`.
+
+A conservative control relationship is:
+
+- Pull requests are shaped by the PR template (`.github/pull_request_template.md`).
+- Automated or assisted review context may be generated by `review-context.yml` and configured with `GH_TOKEN` (`.github/workflows/review-context.yml`).
+- Review and quality instructions are documented for agent/Copilot workflows (`.github/copilot-review-instructions.md`, `.github/agents/review.agent.md`, `.github/agents/quality.agent.md`).
+
+No source cards show application-level review APIs or bot code, so this is a repository-process architecture rather than a runtime service architecture.
 
 ## Build, Test, Deployment, and Operational Surfaces
 
-The repository exposes several operational surfaces through GitHub Actions:
+The repository has multiple operational surfaces under `.github/workflows/`, but the supplied cards do not include workflow body details such as triggers, job names, commands, package scripts, matrix definitions, or deployment conditions. Therefore, this section identifies the visible workflow boundaries and avoids asserting unverified commands.
 
-| Surface | Evidence | Verified details |
-|---|---|---|
-| CI | `.github/workflows/ci.yml` | Workflow exists; step-level commands not available in source card. |
-| Wiki generation/publishing | `.github/workflows/wiki.yml` | Workflow exists and references `LLMWIKI_COMPILER_MODE` and `LLMWIKI_PUBLISH_REMOTE`. |
-| npm publication | `.github/workflows/npm-publish.yml` | Workflow exists; package name, registry, and trigger details are not verified from source-card excerpt. |
-| Changelog on merge | `.github/workflows/changelog-on-merge.yml` | Workflow exists and references `GH_TOKEN`. |
-| Changelog release | `.github/workflows/changelog-release.yml` | Workflow exists; step-level commands not available in source card. |
-| Review context | `.github/workflows/review-context.yml` | Workflow exists and references `GH_TOKEN`. |
-
-The documentation card for `README.md` mentions local bootstrap commands and an extension entry point, but those claims are not validated against package files in the supplied source cards. [README.md documentation card]
+| Surface | File | Operational role | Environment/config noted |
+|---|---|---|---|
+| CI | `.github/workflows/ci.yml` | General build/test/check workflow. | None exposed in source card. |
+| Wiki automation | `.github/workflows/wiki.yml` | Wiki compile/publish workflow. | `LLMWIKI_COMPILER_MODE`, `LLMWIKI_PUBLISH_REMOTE`. |
+| npm publishing | `.github/workflows/npm-publish.yml` | npm package publish workflow. | None exposed in source card. |
+| Changelog on merge | `.github/workflows/changelog-on-merge.yml` | Background changelog maintenance. | `GH_TOKEN`. |
+| Changelog release | `.github/workflows/changelog-release.yml` | Release/changelog workflow. | None exposed in source card. |
+| Review context | `.github/workflows/review-context.yml` | Background review context generation/support. | `GH_TOKEN`. |
 
 ```mermaid
 flowchart LR
-  Event["GitHub event or manual/local trigger<br/>(exact triggers not verified)"] --> CI["CI workflow<br/>ci.yml"]
-  Event --> Wiki["Wiki workflow<br/>wiki.yml"]
-  Event --> Npm["npm publish workflow<br/>npm-publish.yml"]
-  Event --> ChangelogMerge["Changelog on merge<br/>changelog-on-merge.yml"]
-  Event --> ChangelogRelease["Changelog release<br/>changelog-release.yml"]
-  Event --> ReviewContext["Review context<br/>review-context.yml"]
+  Change["Repository changes / PRs / merges"] --> CI["CI workflow\nci.yml"]
+  Change --> Review["Review context workflow\nreview-context.yml"]
+  Change --> ChangelogMerge["Changelog on merge\nchangelog-on-merge.yml"]
 
-  EnvWiki["LLMWIKI_COMPILER_MODE<br/>LLMWIKI_PUBLISH_REMOTE"] --> Wiki
-  EnvGitHub["GH_TOKEN"] --> ChangelogMerge
-  EnvGitHub --> ReviewContext
+  CI --> Wiki["Wiki workflow\nwiki.yml"]
+  CI --> NpmPublish["npm publish workflow\nnpm-publish.yml"]
 
-  Wiki -. "possible generated wiki output / publish remote" .-> WikiTarget["Wiki remote or artifact<br/>(target details not verified)"]
-  Npm -. "possible package registry publish" .-> Registry["npm registry<br/>(registry details not verified)"]
+  ChangelogMerge --> ChangelogRelease["Changelog release\nchangelog-release.yml"]
+
+  Wiki --> WikiRemote["Wiki publish remote\nLLMWIKI_PUBLISH_REMOTE"]
+  NpmPublish --> NpmRegistry["npm registry"]
+
+  GHToken["GH_TOKEN"] --> Review
+  GHToken --> ChangelogMerge
+  CompilerMode["LLMWIKI_COMPILER_MODE"] --> Wiki
+
+  classDef uncertain fill:#fff3cd,stroke:#b58900,color:#000;
+  class NpmRegistry,WikiRemote uncertain;
 ```
 
-Diagram status: workflow existence and referenced environment variables are supported by source cards. Trigger types, commands, artifacts, package registry details, and exact publish targets are not verified by the supplied excerpts and are shown as uncertain where applicable. [`.github/workflows/ci.yml`, `.github/workflows/wiki.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/workflows/review-context.yml`]
+Diagram limitations:
+
+- Workflow nodes are directly supported by `.github/workflows/*.yml`.
+- The precise event sequencing between workflows is inferred from names and planning documentation rather than verified workflow body details.
+- The npm registry relationship is inferred from `.github/workflows/npm-publish.yml` and README package documentation; exact registry, package scope, and credentials are not visible in supplied source cards.
+- The wiki remote relationship is supported by `.github/workflows/wiki.yml` exposing `LLMWIKI_PUBLISH_REMOTE`.
+
+Operational configuration variables visible in source cards:
+
+| Variable | Observed in | Purpose inferred from name/context |
+|---|---|---|
+| `GITHUB_REPOSITORY` | `.env.example` | Identifies target GitHub repository. |
+| `GITHUB_TOKEN` | `.env.example` | Authenticates GitHub API/repository operations. |
+| `GH_TOKEN` | `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml` | Authenticates GitHub CLI/API operations in workflows. |
+| `LLMWIKI_COMPILER_MODE` | `.env.example`, `.github/workflows/wiki.yml` | Selects wiki compiler mode. |
+| `LLMWIKI_LLM_API_KEY` | `.env.example` | Authenticates LLM provider/API use. |
+| `LLMWIKI_PUBLISH_REMOTE` | `.github/workflows/wiki.yml` | Configures wiki publish remote. |
+
+No secret values are included here; only variable names from source/config cards are cited.
 
 ## Cross-Cutting Concerns
 
-### Configuration and secrets
+### Configuration Management
 
-The repository uses environment-variable-based configuration for GitHub and LLM-related operation. The example file names variables but this page intentionally does not reproduce any secret values. [`.env.example`]
+Configuration is environment-variable driven at the repository boundary. `.env.example` documents local configuration variables for GitHub access, compiler mode, and LLM access. CI workflows expose additional operational variables such as `GH_TOKEN` and `LLMWIKI_PUBLISH_REMOTE` (`.env.example`, `.github/workflows/wiki.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml`).
 
-Security-sensitive variables include GitHub tokens and LLM API credentials:
+Security note: tokens and API keys should remain secrets. The evidence only names variables and does not include secret values.
 
-- `GITHUB_TOKEN` and `GH_TOKEN` are authentication variables for GitHub operations. [`.env.example`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml`]
-- `LLMWIKI_LLM_API_KEY` is an LLM-provider credential by name; provider-specific behavior is not verified from source. [`.env.example`]
-- `LLMWIKI_PUBLISH_REMOTE` configures wiki publishing remote behavior in the wiki workflow. [`.github/workflows/wiki.yml`]
+### Security and Credential Handling
 
-### Documentation trust and source authority
+The architecture depends on credentials for GitHub automation and LLM-provider access:
 
-This architecture page follows the repository-compilation authority model:
+- GitHub credentials: `GITHUB_TOKEN` and `GH_TOKEN` (`.env.example`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/review-context.yml`).
+- LLM credentials: `LLMWIKI_LLM_API_KEY` (`.env.example`).
+- Publishing configuration: `LLMWIKI_PUBLISH_REMOTE` (`.github/workflows/wiki.yml`).
 
-- Source/configuration/CI files are treated as higher authority for operational behavior. [`.github/workflows/wiki.yml`, `.env.example`, `.llmwiki/schema.md`]
-- Markdown plans and README documentation are used for product intent and terminology, but operational claims from those documents are not treated as current behavior unless supported by source/configuration evidence. [README.md documentation card; docs/PLAN.md documentation card; docs/plans/llm-compiler.md documentation card]
-- `docs/plans/incremental-mode.md` is explicitly marked stale in the documentation cards and should not be used as current architecture without additional source evidence. [docs/plans/incremental-mode.md documentation card]
+The supplied cards do not show secret-scoping policies, permission blocks, OIDC usage, npm token handling, or protected-environment configuration. Those should be reviewed directly in workflow bodies and repository settings before making security guarantees.
 
-### Data model
+### Documentation Trust Model
 
-The visible data-model surface is `.llmwiki/schema.md`. Its source-card classification identifies it as data-model documentation, but the excerpt does not expose the schema fields or validation mechanism. [`.llmwiki/schema.md`]
+This architecture page applies the following trust model:
 
-### Human and AI-assisted review
+- Source/config/CI cards are treated as stronger evidence: `.env.example`, `.github/workflows/*.yml`, `.llmwiki/schema.md`, issue templates, skills, agents, and repository config files.
+- Documentation cards such as README and `docs/plans/*.md` are used for intent and terminology but not treated as fully authoritative implementation evidence.
+- `docs/plans/incremental-mode.md` is explicitly marked stale in the supplied documentation cards, so incremental-mode architecture is not presented as current behavior.
 
-Review and contribution quality are addressed through:
+### Data Model and Generated Artifacts
 
-- GitHub issue templates and PR template. [`.github/ISSUE_TEMPLATE/config.yml`, `.github/ISSUE_TEMPLATE/epic.yml`, `.github/ISSUE_TEMPLATE/task.yml`, `.github/pull_request_template.md`]
-- Copilot review instructions. [`.github/copilot-review-instructions.md`]
-- Agent instructions for review, quality, development, documentation, fixing, and coordination. [`.github/agents/review.agent.md`, `.github/agents/quality.agent.md`, `.github/agents/developer.agent.md`, `.github/agents/docs.agent.md`, `.github/agents/fixer.agent.md`, `.github/agents/coordinator.agent.md`]
+`.llmwiki/schema.md` is the available data-model evidence for generated wiki structure. The project plans describe raw sources as immutable inputs and the wiki as a persistent compounding artifact (`docs/PLAN.md`, `docs/WHY.md`). However, the actual generated page schema, validation implementation, output directory layout, and migration/update algorithm are not visible in the supplied source cards.
 
-These files indicate an architecture that includes process automation and AI-assisted governance as first-class repository assets, although the supplied evidence does not show how or whether each instruction file is executed by a tool. [`.github/agents/*.agent.md`, `.github/copilot-review-instructions.md`]
+### API and Public Entry Points
 
-### Release and changelog discipline
+README documentation states that an extension entrypoint is published as `@mfittko/repo-wiki/extension` and that the package can be installed from npm as `@mfittko/repo-wiki` (README.md). The presence of `.github/workflows/npm-publish.yml` supports npm distribution as an operational surface. The supplied source cards do not include `package.json`, source exports, or build artifacts, so exact API names, module formats, CLI commands, and package scripts are open for verification.
 
-Changelog-related automation is represented by two workflows and a keep-a-changelog skill. The exact release policy and changelog format are not verified from the excerpts. [`.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/skills/keep-a-changelog/SKILL.md`]
+### Human/AI Collaboration Model
+
+The repository includes role-specific agent instructions and skills:
+
+- Coordinator, developer, docs, fixer, quality, and review agent documents under `.github/agents/`.
+- Changelog and repo-wiki navigation skills under `.github/skills/`.
+- Copilot review instructions at `.github/copilot-review-instructions.md`.
+- Project-agent guidance at `.pi/AGENTS.md`.
+
+These files suggest the repository architecture includes a strong process layer for assisted development, review, documentation, and maintenance. The actual automation/runtime execution of these agent instructions is not shown in source cards.
 
 ## Caveats and Open Questions
 
-1. **Implementation source is not present in the supplied source cards.**  
-   The available evidence does not include package manifests, TypeScript/JavaScript source files, CLI files, tests, or import graphs. Therefore, this page cannot verify actual compiler internals, exported APIs, package scripts, or runtime dependencies. [Source-card set]
+### Caveats
 
-2. **README package-entry claims are not source-verified here.**  
-   The README documentation card says the extension entry point is published as `@mfittko/repo-wiki/extension` and that a skill is shipped in `skills/repo-wiki-cli/SKILL.md`; those files/exports are not present in the supplied source cards. This should be verified against `package.json`, source files, and published package configuration before being treated as current behavior. [README.md documentation card]
+- **No application source files were supplied.** This page is based on repository metadata, workflow/configuration cards, schema documentation, and planning documents. It does not validate implementation classes, functions, imports, CLI commands, package exports, or test behavior.
+- **Workflow internals are not visible in the source-card excerpts.** Workflow files are present, but triggers, job graphs, permissions, steps, package scripts, and deployment conditions were not available here. Diagrams involving CI order are therefore conservative and partly inferred from workflow names.
+- **README package/API claims are not fully verified.** README states that `@mfittko/repo-wiki/extension` is an extension entrypoint and that installation uses `npm install @mfittko/repo-wiki`, but `package.json` and source exports were not supplied.
+- **LLM-provider behavior is not code-verified.** `LLMWIKI_LLM_API_KEY` and `LLMWIKI_COMPILER_MODE` show an LLM/configuration boundary, and `docs/plans/llm-compiler.md` describes provider-agnostic OpenAI-style chat-completion compatibility, but no provider adapter code was available.
+- **Incremental mode should not be assumed current.** `docs/plans/incremental-mode.md` is marked stale, so incremental-mode behavior is intentionally excluded except as historical/planning context.
+- **Mermaid diagrams include labeled inference.** Diagrams are supported by visible workflow/configuration/source structure, but some edges represent inferred operational relationships rather than verified control flow from code or workflow body details.
 
-3. **Workflow step behavior is not available from excerpts.**  
-   Workflow files are present, but source-card excerpts do not include triggers, jobs, commands, permissions, artifacts, or deployment targets. Diagrams in this page therefore show workflow categories and environment-variable relationships only. [`.github/workflows/ci.yml`, `.github/workflows/wiki.yml`, `.github/workflows/npm-publish.yml`, `.github/workflows/changelog-on-merge.yml`, `.github/workflows/changelog-release.yml`, `.github/workflows/review-context.yml`]
+### Open Questions
 
-4. **Wiki publishing target is inferred.**  
-   The existence of `wiki.yml` and `LLMWIKI_PUBLISH_REMOTE` supports a wiki-publishing concern, but the exact remote target, branch, artifact behavior, and credentials policy are not verified from step-level workflow evidence. [`.github/workflows/wiki.yml`]
-
-5. **LLM provider boundary is documentation-derived.**  
-   Provider-agnostic/OpenAI-compatible LLM architecture is described in a partially validated plan, but the source cards do not include implementation code for providers, adapters, prompts, or API clients. [docs/plans/llm-compiler.md documentation card; `.env.example`]
-
-6. **Incremental mode should be treated as unresolved.**  
-   The incremental-mode plan is marked stale in the documentation cards, so this architecture page does not present incremental compilation as current behavior. [docs/plans/incremental-mode.md documentation card]
-
-7. **Agent execution path is unknown.**  
-   Agent and skill files exist as Markdown assets, but no loader, runner, or integration mechanism is visible in the supplied source cards. [`.github/agents/coordinator.agent.md`, `.github/agents/developer.agent.md`, `.github/agents/docs.agent.md`, `.github/agents/fixer.agent.md`, `.github/agents/quality.agent.md`, `.github/agents/review.agent.md`, `.github/skills/keep-a-changelog/SKILL.md`, `.github/skills/repo-wiki-navigation/SKILL.md`]
-
-8. **Schema details are not included in the source-card excerpt.**  
-   `.llmwiki/schema.md` exists and is classified as data-model documentation, but this page cannot enumerate schema entities, fields, or validation rules from the available excerpt. [`.llmwiki/schema.md`]
+1. What are the actual runtime modules, CLI entry points, package exports, and package scripts? Evidence needed: `package.json`, source files, and build outputs.
+2. What does `.github/workflows/ci.yml` run exactly: tests, linting, type checking, build, or all of these? Evidence needed: full workflow body and package scripts.
+3. What does `.github/workflows/wiki.yml` execute, and under what conditions does it publish to `LLMWIKI_PUBLISH_REMOTE`? Evidence needed: full workflow body and any associated action/source implementation.
+4. How is `LLMWIKI_COMPILER_MODE` interpreted? Evidence needed: compiler source code and tests.
+5. How are LLM prompts, provider adapters, retries, rate limits, and output validation implemented? Evidence needed: LLM compiler implementation and tests.
+6. What is the concrete schema enforced by `.llmwiki/schema.md`, and is it validated automatically? Evidence needed: schema parser/validator implementation and test coverage.
+7. What npm package name, registry, credentials, and release gates are configured for `.github/workflows/npm-publish.yml`? Evidence needed: workflow body, package metadata, and repository release settings.
+8. How are existing wiki pages fetched, preserved, merged, or overwritten during publishing? Evidence needed: wiki workflow implementation and tests; planning context exists in `docs/plans/ci-publishing.md` and `docs/plans/github-action.md`.
+9. Are agent and skill files consumed by automation, Copilot, local tools, or only by human convention? Evidence needed: integration code or platform configuration.
+10. What repository files should be considered canonical for generated wiki compilation beyond `.llmwiki/schema.md`? Evidence needed: compiler source, source discovery rules, `.gitignore` handling, and tests.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+source_commit: "15a87785620ac6ef4fc70bcefd962ceb20f48eb1"
 page_state: "generated"
 source_paths: ["src/review-context.ts"]
 compiled_at: "2024-06-05T00:00:00Z"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides functionality related to constructing and managing review contexts within a codebase. It includes utilities for parsing Git diffs, resolving review targets, and building bundles of review context information. The module appears to facilitate workflows around code review by extracting and formatting relevant data about changed files and review targets.
+This module provides functionality related to constructing and managing review contexts within a codebase. It includes utilities for parsing Git diffs, resolving review targets, and building bundles of review context information. The module is designed to facilitate operations such as identifying changed files, formatting review context bundles, and resolving references for code review workflows.
 
 ## Source file list
 
@@ -27,34 +27,31 @@ This module provides functionality related to constructing and managing review c
 - **getGitDiff**: Obtains the Git diff data for a specified reference or range.
 - **parseGitDiff**: Parses raw Git diff output into structured data.
 - **ResolvedReviewTarget**: A type or interface representing a resolved target for review.
-- **resolveRef**: Resolves a Git reference to a concrete commit or state.
-- **resolveReviewTarget**: Resolves a review target, potentially involving Git references or other identifiers.
-- **ReviewContextBundle**: A type or interface representing the bundled review context data.
+- **resolveRef**: Resolves a Git reference to a concrete commit or object.
+- **resolveReviewTarget**: Resolves a review target, potentially involving references and paths.
+- **ReviewContextBundle**: A type or interface representing the bundled review context.
 - **ReviewContextOptions**: Options or configuration parameters for building or resolving review contexts.
 
 ## Dependencies and imports
 
-This module imports from several internal utility modules and Node.js core modules:
+This module imports functionality from several internal utility modules and Node.js core modules:
 
 - `./extractors.js`
 - `./frontmatter.js`
 - `./language.js`
 - `./utils/fs.js`
 - `./utils/git.js`
-- Additionally, it imports from `node:fs` (Node.js filesystem module).
-
-These dependencies suggest the module interacts with file system operations, Git data extraction and parsing, language-specific processing, and frontmatter metadata handling.
+- Additionally, it imports from `node:fs` (Node.js file system module).
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are listed for this module. It is unclear if dedicated tests exist or are integrated elsewhere.
+No explicit test files or test-related documentation cards are listed for this module.
 
 ## Known gaps or open questions
 
-- The source cards do not indicate any documentation or test coverage, leaving the robustness and usage scenarios of the module somewhat unclear.
-- The exact nature and structure of types like `ResolvedReviewTarget`, `ReviewContextBundle`, and `ReviewContextOptions` are not detailed here.
-- The integration points with other modules such as `./wiki-graph.js` and `./wiki-query.js` are mentioned in imports but not elaborated upon.
-- The repository remote URL and commit SHA are unknown, limiting traceability to a specific codebase version.
+- There is no documentation or test coverage explicitly linked to this module, which may limit understanding of edge cases or intended usage patterns.
+- The exact behavior and structure of some types such as `ResolvedReviewTarget` and `ReviewContextBundle` are not detailed beyond their symbol names.
+- The source repository and commit SHA are unknown, which restricts traceability and versioning context.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->
