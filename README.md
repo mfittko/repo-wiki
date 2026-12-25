@@ -216,7 +216,7 @@ Useful environment variables include:
 - `LLMWIKI_LLM_ARCHITECTURE_TIMEOUT_MS`
 - `LLMWIKI_LLM_ARCHITECTURE_REASONING_EFFORT`
 
-The CLI also reads these variables from a `.env` file in the target repository. An existing environment variable keeps its value. Put a `.env` value that contains `#` in quotes, because an unquoted `#` starts a comment. Put a value that contains double quotes in single quotes, for example `LLMWIKI_LLM_SYSTEM_PROMPT='Use "quoted" text'`. A backslash does not escape a double quote: `"Use \"quoted\" text"` loads as `Use \`.
+The CLI also reads these variables from a `.env` file. `init`, `scan`, `compile`, `lint-docs` and `run` read it from the `--repo` folder. Other commands, and calls without `--repo`, read it from the current folder. An existing environment variable keeps its value. Put a `.env` value that contains `#` in quotes, because an unquoted `#` starts a comment. Put a value that contains double quotes in single quotes, for example `LLMWIKI_LLM_SYSTEM_PROMPT='Use "quoted" text'`. A backslash does not escape a double quote: `"Use \"quoted\" text"` loads as `Use \`. In double quotes, only `\n` becomes a line break. Other sequences, such as `\t`, stay as they are.
 
 ## Publish targets
 
