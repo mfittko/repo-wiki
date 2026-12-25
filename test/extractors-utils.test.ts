@@ -255,6 +255,15 @@ test('language detection and classification cover the major path cases', () => {
   assert.equal(classifyPath('src/index.ts'), 'source');
 });
 
+test('classifyPath marks root and nested test folders and Go test files as test', () => {
+  for (const filePath of ['test/app.js', 'tests/test_x.py', 'pkg/tests/x.py', 'tests/README.md', 'pkg/a_test.go']) {
+    assert.equal(classifyPath(filePath), 'test', filePath);
+  }
+  for (const filePath of ['latest/a.js', 'contest.go']) {
+    assert.equal(classifyPath(filePath), 'source', filePath);
+  }
+});
+
 test('ruby extraction captures requires, modules, classes, methods, singleton methods, constants, and malformed fallback', () => {
   const rubySource = `
 # require 'ignored'
