@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
 page_state: "generated"
 source_paths: ["src/extension.ts"]
 compiled_at: "<ISO-8601 timestamp>"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides core functionality implemented in TypeScript, serving as a source component within the project. It exports a default symbol along with utility functions `splitArgs` and `truncateForTool`. The module integrates multiple internal components by importing from CLI, compiler, configuration, linter, and planner modules, indicating its role in orchestrating or extending core application features.
+This module provides core extension functionality as implemented in the `src/extension.ts` source file. It serves as a source module written in TypeScript and appears to orchestrate or expose key extension-related features. The module exports a default symbol along with utility functions `splitArgs` and `truncateForTool`. It integrates multiple internal components by importing from several related modules, indicating its role as a central or coordinating piece within the codebase.
 
 ## Source file list
 
@@ -27,7 +27,7 @@ This module provides core functionality implemented in TypeScript, serving as a 
 
 ## Dependencies and imports
 
-This module imports from several internal modules, indicating dependencies on various subsystems:
+The module imports from the following internal modules, indicating dependencies on various subsystems:
 
 - `./cli.js`
 - `./compiler.js`
@@ -41,18 +41,17 @@ Additional imports mentioned in the excerpt but not explicitly listed in the sou
 - `./scanner.js`
 - `./search.js`
 
-These imports suggest the module interacts with command-line interfaces, compilation processes, configuration management, linting, planning, publishing, scanning, and searching functionalities.
+These imports suggest that `extension.ts` interacts with command-line interfaces, compilation processes, configuration management, linting, planning, publishing, scanning, and searching functionalities.
 
 ## Related tests
 
-No documentation or test cards are currently associated with this module, indicating a potential lack of dedicated test coverage or documentation at this time.
+No documentation or test cards are currently available for this module, so related tests are unknown or not documented.
 
 ## Known gaps or open questions
 
-- The exact nature and implementation details of the default export are not described.
-- The roles and behaviors of `splitArgs` and `truncateForTool` functions are inferred but not explicitly documented.
-- The absence of related tests or documentation cards suggests incomplete coverage or pending documentation efforts.
-- The full list of imports includes some modules not listed in the source cards, raising questions about their usage or presence in the source.
+- The exact behavior and implementation details of the default export and utility functions are not described here.
+- The role of the additional imports (`publisher.js`, `scanner.js`, `search.js`) is unclear since they are not listed in the source cards but appear in the excerpt.
+- No documentation or test coverage information is available, limiting insight into usage scenarios and validation.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
 page_state: "generated"
 source_paths: ["src/docs-ingestor.ts"]
 compiled_at: "<ISO-8601 timestamp>"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides functionality for ingesting and processing documentation related to CI workflow commands. It includes utilities to extract, classify, and create structured representations of documented commands from source files. The module supports the generation of documentation cards and the classification of commands based on their status and source, facilitating automated documentation workflows.
+This module provides functionality for ingesting and processing documentation related to CI workflow commands. It includes utilities to extract commands and their sources from documentation files, classify documented commands, and create structured documentation cards. The module is designed to support the validation and organization of CI command documentation by parsing source files and extracting relevant metadata.
 
 ## Source file list
 
@@ -23,32 +23,31 @@ This module provides functionality for ingesting and processing documentation re
 
 - **CiWorkflowCommandSource**: Represents a source of CI workflow commands.
 - **classifyDocumentedCommands**: Function to classify commands extracted from documentation.
-- **CommandClassification**: Enum or type defining possible classifications for commands.
+- **CommandClassification**: Enum or type defining classification categories for commands.
 - **CommandSource**: Represents the origin or source context of a command.
-- **CommandStatus**: Enum or type indicating the status of a command (e.g., documented, undocumented).
-- **createDocumentationCard**: Function to create a structured documentation card for a command or file.
-- **DocumentedFilePath**: Type or interface representing file paths that contain documentation.
-- **extractCiCommands**: Function to extract CI commands from source files.
+- **CommandStatus**: Enum or type indicating the status of a command.
+- **createDocumentationCard**: Function to generate a structured documentation card for a command.
+- **DocumentedFilePath**: Type or interface representing file paths of documented sources.
+- **extractCiCommands**: Function to extract CI commands from documentation or source files.
 - **extractCiCommandSources**: Function to extract sources of CI commands.
-- **extractDocumentationClaims**: Function to extract claims or assertions made in documentation about commands.
+- **extractDocumentationClaims**: Function to extract claims or assertions made in documentation.
 
 ## Dependencies and imports
 
-- Internal:
-  - `./docs-validation.js`: Likely provides validation utilities related to documentation.
-- Node.js built-in modules:
-  - `node:fs`: File system operations.
-  - `node:path`: Path utilities.
+- `./docs-validation.js`: Local module likely providing validation utilities for documentation.
+- `node:fs`: Node.js file system module for reading and interacting with files.
+- `node:path`: Node.js path module for handling and transforming file paths.
 
 ## Related tests
 
-No explicit test files or test-related symbols are indicated in the source cards or module metadata. Further investigation in the repository may be required to locate tests related to this module.
+No explicit test files or test-related symbols are indicated in the source cards or module metadata.
 
 ## Known gaps or open questions
 
-- The module does not list any associated documentation cards or test files, suggesting potential areas for expanding test coverage or documentation.
-- The exact behavior and implementation details of key functions like `extractCiCommands` or `classifyDocumentedCommands` are not detailed here and would require source inspection.
-- The relationship between the extracted commands and their usage in CI workflows or documentation pipelines is implied but not explicitly documented.
+- The module does not list any associated test files or test coverage information.
+- The exact structure and usage of some types like `CommandClassification`, `CommandStatus`, and `DocumentedFilePath` are not detailed here.
+- The relationship between this module and `docs-validation.js` is implied but not fully described.
+- No documentation cards are currently present, suggesting that documentation generation or integration may be incomplete or external.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->

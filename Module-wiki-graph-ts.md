@@ -1,6 +1,6 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
 page_state: "generated"
 source_paths: ["src/wiki-graph.ts"]
 compiled_at: "2024-06-15T00:00:00Z"
@@ -24,13 +24,13 @@ This module provides functionality for constructing and querying a graph represe
 - **buildWikiGraphIndex**: Constructs an index representing the wiki graph.
 - **getAdjacentNodes**: Retrieves nodes adjacent to a given node.
 - **getEdgesByType**: Filters edges by their type.
-- **getIncomingEdges**: Retrieves edges directed towards a specific node.
+- **getIncomingEdges**: Retrieves edges incoming to a specified node.
 - **getManagedPagePaths**: Returns paths of pages managed within the wiki.
 - **getNodeById**: Finds a node by its unique identifier.
 - **getNodesByKind**: Retrieves nodes filtered by their kind/type.
 - **getNodesByPath**: Finds nodes based on their path.
-- **getOutgoingEdges**: Retrieves edges originating from a specific node.
-- **isManagedPageState**: Determines if a page state is managed within the wiki graph.
+- **getOutgoingEdges**: Retrieves edges outgoing from a specified node.
+- **isManagedPageState**: Determines if a page state is managed within the wiki.
 
 ## Dependencies and imports
 
@@ -40,7 +40,7 @@ This module provides functionality for constructing and querying a graph represe
 
 ## Related tests
 
-No explicit test files or test-related documentation cards are associated with this module in the provided source information.
+No explicit test files or test-related documentation cards are associated with this module in the current source data.
 
 ## Known gaps or open questions
 

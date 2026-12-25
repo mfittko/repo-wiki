@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
-compiled_at: "2026-12-25T08:44:10.029Z"
+source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
+compiled_at: "2026-12-25T08:54:12.381Z"
 kind: "index"
 confidence: "medium"
 page_state: "generated"
@@ -80,12 +80,11 @@ page_state: "generated"
     "JavaScript": 7
   },
   "categories": {
-    "source": 47,
-    "docs": 36,
-    "ci": 7,
-    "package": 5,
-    "test": 24,
-    "infra": 1
+    "source": 43,
+    "docs": 34,
+    "ci": 6,
+    "package": 2,
+    "test": 35
   },
   "runtime_hints": {
     "background-work": 11,

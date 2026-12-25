@@ -1,9 +1,9 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "7736e2a71834e339d7efc53944c277e4b571a02c"
+source_commit: "66a869071b9dedc658ecc057e34a10e956024450"
 page_state: "generated"
 source_paths: ["src/extractors.ts"]
-compiled_at: "2024-06-05T00:00:00Z"
+compiled_at: "<ISO-8601 timestamp>"
 kind: "module"
 confidence: "medium"
 claim_status: "source-grounded"
@@ -13,7 +13,7 @@ claim_status: "source-grounded"
 
 ## Purpose
 
-This module provides a collection of functions designed to analyze and extract various elements from source code and runtime environments. It focuses on identifying runtime hints, environment variables, exported symbols, Go package information, imports, and different types of surfaces such as migration, model, and route surfaces. The module serves as a foundational source component for code analysis and extraction tasks within the project.
+This module provides a collection of functions designed to analyze and extract various elements from source code, particularly TypeScript and Go codebases. It focuses on identifying runtime hints, environment variables, exported symbols, package information, imports, and different "surface" abstractions such as migrations, models, and routes. These extraction utilities facilitate deeper introspection and processing of source files for tooling or code analysis purposes.
 
 ## Source file list
 
@@ -21,14 +21,14 @@ This module provides a collection of functions designed to analyze and extract v
 
 ## Key symbols and entry points
 
-- `detectRuntimeHints` — Detects hints related to runtime behavior or configuration.
-- `extractEnvironmentVariables` — Extracts environment variables from the source or runtime context.
-- `extractExportedSymbols` — Retrieves symbols that are exported from a module or package.
-- `extractGoPackage` — Extracts Go package information from source files.
+- `detectRuntimeHints` — Identifies runtime-specific hints embedded in source code.
+- `extractEnvironmentVariables` — Extracts environment variable declarations or usages.
+- `extractExportedSymbols` — Retrieves symbols explicitly exported from a module.
+- `extractGoPackage` — Extracts package information from Go source files.
 - `extractImports` — Parses and extracts import statements.
-- `extractMigrationSurfaces` — Identifies migration-related surfaces in the codebase.
-- `extractModelSurfaces` — Extracts model-related surfaces.
-- `extractRouteSurfaces` — Extracts route-related surfaces.
+- `extractMigrationSurfaces` — Extracts migration-related abstractions or definitions.
+- `extractModelSurfaces` — Extracts model-related abstractions or definitions.
+- `extractRouteSurfaces` — Extracts route-related abstractions or definitions.
 - `extractSymbols` — General symbol extraction utility.
 
 ## Dependencies and imports
@@ -43,9 +43,8 @@ No explicit test files or test-related documentation cards are associated with t
 ## Known gaps or open questions
 
 - There is no documentation or test coverage information available for this module.
-- The exact runtime contexts or environments targeted by `detectRuntimeHints` and `extractEnvironmentVariables` are not detailed.
-- The relationships and usage contexts of the various "surface" extraction functions (`extractMigrationSurfaces`, `extractModelSurfaces`, `extractRouteSurfaces`) are not described.
-- The module's integration points with other parts of the system are not specified.
+- The exact nature and structure of the "surface" abstractions (migration, model, route) are not detailed.
+- The module's integration context or how these extractors are consumed by other parts of the system is not specified.
 
 <!-- HUMAN_NOTES_START -->
 <!-- HUMAN_NOTES_END -->
