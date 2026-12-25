@@ -105,9 +105,14 @@ A successful publish returns JSON similar to:
   "status": "published",
   "remote": "https://github.com/OWNER/REPO.wiki.git",
   "branch": "master",
-  "pages": 37
+  "pages": 37,
+  "manifest": "found",
+  "deleted": [],
+  "kept": [{ "path": "Home.md", "reason": "text changed on the remote" }]
 }
 ```
+
+`published` does not mean that every page was updated. `kept` lists each file that publish could not write or delete, and each page whose remote notes replaced other local notes. Report these entries to the user.
 
 If the publish response is `skipped-no-remote`, rerun with `LLMWIKI_PUBLISH_REMOTE`, `GITHUB_WIKI_REMOTE`, or pass `--remote` directly to the CLI.
 

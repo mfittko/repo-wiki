@@ -38,10 +38,13 @@ function runPublishGit(args: string[], options: { cwd?: string } = {}) {
 
 type PagesSupportFileKind = 'config' | 'layout';
 
-/** Returns true if the file exists and was written by repo-wiki. */
-async function isRepoWikiGeneratedFile(filePath: string, kind?: PagesSupportFileKind): Promise<boolean> {
+/** Returns true if the remote entry is a regular file that repo-wiki wrote. */
+async function isRepoWikiGeneratedFile(rootDir: string, file: string, kind?: PagesSupportFileKind): Promise<boolean> {
   try {
-    const content = await fs.readFile(filePath, 'utf8');
+    if (await remoteEntryKind(rootDir, file, new Map()) !== 'file') {
+      return false;
+    }
+    const content = await fs.readFile(path.join(rootDir, file), 'utf8');
     return isRepoWikiGeneratedContent(content, kind);
   } catch {
     return false;
@@ -379,7 +382,7 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
     }
     if (kind === 'file') {
       const remote = await readRemote(file);
-      if (!isLink && remote.equals(isPage ? Buffer.from(content) : await fs.readFile(source))) {
+      if (!isLink && hasSameContent(remote, isPage ? Buffer.from(content) : await fs.readFile(source))) {
         // An entry lets a later publish replace or delete the page. Only a generated page that publish wrote gets one.
         if (!isGenerated) {
           hashes.delete(file);
@@ -431,8 +434,18 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
   return { manifest: manifest ? 'found' as const : 'missing' as const, deleted, kept, written };
 }
 
+function normalizeLineEndings(text: string) {
+  return text.replace(/\r\n?/g, '\n');
+}
+
 function normalizeNotes(notes: string) {
-  return notes.replace(/\r\n?/g, '\n').trim();
+  return normalizeLineEndings(notes).trim();
+}
+
+/** Git can convert the line endings of a text file in the checkout. */
+function hasSameContent(a: Buffer, b: Buffer) {
+  return a.equals(b)
+    || isUtf8(a) && isUtf8(b) && normalizeLineEndings(a.toString('utf8')) === normalizeLineEndings(b.toString('utf8'));
 }
 
 /** Return the Git mode of each tracked file. */
@@ -704,12 +717,12 @@ async function ensurePagesMermaidSupport(siteRootDir: string, pagesPath: string)
   const configPath = path.join(siteRootDir, '_config.yml');
   // Regenerate if new, marked as repo-wiki generated, or matching known legacy repo-wiki defaults.
   // Preserve markerless files that do not match those legacy signatures as user-customized.
-  if (!(await fs.access(configPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(configPath, 'config')) {
+  if (!(await fs.access(configPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(siteRootDir, '_config.yml', 'config')) {
     await writePagesSupportFile(siteRootDir, '_config.yml', buildPagesConfig(pagesPath));
   }
 
   const layoutPath = path.join(siteRootDir, '_layouts/repo-wiki.html');
-  if (!(await fs.access(layoutPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(layoutPath, 'layout')) {
+  if (!(await fs.access(layoutPath).then(() => true).catch(() => false)) || await isRepoWikiGeneratedFile(siteRootDir, '_layouts/repo-wiki.html', 'layout')) {
     await writePagesSupportFile(siteRootDir, '_layouts/repo-wiki.html', PAGES_LAYOUT);
   }
 }
@@ -731,7 +744,7 @@ async function ensurePagesNavInclude(siteRootDir: string, publishDir: string) {
   // Preserve every markerless existing nav include as user-customized. Even markup
   // resembling an older generated nav may have been edited by hand, so only files
   // with the current repo-wiki marker are safe to refresh automatically.
-  if ((await fs.access(navIncludePath).then(() => true).catch(() => false)) && !await isRepoWikiGeneratedFile(navIncludePath)) {
+  if ((await fs.access(navIncludePath).then(() => true).catch(() => false)) && !await isRepoWikiGeneratedFile(siteRootDir, '_includes/wiki_nav.html')) {
     return;
   }
 

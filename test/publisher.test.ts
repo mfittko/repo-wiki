@@ -1879,6 +1879,23 @@ test('publishWiki writes no Pages support file through a remote symlink', () => 
   }
 }));
 
+test('publishWiki does not report an unchanged file when Git converts line endings', () => withEnv({
+  GIT_CONFIG_COUNT: '1',
+  GIT_CONFIG_KEY_0: 'core.autocrlf',
+  GIT_CONFIG_VALUE_0: 'true'
+}, () => withRemote('github-wiki', async (wiki) => {
+  await wiki.writeLocal('Lf.md', '# Team\n\nOne.\n');
+  await wiki.writeLocal('Crlf.md', '# Team\r\n\r\nOne.\r\n');
+  await wiki.publish();
+
+  const unchanged = await wiki.publish();
+  assert.equal(unchanged.status, 'no-changes');
+  assert.deepEqual(unchanged.kept, []);
+
+  await wiki.writeLocal('Lf.md', '# Team\n\nTwo.\n');
+  assert.deepEqual(keptPaths(await wiki.publish()), ['Lf.md']);
+})));
+
 test('publishWiki commits an ignored generated page and no other ignored file', () => withRemote('github-pages', async (wiki) => {
   await wiki.editRemote((cloneDir) => fs.writeFile(path.join(cloneDir, '.gitignore'), 'Build*\n.*\n!.gitignore\n'));
   await wiki.writeLocal('Build-Test-and-Run.md', generatedPage('One.'));
