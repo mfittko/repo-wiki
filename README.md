@@ -257,7 +257,7 @@ Publish writes the file `.repo-wiki-manifest.json` into the publish folder, in t
 - Publish deletes a remote page only when, in addition, the page has no remote notes and the local wiki no longer has the page.
 - Remote notes win. Publish copies a non-empty remote `HUMAN_NOTES` block into the new page, also when the local page has other notes.
 - All other remote files stay, for example hand-written pages, images, human-owned pages, and files that an earlier publish uploaded but that are not generated.
-- Publish commits a generated page also when a Git ignore rule matches it. It leaves out every other new file that an ignore rule matches.
+- Publish commits a generated page also when a Git ignore rule matches it. It leaves out every other new file that an ignore rule matches. The JSON summary does not list a file that publish leaves out for this reason.
 - On GitHub Pages, publish still refreshes its own support files, such as `_layouts/repo-wiki.html`. It skips a support file that is not a regular file on the remote, and the JSON summary does not list it.
 
 The JSON summary has these fields when a remote is configured. The paths in `deleted` and `kept` are relative to the publish folder:

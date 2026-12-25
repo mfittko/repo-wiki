@@ -26,6 +26,16 @@ const PUBLISH_MANIFEST = '.repo-wiki-manifest.json';
 /** First publish without a manifest: this subject identifies the pages that publish wrote last. */
 const DEFAULT_COMMIT_SUBJECT = 'Compile repository wiki ';
 
+/** Git exports these variables to hooks. They take precedence over the working directory and name the repository of the caller. */
+function publishGitEnv(): NodeJS.ProcessEnv {
+  const { GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE, ...env } = process.env;
+  return env;
+}
+
+function runPublishGit(args: string[], options: { cwd?: string } = {}) {
+  return runGit(args, { ...options, env: publishGitEnv() });
+}
+
 type PagesSupportFileKind = 'config' | 'layout';
 
 /** Returns true if the file exists and was written by repo-wiki. */
@@ -169,15 +179,15 @@ export async function publishWiki({
 
   try {
     try {
-      await runGit(['clone', '--branch', publishBranch, '--', publishRemote, checkoutDir]);
+      await runPublishGit(['clone', '--branch', publishBranch, '--', publishRemote, checkoutDir]);
       cloned = true;
     } catch (error) {
       if (!isCloneFallbackError(error)) {
         throw error;
       }
       await fs.mkdir(checkoutDir, { recursive: true });
-      await runGit(['init'], { cwd: checkoutDir });
-      await runGit(['remote', 'add', 'origin', publishRemote], { cwd: checkoutDir });
+      await runPublishGit(['init'], { cwd: checkoutDir });
+      await runPublishGit(['remote', 'add', 'origin', publishRemote], { cwd: checkoutDir });
     }
 
     const publishDir = resolvedPublishPath.absoluteResolver(checkoutDir);
@@ -205,23 +215,23 @@ export async function publishWiki({
     if (publishTarget === 'github-pages') {
       await ensurePagesSiteSupport(checkoutDir, publishDir, resolvedPublishPath.relative);
     }
-    await runGit(['config', 'user.name', gitUserName], { cwd: checkoutDir });
-    await runGit(['config', 'user.email', gitUserEmail], { cwd: checkoutDir });
-    await runGit(['add', '.'], { cwd: checkoutDir });
+    await runPublishGit(['config', 'user.name', gitUserName], { cwd: checkoutDir });
+    await runPublishGit(['config', 'user.email', gitUserEmail], { cwd: checkoutDir });
+    await runPublishGit(['add', '.'], { cwd: checkoutDir });
     // A .gitignore on the remote can match generated pages or the manifest. Other ignored files stay out: they can be private.
-    await runGit(['--literal-pathspecs', 'add', '-f', '--', PUBLISH_MANIFEST, ...written], { cwd: publishDir });
+    await runPublishGit(['--literal-pathspecs', 'add', '-f', '--', PUBLISH_MANIFEST, ...written], { cwd: publishDir });
     if (dryRun) {
       return summarize('dry-run');
     }
 
-    const status = await getGitStatus(checkoutDir);
+    const status = await getGitStatus(checkoutDir, publishGitEnv());
     if (!status) {
       return summarize('no-changes');
     }
 
-    await runGit(['commit', '-m', commitMessage], { cwd: checkoutDir });
+    await runPublishGit(['commit', '-m', commitMessage], { cwd: checkoutDir });
     try {
-      await runGit(['push', 'origin', `HEAD:${publishBranch}`], { cwd: checkoutDir });
+      await runPublishGit(['push', 'origin', `HEAD:${publishBranch}`], { cwd: checkoutDir });
     } catch (error) {
       const reason = error instanceof Error ? error.message : String(error);
       throw Object.assign(new Error(`Push to branch ${publishBranch} failed. If another commit arrived during the publish, publish again.\n${reason}`), error);
@@ -343,7 +353,7 @@ async function syncWiki(wikiDir: string, checkoutDir: string, pagesPath: string,
       kept.push({ path: file, reason });
       continue;
     }
-    await runGit(['--literal-pathspecs', 'rm', '-q', '-f', '--', toRemotePath(file)], { cwd: checkoutDir });
+    await runPublishGit(['--literal-pathspecs', 'rm', '-q', '-f', '--', toRemotePath(file)], { cwd: checkoutDir });
     hashes.delete(file);
     deleted.push(file);
   }
@@ -425,17 +435,17 @@ function normalizeNotes(notes: string) {
 
 /** Return the Git mode of each tracked file. */
 async function listTrackedFiles(checkoutDir: string) {
-  const { stdout } = await runGit(['ls-files', '-s', '-z'], { cwd: checkoutDir });
+  const { stdout } = await runPublishGit(['ls-files', '-s', '-z'], { cwd: checkoutDir });
   const tracked = new Map(stdout.split('\0').filter(Boolean).map((line): [string, string] => {
     return [line.slice(line.indexOf('\t') + 1), line.slice(0, line.indexOf(' '))];
   }));
 
   // A fresh clone differs from the index when two names differ only in case and the file
   // system cannot hold both. Such a file stays: `git add` must not commit the other content.
-  const { stdout: modified } = await runGit(['diff', '--name-only', '-z'], { cwd: checkoutDir });
+  const { stdout: modified } = await runPublishGit(['diff', '--name-only', '-z'], { cwd: checkoutDir });
   const unusable = modified.split('\0').filter(Boolean);
   if (unusable.length > 0) {
-    await runGit(['update-index', '--skip-worktree', '--', ...unusable], { cwd: checkoutDir });
+    await runPublishGit(['update-index', '--skip-worktree', '--', ...unusable], { cwd: checkoutDir });
     unusable.forEach((file) => tracked.set(file, 'unusable'));
   }
   return tracked;
@@ -506,7 +516,7 @@ async function readPublishManifest(checkoutDir: string, manifestPath: string, ki
 }
 
 async function isLastWrittenByPublish(checkoutDir: string, remotePath: string) {
-  const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--format=%s', '--', remotePath], { cwd: checkoutDir });
+  const { stdout } = await runPublishGit(['--literal-pathspecs', 'log', '-1', '--format=%s', '--', remotePath], { cwd: checkoutDir });
   return stdout.startsWith(DEFAULT_COMMIT_SUBJECT);
 }
 

@@ -121,7 +121,7 @@ npx repo-wiki run --mode bootstrap --repo . --wiki .llmwiki/wiki
 npx repo-wiki publish --wiki .llmwiki/wiki --remote https://github.com/OWNER/REPO.wiki.git
 ```
 
-Do not publish from untrusted pull requests. Prefer dry-run or local artifacts in CI unless publish credentials and event context are trusted.
+Do not publish from untrusted pull requests. Prefer dry-run or local artifacts in CI unless publish credentials and event context are trusted. A dry run with a configured remote clones it and needs read access, and a dry run without a remote needs no access.
 
 ## Artifact map
 

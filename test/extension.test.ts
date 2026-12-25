@@ -10,6 +10,10 @@ import { runExtensionInstall } from '../src/extension-install.js';
 const currentFile = fileURLToPath(import.meta.url);
 const packageRoot = path.resolve(path.dirname(currentFile), '../..');
 
+// A remote in the environment of the developer must not reach the tests.
+delete process.env.LLMWIKI_PUBLISH_REMOTE;
+delete process.env.GITHUB_WIKI_REMOTE;
+
 function createFakeExtensionApi() {
   const commands: Array<{ name: string; description?: string }> = [];
   const tools: Array<{ name: string; label: string; description: string }> = [];
