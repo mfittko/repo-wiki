@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
-compiled_at: "2026-12-25T10:11:26.854Z"
+source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
+compiled_at: "2026-12-25T10:15:38.677Z"
 kind: "architecture"
 claim_status: "grounded"
 source_paths: [".devloops",".env.example",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml",".gitignore",".tsbuildinfo","bin/repo-wiki.ts","LICENSE","package-lock.json","package.json","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","src/cli.ts","src/compiler.ts","src/config.ts","src/context-assembler.ts","src/data-model-signals.ts","src/docs-ingestor.ts","src/docs-linter.ts","src/docs-validation.ts","src/extension-install.ts","src/extension.ts","src/extractors.ts","src/frontmatter.ts","src/index.ts","src/init.ts","src/language.ts","src/linter.ts","src/llm-provider.ts","src/page-ownership.ts","src/planner.ts","src/prompts.ts","src/publisher.ts","src/repository-analysis.ts","src/review-context.ts","src/scanner.ts","src/search.ts","src/secret-patterns.ts","src/utils/fs.ts","src/utils/git.ts","src/wiki-graph.ts","src/wiki-patch.ts","src/wiki-query.ts"]
@@ -16,7 +16,7 @@ This page is a first-pass architecture summary based on repository structure. Th
 
 ```mermaid
 flowchart TD
-  Repo[Repository at 1aba241b]
+  Repo[Repository at 19d3290f]
   Repo --> M0[Repository Root]
   Repo --> M1[CI and Automation]
   Repo --> M2[Documentation]
@@ -73,7 +73,7 @@ flowchart TD
 - Files: 1
 - Dominant categories: source
 - Dominant languages: TypeScript
-- Important reasons: api-surface, configuration, source
+- Important reasons: configuration, source
 
 ### Module config.ts
 
@@ -269,7 +269,7 @@ flowchart TD
 
 - Module groups: 33
 - Dependency edges: 149
-- Route-bearing files: 8
+- Route-bearing files: 0
 - Config-bearing files: 18
 - Data-model files: 2
 - Security-sensitive files: 0

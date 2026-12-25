@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
-compiled_at: "2026-12-25T10:11:26.848Z"
+source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
+compiled_at: "2026-12-25T10:15:38.672Z"
 kind: "index"
 confidence: "medium"
 page_state: "generated"
@@ -64,7 +64,6 @@ page_state: "generated"
 - [Configuration and Environment](Configuration-and-Environment.html) - Environment variables and configuration surfaces.
 - [Security and Secrets](Security-and-Secrets.html) - Security-sensitive areas and secret-handling policy.
 - [Operational Runbook](Operational-Runbook.html) - Operational commands, deployment, and troubleshooting notes.
-- [API HTTP Routes](API-HTTP-Routes.html) - Detected HTTP routing surfaces.
 - [Data Model and Migrations](Data-Model-and-Migrations.html) - Data models, migrations, and schema-related files.
 
 ## Source inventory summary
@@ -87,9 +86,8 @@ page_state: "generated"
     "test": 35
   },
   "runtime_hints": {
-    "background-work": 11,
+    "background-work": 12,
     "environment-variable": 18,
-    "http-route": 8,
     "data-model": 2,
     "orm-model": 2,
     "deployment": 1
@@ -105,7 +103,7 @@ page_state: "generated"
     "claims": 36,
     "commands": 29,
     "env_vars": 29,
-    "file_paths": 82
+    "file_paths": 83
   }
 }
 ```

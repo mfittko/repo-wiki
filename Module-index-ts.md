@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
-compiled_at: "2026-12-25T10:11:26.863Z"
+source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
+compiled_at: "2026-12-25T10:15:38.685Z"
 kind: "module"
 module: "Module index.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module index.ts. This should b
 
 ## Source files
 
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/src/index.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/src/index.ts)
 
 ## Related tests
 
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/1aba241b3853458ea96d0bc8c8735017f07e3b4b/test/scanner.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/19d3290f0c252acf69e53ea6a273131bb585706c/test/scanner.test.ts)
 
 ## Related pages
 

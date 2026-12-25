@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "1aba241b3853458ea96d0bc8c8735017f07e3b4b"
-compiled_at: "2026-12-25T10:11:26.860Z"
+source_commit: "19d3290f0c252acf69e53ea6a273131bb585706c"
+compiled_at: "2026-12-25T10:15:38.682Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -48,7 +48,7 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
 - Stale documents: 1
 - Commands found in docs: 29
 - Environment variable mentions: 29
-- File path references: 82
+- File path references: 83
 
 ## Documentation status table
 
@@ -119,7 +119,7 @@ Commands extracted from documentation code blocks, validated against `package.js
 Repository file and directory references extracted from markdown links and inline code spans. Generated-output roots such as `dist/`, `coverage/`, and `.llmwiki/` are excluded from extraction.
 
 - Valid: 40
-- Missing: 42
+- Missing: 43
 
 | Documentation location | Reference | Status | Resolved path |
 |---|---|---|---|
@@ -185,6 +185,7 @@ Repository file and directory references extracted from markdown links and inlin
 | `docs/WHY.md:19` | `Log.md` | ❌ missing | not found |
 | `docs/WHY.md:61` | `./PLAN.md` | ✅ valid | `docs/PLAN.md` |
 | `README.md:5` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
+| `README.md:28` | `name.get("/x")` | ❌ missing | not found |
 | `README.md:31` | `Documentation-Debt-Report.md` | ❌ missing | not found |
 | `README.md:33` | `Architecture.md` | ❌ missing | not found |
 | `README.md:41` | `@mfittko/repo-wiki` | ❌ missing | not found |
@@ -330,6 +331,7 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 - `docs/plans/wiki-graph.md:124` references `Index.md` (missing).
 - `docs/WHY.md:18` references `Index.md` (missing).
 - `docs/WHY.md:19` references `Log.md` (missing).
+- `README.md:28` references `name.get("/x")` (missing).
 - `README.md:31` references `Documentation-Debt-Report.md` (missing).
 - `README.md:33` references `Architecture.md` (missing).
 - `README.md:41` references `@mfittko/repo-wiki` (missing).
