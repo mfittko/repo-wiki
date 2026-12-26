@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51"
-compiled_at: "2026-12-26T00:14:13.472Z"
+source_commit: "dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6"
+compiled_at: "2026-12-26T00:55:28.564Z"
 kind: "module"
 module: "CI and Automation"
 claim_status: "grounded"
@@ -25,25 +25,25 @@ Generated first-pass page for files grouped under CI and Automation. This should
 
 ## Source files
 
-- [.github/ISSUE_TEMPLATE/config.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/ISSUE_TEMPLATE/config.yml)
-- [.github/ISSUE_TEMPLATE/epic.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/ISSUE_TEMPLATE/epic.yml)
-- [.github/ISSUE_TEMPLATE/task.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/ISSUE_TEMPLATE/task.yml)
-- [.github/agents/coordinator.agent.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/agents/coordinator.agent.md)
-- [.github/agents/developer.agent.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/agents/developer.agent.md)
-- [.github/agents/docs.agent.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/agents/docs.agent.md)
-- [.github/agents/fixer.agent.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/agents/fixer.agent.md)
-- [.github/agents/quality.agent.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/agents/quality.agent.md)
-- [.github/agents/review.agent.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/agents/review.agent.md)
-- [.github/copilot-review-instructions.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/copilot-review-instructions.md)
-- [.github/pull_request_template.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/pull_request_template.md)
-- [.github/skills/keep-a-changelog/SKILL.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/skills/keep-a-changelog/SKILL.md)
-- [.github/skills/repo-wiki-navigation/SKILL.md](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/skills/repo-wiki-navigation/SKILL.md)
-- [.github/workflows/changelog-on-merge.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/workflows/changelog-on-merge.yml)
-- [.github/workflows/changelog-release.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/workflows/changelog-release.yml)
-- [.github/workflows/ci.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/workflows/ci.yml)
-- [.github/workflows/npm-publish.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/workflows/npm-publish.yml)
-- [.github/workflows/review-context.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/workflows/review-context.yml)
-- [.github/workflows/wiki.yml](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/.github/workflows/wiki.yml)
+- [.github/ISSUE_TEMPLATE/config.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/ISSUE_TEMPLATE/config.yml)
+- [.github/ISSUE_TEMPLATE/epic.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/ISSUE_TEMPLATE/epic.yml)
+- [.github/ISSUE_TEMPLATE/task.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/ISSUE_TEMPLATE/task.yml)
+- [.github/agents/coordinator.agent.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/agents/coordinator.agent.md)
+- [.github/agents/developer.agent.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/agents/developer.agent.md)
+- [.github/agents/docs.agent.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/agents/docs.agent.md)
+- [.github/agents/fixer.agent.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/agents/fixer.agent.md)
+- [.github/agents/quality.agent.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/agents/quality.agent.md)
+- [.github/agents/review.agent.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/agents/review.agent.md)
+- [.github/copilot-review-instructions.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/copilot-review-instructions.md)
+- [.github/pull_request_template.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/pull_request_template.md)
+- [.github/skills/keep-a-changelog/SKILL.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/skills/keep-a-changelog/SKILL.md)
+- [.github/skills/repo-wiki-navigation/SKILL.md](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/skills/repo-wiki-navigation/SKILL.md)
+- [.github/workflows/changelog-on-merge.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/workflows/changelog-on-merge.yml)
+- [.github/workflows/changelog-release.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/workflows/changelog-release.yml)
+- [.github/workflows/ci.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/workflows/ci.yml)
+- [.github/workflows/npm-publish.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/workflows/npm-publish.yml)
+- [.github/workflows/review-context.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/workflows/review-context.yml)
+- [.github/workflows/wiki.yml](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/.github/workflows/wiki.yml)
 
 ## Related pages
 
