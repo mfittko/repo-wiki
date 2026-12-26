@@ -69,11 +69,11 @@ async function hasGitEntry(repoPath: string): Promise<boolean> {
   }
 }
 
-/** Lists the tracked paths below repoPath that differ from the checked-out commit. */
-export async function listChangedPaths(repoPath: string, includeSubmodules: boolean): Promise<string[]> {
+/** Lists the tracked paths below repoPath that differ from the commit. */
+export async function listChangedPaths(repoPath: string, includeSubmodules: boolean, commit: string): Promise<string[]> {
   // Untracked files in a submodule are not scanned. Without --no-renames, a move lists only the new path.
   const ignoredSubmoduleChanges = includeSubmodules ? 'untracked' : 'all';
-  return listGitPaths(repoPath, ['diff', '--name-only', '--no-renames', '--relative', '-z', `--ignore-submodules=${ignoredSubmoduleChanges}`, 'HEAD', '--']);
+  return listGitPaths(repoPath, ['diff', '--name-only', '--no-renames', '--relative', '-z', `--ignore-submodules=${ignoredSubmoduleChanges}`, commit, '--']);
 }
 
 async function listGitPaths(repoPath: string, args: string[]): Promise<string[]> {

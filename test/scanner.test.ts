@@ -812,6 +812,30 @@ test('scanRepository does not mark a clean checkout or a change in an excluded t
   }
 });
 
+test('scanRepository marks a change or a new commit during the scan as dirty', async () => {
+  const originalPath = process.env.PATH;
+  const realGit = (await execFileAsync('which', ['git'])).stdout.trim();
+  const change = 'echo "export const late = 1;" >> src/a.ts';
+
+  for (const action of [change, `${change}; "${realGit}" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --quiet --all --message Late`]) {
+    const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export const early = 1;\n' });
+    try {
+      const commit = await git(repo, 'rev-parse', 'HEAD');
+      // The scan reads the remote after the commit and before the files, so this wrapper changes the file between both.
+      await writeFiles(parent, { 'bin/git': `#!/bin/sh\nif [ "$1" = config ]; then ${action}; fi\nexec "${realGit}" "$@"\n` });
+      await fs.chmod(path.join(parent, 'bin', 'git'), 0o755);
+      process.env.PATH = `${path.join(parent, 'bin')}${path.delimiter}${originalPath}`;
+      const manifest = await scan();
+      assert.deepEqual(manifest.files[0].exported_symbols.map((symbol: { name: string }) => symbol.name), ['early', 'late']);
+      assert.equal(manifest.commit, commit);
+      assert.equal(manifest.dirty, true);
+    } finally {
+      process.env.PATH = originalPath;
+      await fs.rm(parent, { recursive: true, force: true });
+    }
+  }
+});
+
 test('scanRepository marks a staged move into an excluded folder as dirty', async () => {
   const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n', 'dist/out.js': 'export const out = 1;\n' });
 

@@ -64,8 +64,6 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     await assertHeadIsCheckedOut(absoluteRepo, usesGit, commit, headRef);
   }
   const remote = usesGit ? await getGitRemote(absoluteRepo) : 'unknown';
-  const dirty = commit !== 'unknown'
-    && (await listChangedPaths(absoluteRepo, !suppressNestedRepositories)).some((changed) => !shouldExclude(changed, effectiveExclude));
   const suppressedNestedRepositories: string[] = [];
   const files = usesGit
     ? await selectFiles(absoluteRepo, trackedPaths, effectiveExclude)
@@ -169,6 +167,10 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
       await fs.writeFile(path.join(absoluteOut, 'docs', cardFileName), `${JSON.stringify(documentationCard, null, 2)}\n`, 'utf8');
     }
   }
+
+  // This check runs after the files are read, so a change during the scan also sets the mark.
+  const dirty = commit !== 'unknown'
+    && (await listChangedPaths(absoluteRepo, !suppressNestedRepositories, commit)).some((changed) => !shouldExclude(changed, effectiveExclude));
 
   const analysis = buildRepositoryAnalysis(cards);
 
