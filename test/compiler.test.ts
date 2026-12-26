@@ -1093,12 +1093,12 @@ test('a module page lists the top-level names of a Python file and of a file wit
 
 test('a module page keeps names with special characters inside their code spans', async () => {
   const { link, page, section } = await compileRepo({
-    'src/shop/cart.ts': "const value = 1;\nexport { value as 'back`tick', value as 'line\\nbreak', value as '<!-- note -->', value as 'a<b>c', value as plain, value as 'x{{y}}', value as 'x{%y%}', value as 'x{y}' };\n",
+    'src/shop/cart.ts': "const value = 1;\nexport { value as 'back`tick', value as 'line\\nbreak', value as '<!-- note -->', value as 'a<b>c', value as plain, value as 'x{{y}}', value as 'x{%y%}', value as 'x{y}', value as '[a](b)', value as '[a]', value as 'a(b)' };\n",
     'src/shop/shell.rb': 'def `\nend\n\ndef <=>\nend\n'
   });
 
   assert.equal(section('Module-shop.md', 'Source files'), [
-    `${SYMBOL_NOTE}- ${link('src/shop/cart.ts')}: \`\\u003c!-- note --\\u003e\`, \`a<b>c\`, \`back\\u0060tick\`, \`line\\u000abreak\`, \`plain\`, \`x\\u007b{y}}\`, \`x\\u007b%y%}\`, \`x{y}\``,
+    `${SYMBOL_NOTE}- ${link('src/shop/cart.ts')}: \`[a]\`, \`[a\\u005d(b)\`, \`\\u003c!-- note --\\u003e\`, \`a(b)\`, \`a<b>c\`, \`back\\u0060tick\`, \`line\\u000abreak\`, \`plain\`, \`x\\u007b{y}}\`, \`x\\u007b%y%}\`, \`x{y}\``,
     `- ${link('src/shop/shell.rb')}: \`<=>\`, \`\\u0060\``
   ].join('\n'));
   assert.equal(page('Module-shop.md').match(/<!--/g)!.length, 2);

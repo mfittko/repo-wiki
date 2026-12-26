@@ -2079,9 +2079,9 @@ function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<
   })}# ${module.name}\n\n## Purpose\n\nFiles grouped under ${module.name}.\n\n## Signals\n\n- Files: ${module.files.length}\n- Categories: ${Object.keys(module.categories).join(', ') || 'unknown'}\n- Languages: ${Object.keys(module.languages).join(', ') || 'unknown'}\n- Runtime hints: ${Object.keys(module.runtime_hints).join(', ') || 'none detected'}\n- Reasons: ${module.important_reasons.join(', ') || 'none detected'}\n\n## Source files\n\n${symbolNote}${sourceFiles || '- None'}\n\n${importedBySection}${relatedTestsSection}## Related pages\n\n- ${wikiLink('Dependency-Map.md')}\n- ${wikiLink('Testing-Strategy.md')}\n- ${wikiLink('Open-Questions.md')}\n\n<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n`;
 }
 
-/** Writes the characters that Markdown or Liquid on GitHub Pages can read as markup inside a code span as `\uXXXX`. */
+/** Writes the characters that Markdown, Liquid on GitHub Pages or the wiki link patterns can read as markup inside a code span as `\uXXXX`. */
 function escapeSymbolName(name: string): string {
-  return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>|\{(?=[{%])/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>|\{(?=[{%])|\](?=\()/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 /** Maps each imported file to the files that import it, without test files. */
