@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - keep nested Rust code out of the top-level lists.
 - make the commit label on every page true.
 - keep the page set complete and current.
+- remove false and fixed statements from generated pages.
 
 ### Security
 - check every published file for secret-like text.
