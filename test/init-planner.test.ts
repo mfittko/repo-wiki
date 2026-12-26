@@ -149,6 +149,17 @@ for (const [name, files, expected] of [
   });
 }
 
+test('createBootstrapPlan keeps each page name within the file name limit when folder names are long', async () => {
+  const names = [`${'a'.repeat(240)}-b`, `${'a'.repeat(240)}_b`, `${'c'.repeat(254)}1`, `${'c'.repeat(254)}2`, 'd'.repeat(255)];
+  const pages = Object.values((await planFiles(names.map((name) => `src/${name}/x.go`))).modulePages).map(String);
+
+  assert.equal(new Set(pages.map((page) => page.toLowerCase())).size, names.length);
+  for (const page of pages) {
+    const htmlName = page.replace(/\.md$/, '.html');
+    assert.ok(Buffer.byteLength(htmlName) <= 255, `${htmlName} has ${Buffer.byteLength(htmlName)} bytes`);
+  }
+});
+
 test('createBootstrapPlan without a known layout plans one page for each top-level folder and one page for the root files', async () => {
   const { plan, modulePages } = await planFiles(['go.mod', 'gin.go', 'binding/json.go', 'render/html.go', 'render/deep/er/xml.go', '.vscode/tasks.json', 'src']);
 

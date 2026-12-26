@@ -248,6 +248,9 @@ function groupIntoModules(files) {
     .sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
 }
 
+/** File systems limit a file name to 255 bytes. GitHub Pages writes each ASCII slug as `<slug>.html`. */
+const MAX_SLUG_LENGTH = 250;
+
 /** Maps each module name to a unique slug. Equal slugs get a hash of the module name, which gets longer until all slugs differ. */
 function uniqueSlugs(groups: { name: string; slug: string }[]): Map<string, string> {
   const slugs = new Map(groups.map(({ name, slug }) => [name, slug]));
@@ -264,7 +267,8 @@ function uniqueSlugs(groups: { name: string; slug: string }[]): Map<string, stri
       return slugs;
     }
     for (const { name, slug } of conflicts) {
-      slugs.set(name, `${slug}-${createHash('sha256').update(name).digest('hex').slice(0, hashLength)}`);
+      const suffix = `-${createHash('sha256').update(name).digest('hex').slice(0, hashLength)}`;
+      slugs.set(name, `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length)}${suffix}`);
     }
   }
 }
@@ -328,6 +332,7 @@ function page(path, phase, purpose, moduleName = null) {
 function slugify(value: string): string {
   return value
     .replace(/[^A-Za-z0-9]+/g, '-')
+    .slice(0, MAX_SLUG_LENGTH)
     .replace(/^-+|-+$/g, '') || 'Page';
 }
 
