@@ -1,4 +1,4 @@
-/** Shared patterns for detecting credential-like content in generated or published wiki markdown. */
+/** Shared patterns for detecting credential-like content in generated or published wiki files. */
 const SECRET_PATTERNS: readonly RegExp[] = [
   /AKIA[0-9A-Z]{16}/,
   /-----BEGIN (RSA|DSA|EC|OPENSSH) PRIVATE KEY-----/,

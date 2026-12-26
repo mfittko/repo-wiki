@@ -33,6 +33,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - make the commit label on every page true.
 - keep the page set complete and current.
 
+### Security
+- check every published file for secret-like text.
+
 ## [0.2.6] - 2026-06-14
 
 ### Added
