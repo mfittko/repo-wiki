@@ -239,10 +239,11 @@ export async function compileWiki({
 
   // Deterministic module pages for modules not handled (or not eligible) for LLM synthesis.
   const cardsByPath = new Map<string, any>(manifest.files.map((card) => [card.path, card]));
+  const importerIndex = buildImporterIndex(manifest, cardsByPath);
   for (const module of plan.modules || []) {
     const modulePage = `${module.slug}.md`;
     if (!llmHandledModules.has(modulePage) && !pages.has(modulePage)) {
-      pages.set(modulePage, renderModulePage(manifest, module, sourceToTestsIndex, cardsByPath));
+      pages.set(modulePage, renderModulePage(manifest, module, sourceToTestsIndex, cardsByPath, importerIndex));
     }
   }
 
@@ -2051,21 +2052,20 @@ const MODULE_FILE_LIMIT = 80;
 const MODULE_SYMBOL_LIMIT = 50;
 const MODULE_IMPORTER_LIMIT = 50;
 
-function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<string>>, cardsByPath: Map<string, any>) {
+function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<string>>, cardsByPath: Map<string, any>, importerIndex: Map<string, Set<string>>) {
   let hasNames = false;
-  const fileEntries = module.files.map((file, index) => {
+  const sourceFiles = bulletList(limitList(module.files, MODULE_FILE_LIMIT, (file) => {
     const card = cardsByPath.get(file);
-    const names = !card || card.category === 'test' ? [] : [...new Set<string>(sourceSymbolNames(card))].map((name) => code(escapeSymbolName(name)));
-    hasNames ||= names.length > 0 && index < MODULE_FILE_LIMIT;
-    return `${sourcePathLink(manifest, file)}${names.length ? `: ${limitList(names, MODULE_SYMBOL_LIMIT).join(', ')}` : ''}`;
-  });
-  const sourceFiles = bulletList(limitList(fileEntries, MODULE_FILE_LIMIT));
+    const names = !card || card.category === 'test' ? [] : [...new Set(sourceSymbolNames(card))];
+    hasNames ||= names.length > 0;
+    return `${sourcePathLink(manifest, file)}${names.length ? `: ${limitList(names, MODULE_SYMBOL_LIMIT, (name) => code(escapeSymbolName(name))).join(', ')}` : ''}`;
+  }));
   const symbolNote = hasNames
     ? 'The names after a file are its exports. If the scan found no export, they are the names that the file defines.\n\n'
     : '';
-  const importers = lookupImporters(manifest, module.files, cardsByPath);
+  const importers = lookupImporters(module.files, importerIndex);
   const importedBySection = importers.length
-    ? `## Imported by\n\n${bulletList(limitList(importers.map((file) => sourcePathLink(manifest, file)), MODULE_IMPORTER_LIMIT))}\n\n`
+    ? `## Imported by\n\n${bulletList(limitList(importers, MODULE_IMPORTER_LIMIT, (file) => sourcePathLink(manifest, file)))}\n\n`
     : '';
   const relatedTests = lookupRelatedTests(module.files, sourceToTestsIndex);
   const relatedTestsSection = relatedTests.length
@@ -2084,20 +2084,32 @@ function escapeSymbolName(name: string): string {
   return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>|\{(?=[{%])/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
-/** Files outside the module that import one of its files, without test files. */
-function lookupImporters(manifest: any, moduleFiles: string[], cardsByPath: Map<string, any>): string[] {
-  const inModule = new Set(moduleFiles);
-  const importers = new Set<string>();
+/** Maps each imported file to the files that import it, without test files. */
+function buildImporterIndex(manifest: any, cardsByPath: Map<string, any>): Map<string, Set<string>> {
+  const index = new Map<string, Set<string>>();
   for (const { from, to } of manifest.analysis?.dependency_graph?.edges || []) {
-    if (inModule.has(to) && !inModule.has(from) && cardsByPath.get(from)?.category !== 'test') {
-      importers.add(from);
+    if (cardsByPath.get(from)?.category === 'test') {
+      continue;
     }
+    if (!index.has(to)) {
+      index.set(to, new Set());
+    }
+    index.get(to)!.add(from);
   }
-  return [...importers].sort();
+  return index;
 }
 
-function limitList(entries: string[], limit: number): string[] {
-  return entries.length > limit ? [...entries.slice(0, limit), `and ${entries.length - limit} more`] : entries;
+/** Files outside the module that import one of its files. */
+function lookupImporters(moduleFiles: string[], index: Map<string, Set<string>>): string[] {
+  const inModule = new Set(moduleFiles);
+  const importers = new Set(moduleFiles.flatMap((file) => [...(index.get(file) || [])]));
+  return [...importers].filter((file) => !inModule.has(file)).sort();
+}
+
+/** Formats only the entries within the limit. */
+function limitList(entries: string[], limit: number, format: (entry: string) => string): string[] {
+  const shown = entries.slice(0, limit).map(format);
+  return entries.length > limit ? [...shown, `and ${entries.length - limit} more`] : shown;
 }
 
 function bulletList(entries: string[]): string {

@@ -365,6 +365,8 @@ function buildAffectedPageGraph(manifest: any, modules: any[], pages: any[]) {
     }
   }
 
+  const testFiles = new Set((manifest.files || []).filter((card) => card.category === 'test').map((card) => card.path));
+
   // Set of wiki pages that are actually planned
   const plannedPages = new Set(pages.map((p) => p.path));
 
@@ -402,6 +404,10 @@ function buildAffectedPageGraph(manifest: any, modules: any[], pages: any[]) {
       const importerSlug = fileToModuleSlug.get(importer);
       if (importerSlug && importerSlug !== directSlug) {
         addPage(source, importerSlug, 'import_transitive');
+      }
+      // The page of this file lists the importer in "Imported by", which leaves out test files
+      if (directSlug && importerSlug !== directSlug && !testFiles.has(importer)) {
+        addPage(importer, directSlug, 'importer_listed');
       }
     }
 

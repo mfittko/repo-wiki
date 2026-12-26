@@ -156,6 +156,16 @@ test('assemblePageContext enforces truncation and tracks omitted inputs', () => 
   assert.ok(context.omitted.excerpts.includes('source:src/a.ts'));
 });
 
+test('assemblePageContext leaves out empty symbol names', () => {
+  const { manifest, plan } = createFixture();
+  manifest.files[1].exported_symbols = [{ name: '', kind: 'variable' }];
+  const context = assemblePageContext({ manifest, plan, page: { path: 'Module-Core.md', phase: 'modules', moduleName: 'Core' } });
+
+  const card = context.source_inputs.find((input: any) => input.path === 'src/a.ts');
+  assert.ok(card, 'expected src/a.ts source input');
+  assert.match(card.excerpt, /symbols=none/);
+});
+
 test('assemblePageContext redacts secret-like documentation excerpt values', () => {
   const { manifest, plan } = createFixture();
   const context = assemblePageContext({

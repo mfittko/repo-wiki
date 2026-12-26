@@ -10,6 +10,7 @@ import { lintWiki } from '../src/linter.js';
 import { detectPageState, extractHumanNotes } from '../src/page-ownership.js';
 import { createBootstrapPlan } from '../src/planner.js';
 import { scanRepository } from '../src/scanner.js';
+import { loadWikiGraph, selectAffectedPagePaths } from '../src/wiki-graph.js';
 import { MockLLMProvider } from '../src/llm-provider.js';
 import type { LLMProvider, LLMRequest, LLMResponse } from '../src/llm-provider.js';
 
@@ -1103,6 +1104,29 @@ test('a module page keeps names with special characters inside their code spans'
   ].join('\n'));
   assert.equal(page('Module-shop.md').match(/<!--/g)!.length, 2);
   assert.ok(page('Module-shop.md').endsWith('<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n'));
+});
+
+test('a module page leaves out an empty export name', async () => {
+  const { link, section } = await compileRepo({
+    'src/shop/cart.ts': "const value = 1;\nexport { value as '', value as named };\n",
+    'src/shop/empty.ts': "const value = 1;\nexport { value as '' };\n"
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), `${SYMBOL_NOTE}- ${link('src/shop/cart.ts')}: \`named\`\n- ${link('src/shop/empty.ts')}`);
+});
+
+test('a change of only an importer selects the page of the imported module', async () => {
+  const { dir, compile } = await makeRepo({
+    'src/shop/cart.ts': 'export const cart = 1;\n',
+    'src/app/main.ts': "import { cart } from '../shop/cart';\ncart;\n"
+  });
+  try {
+    await compile();
+    const graph = await loadWikiGraph(path.join(dir, 'graph.json'));
+    assert.ok(selectAffectedPagePaths(graph, ['src/app/main.ts']).some((page) => page.pagePath === 'Module-shop.md'));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
 });
 
 test('a module page without names and importers has only file links and no "Imported by" section', async () => {
