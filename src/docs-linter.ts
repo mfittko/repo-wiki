@@ -44,7 +44,7 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
           issues.push({
             level: 'warning',
             code: 'skipped-ci-command',
-            message: `.github/workflows/${wf}:${skipped.line} has a CI command with a workflow expression. The command was skipped.`
+            message: `.github/workflows/${wf}:${skipped.line} contains a workflow expression. The commands on this line were not checked.`
           });
         }
       } catch {

@@ -589,7 +589,7 @@ Documentation lint gates:
 |---|---:|---|
 | stale documentation | warning | Surface likely old docs without blocking early adoption. |
 | contradicted documentation | no finding | Reserved. No current rule marks a document as contradicted. |
-| skipped CI commands | warning | Show CI commands with a workflow expression, which `lint-docs` cannot check. |
+| skipped CI commands | warning | Show CI command lines with a workflow expression, which `lint-docs` does not check. |
 | broken relative links | warning | Detect doc rot. |
 | unvalidated operational claims | warning | Prevent unchecked commands/API claims from becoming authoritative. |
 | secret-like content | error | Prevent sensitive values from reaching generated artifacts. |

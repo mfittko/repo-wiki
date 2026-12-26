@@ -90,7 +90,7 @@ export function extractCiCommandSources(content: string): CiWorkflowCommandSourc
   return parseCiCommands(content).filter((entry) => !hasWorkflowExpression(entry.command));
 }
 
-/** Commands with a workflow expression. Their final text is only known when the workflow runs. */
+/** Command lines with a workflow expression. Their final text is only known when the workflow runs, so no command on them is checked. */
 export function extractSkippedCiCommands(content: string): CiWorkflowCommandSource[] {
   return parseCiCommands(content).filter((entry) => hasWorkflowExpression(entry.command));
 }
@@ -591,25 +591,17 @@ function extractWorkflowCommandValue(value: string, lines: string[], lineIndex: 
       if (!line.trim()) continue;
       blockLines.push({ line: line.trim(), lineNumber: index + 1 });
     }
-    const shell = { inCondition: false };
-    const parts = coalesceMultilineWorkflowCommands(blockLines).flatMap((entry) => {
-      const skipped = extractCommandsWithWorkflowExpression(entry.command, entry.start_line, shell);
-      return hasWorkflowExpression(entry.command) ? skipped : extractWorkflowCommandParts(entry.command, entry.start_line, entry.end_line);
-    });
+    const parts = coalesceMultilineWorkflowCommands(blockLines).flatMap((entry) => extractWorkflowCommandParts(entry.command, entry.start_line, entry.end_line));
     return { parts, lastLineIndex };
   }
 
-  if (hasWorkflowExpression(value)) {
-    // Only a value in YAML quotes loses its quotes. Other quotes belong to the command.
-    const script = value.trim().replace(/^(["'])(.*)\1$/, (_, quote: string, text: string) => quote === '"' ? text.replace(/\\(["\\])/g, '$1') : text);
-    return { parts: extractCommandsWithWorkflowExpression(script, lineIndex + 1, { inCondition: false }), lastLineIndex: lineIndex };
-  }
   return { parts: extractWorkflowCommandParts(value, lineIndex + 1), lastLineIndex: lineIndex };
 }
 
 function extractWorkflowCommandParts(command: string, line: number, endLine?: number): CiWorkflowCommandSource[] {
-  const unquoted = command.trim().replace(/\n+/g, ' ').replace(/^["']|["']$/g, '');
+  const unquoted = command.trim().replace(/^["']|["']$/g, '');
   if (!unquoted) return [];
+  if (hasWorkflowExpression(unquoted)) return unquoted.startsWith('#') ? [] : [{ command: unquoted, line }];
   return splitShellCommand(unquoted, false)
     .filter((part) => !isShellReservedCommand(part))
     .map((part) => ({
@@ -617,36 +609,6 @@ function extractWorkflowCommandParts(command: string, line: number, endLine?: nu
       line,
       ...(typeof endLine === 'number' && endLine > line ? { end_line: endLine } : {})
     }));
-}
-
-/** `shell` keeps the condition state between the lines of one `run:` block. */
-function extractCommandsWithWorkflowExpression(script: string, line: number, shell: { inCondition: boolean }): CiWorkflowCommandSource[] {
-  // Hide each `||`, `&&` or `;` that ends no command. The length stays equal, so a position in `masked` is valid in `script`.
-  const masked = script
-    .replace(/\$\{\{(?:'[^']*'|[^'])*?\}\}/g, (expression) => '${{' + '_'.repeat(expression.length - 5) + '}}')
-    .replace(/\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|(?<![^\s;])#.*/g, (text) => {
-      if (text.startsWith('#')) return ' '.repeat(text.length);
-      return text.startsWith("'") ? text : text.replace(/\\["'\\&|;]/g, '__');
-    })
-    .replace(/\[\[\s.*?\s\]\]|\(\(.*?\)\)/gs, (condition) => condition.replace(/[&|;]/g, '_'));
-  const commands: CiWorkflowCommandSource[] = [];
-  let end = 0;
-  for (const part of splitShellCommand(masked, false)) {
-    end = masked.indexOf(part, end) + part.length;
-    const [keywords] = /^(?:(?:if|then|else|elif|fi|while|until|do|done|esac|[!{}])(?:\s+|$))*/.exec(part);
-    const lastKeyword = keywords.match(/[a-z]+/g)?.at(-1);
-    if (lastKeyword) shell.inCondition = /^(?:if|elif|while|until)$/.test(lastKeyword);
-    const command = part.slice(keywords.length).replace(/^case\s.*?\sin(?:\s+[^)]*\)\s*|\s*$)/s, '');
-    // A loop header and a redirect after `done` or `fi` are not commands. A predicate is a command only outside a condition.
-    if (!hasWorkflowExpression(command) || /^(?:(?:for|select)\s|\d*[<>])/.test(command)) continue;
-    if (shell.inCondition && /^(?:\[\[?\s|\(\(|test\s)/.test(command)) continue;
-    const start = end - command.length;
-    commands.push({
-      command: script.slice(start, end).replace(/\n+/g, ' '),
-      line: line + script.slice(0, masked.indexOf('${{', start)).split('\n').length - 1
-    });
-  }
-  return commands;
 }
 
 function isShellReservedCommand(command: string): boolean {
@@ -667,11 +629,9 @@ function pushCiWorkflowCommandSource(target: CiWorkflowCommandSource[], seen: Se
   target.push(value);
 }
 
-/** Each joined line keeps its line breaks in `command`, so a position in `command` gives the line number. */
 function coalesceMultilineWorkflowCommands(lines: Array<{ line: string; lineNumber: number }>) {
   const commands: Array<{ command: string; start_line: number; end_line: number }> = [];
   let pending = '';
-  let pendingLine = 0;
   let startLine = 0;
   let lastLineNumber = 0;
 
@@ -692,9 +652,8 @@ function coalesceMultilineWorkflowCommands(lines: Array<{ line: string; lineNumb
       pending = normalized;
       startLine = entry.lineNumber;
     } else {
-      pending = `${pending}${'\n'.repeat(entry.lineNumber - pendingLine)}${normalized}`;
+      pending = `${pending} ${normalized}`;
     }
-    pendingLine = entry.lineNumber;
 
     if (!continues) {
       commands.push({ command: pending, start_line: startLine, end_line: entry.lineNumber });

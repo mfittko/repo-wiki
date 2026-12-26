@@ -800,85 +800,15 @@ test('CI commands are found in a workflow file with CRLF line endings', () => {
   assert.deepEqual(extractSkippedCiCommands(yaml), [{ command: 'npm run ${{ matrix.task }}', line: 5 }]);
 });
 
-test('extractSkippedCiCommands returns one entry for each command with a workflow expression', () => {
-  const skipped = (...block: string[]) => extractSkippedCiCommands(['steps:', '  - run: |', ...block.map((line) => `      ${line}`), ''].join('\n'));
-
-  for (const [line, ...commands] of [
-    ['${{ matrix.task.command }}', '${{ matrix.task.command }}'],
-    ['if [ "$CI" = true ]; then npm run ${{ matrix.task }}; fi', 'npm run ${{ matrix.task }}'],
-    ['if npm run ${{ matrix.task }}; then', 'npm run ${{ matrix.task }}'],
-    ['for dir in a b; do npm run ${{ matrix.task }}; done', 'npm run ${{ matrix.task }}'],
-    ['npm run ${{ matrix.task || \'a; b\' }}', 'npm run ${{ matrix.task || \'a; b\' }}'],
-    ['if ! npm run ${{ matrix.task }}; then', 'npm run ${{ matrix.task }}'],
-    ['[[ -n "$CI" && -n "$TASK" ]] && npm run ${{ matrix.task }}', 'npm run ${{ matrix.task }}'],
-    ['case "$TASK" in all) npm run ${{ matrix.task }};; esac', 'npm run ${{ matrix.task }}'],
-    ['done | tee ${{ matrix.log }}', '| tee ${{ matrix.log }}'],
-    // One entry for each command in a list.
-    ['npm run ${{ matrix.build }} && npm run ${{ matrix.test }}', 'npm run ${{ matrix.build }}', 'npm run ${{ matrix.test }}'],
-    ['npm run ${{ matrix.a && \'x\' || \'y\' }} || npm ci; npm run ${{ matrix.b }}', 'npm run ${{ matrix.a && \'x\' || \'y\' }}', 'npm run ${{ matrix.b }}'],
-    ['"${{ matrix.tool }}" lint && "${{ matrix.tool }}" test', '"${{ matrix.tool }}" lint', '"${{ matrix.tool }}" test'],
-    ['npm run ${{ matrix.a }} # see "a"; not ${{ matrix.b }}', 'npm run ${{ matrix.a }}'],
-    ['echo "# ${{ matrix.a }}" && npm ci', 'echo "# ${{ matrix.a }}"'],
-    // An escaped quote opens and closes no string. A backslash in single quotes escapes nothing.
-    ['echo "say \\" # ${{ matrix.task }}"', 'echo "say \\" # ${{ matrix.task }}"'],
-    ['echo "a \\"; b ${{ matrix.a }}" && npm ci', 'echo "a \\"; b ${{ matrix.a }}"'],
-    ['echo \\" && npm run ${{ matrix.a }} # "${{ matrix.b }}', 'npm run ${{ matrix.a }}'],
-    ['echo "a\\\\" # ${{ matrix.a }}"'],
-    ['echo \'a\\\' && npm run ${{ matrix.a }}', 'npm run ${{ matrix.a }}'],
-    // A predicate outside a control-flow condition is a command.
-    ['test -f "${{ matrix.artifact }}"', 'test -f "${{ matrix.artifact }}"'],
-    ['[ -f "${{ matrix.artifact }}" ]', '[ -f "${{ matrix.artifact }}" ]'],
-    ['[[ -n "${{ matrix.a }}" && -n "${{ matrix.b }}" ]]', '[[ -n "${{ matrix.a }}" && -n "${{ matrix.b }}" ]]'],
-    ['(( ${{ matrix.count }} > 1 ))', '(( ${{ matrix.count }} > 1 ))'],
-    ['if [ -n "$CI" ]; then test -f "${{ matrix.artifact }}"; fi', 'test -f "${{ matrix.artifact }}"']
-  ]) {
-    assert.deepEqual(skipped(line), commands.map((command) => ({ command, line: 3 })), line);
-  }
-
-  // Each entry has the line of the first expression in its command.
-  assert.deepEqual(skipped('npm ci \\', '&& npm run ${{ matrix.task }}'), [{ command: 'npm run ${{ matrix.task }}', line: 4 }]);
-  assert.deepEqual(skipped('npm run ${{ matrix.a }} \\', '', '  && npm run \\', '  ${{ matrix.b }}'), [
-    { command: 'npm run ${{ matrix.a }}', line: 3 },
-    { command: 'npm run ${{ matrix.b }}', line: 6 }
+test('extractSkippedCiCommands returns each command line with a workflow expression', () => {
+  const block = ['npm ci && npm run ${{ matrix.a }}', '# ${{ matrix.b }}', 'npm run \\', '  ${{ matrix.c }}', 'npm test'];
+  const yaml = ['steps:', '  - run: |', ...block.map((line) => `      ${line}`), '  - run: "${{ matrix.d }}"', ''].join('\n');
+  assert.deepEqual(extractSkippedCiCommands(yaml), [
+    { command: 'npm ci && npm run ${{ matrix.a }}', line: 3 },
+    { command: 'npm run ${{ matrix.c }}', line: 5 },
+    { command: '${{ matrix.d }}', line: 8 }
   ]);
-  assert.deepEqual(skipped('docker build ${{ matrix.a }} \\', '  --tag ${{ matrix.b }}'), [
-    { command: 'docker build ${{ matrix.a }} --tag ${{ matrix.b }}', line: 3 }
-  ]);
-
-  // A condition can continue on the next line. It ends at `then`.
-  assert.deepEqual(skipped('if [ -n "$CI" ] &&', '  [ -n "${{ matrix.a }}" ]; then', '  [ -f "${{ matrix.b }}" ]', 'fi'), [
-    { command: '[ -f "${{ matrix.b }}" ]', line: 5 }
-  ]);
-
-  for (const line of [
-    '# The command comes from ${{ matrix.task.name }}',
-    '# First npm ci; npm run ${{ matrix.task }}',
-    'if [ "${{ github.ref }}" = "refs/heads/main" ]; then',
-    'if [ "${{ github.ref }}" = "refs/heads/main" ]; then npm ci; fi',
-    'if [ "${{ github.ref == \'a\' || github.ref == \'b\' }}" = true ]; then',
-    'if ! test -n "${{ matrix.task }}"; then',
-    'elif [ -n "$CI" ] || [ -n "${{ matrix.task }}" ]; then',
-    'while [ "$COUNT" -lt "${{ matrix.count }}" ]; do',
-    'until test -f "${{ matrix.artifact }}"; do',
-    'if [[ -n "$CI" && "${{ github.ref }}" = "refs/heads/main" ]]; then',
-    'if (( ${{ matrix.count }} > 1 )); then',
-    'for task in ${{ matrix.tasks }}; do',
-    'select task in ${{ matrix.tasks }}; do',
-    'case "${{ matrix.task }}" in',
-    'done <<< "${{ matrix.tasks }}"'
-  ]) {
-    assert.deepEqual(skipped(line), [], line);
-  }
-
-  for (const [inline, ...commands] of [
-    ['if [ "$CI" = true ]; then npm run ${{ matrix.task }}; fi', 'npm run ${{ matrix.task }}'],
-    ['npm run ${{ matrix.build }} && npm run ${{ matrix.test }}', 'npm run ${{ matrix.build }}', 'npm run ${{ matrix.test }}'],
-    ['"npm run ${{ matrix.build }} && npm run ${{ matrix.test }}"', 'npm run ${{ matrix.build }}', 'npm run ${{ matrix.test }}'],
-    ['"echo \\"say # ${{ matrix.a }}\\" && npm ci"', 'echo "say # ${{ matrix.a }}"'],
-    ['test -f "${{ matrix.artifact }}"', 'test -f "${{ matrix.artifact }}"']
-  ]) {
-    assert.deepEqual(extractSkippedCiCommands(`steps:\n  - run: ${inline}\n`), commands.map((command) => ({ command, line: 2 })), inline);
-  }
+  assert.deepEqual(extractCiCommands(yaml), ['npm test']);
 });
 
 test('extractCiCommandSources joins continuation lines with one space', () => {
@@ -918,11 +848,11 @@ test('lintDocs warns about a CI command with a workflow expression at every stri
       }), 'utf8');
       const lint = await lintDocs({ scanDir, repoPath: dir });
       assert.equal(lint.summary.errors, 0);
-      assert.deepEqual(lint.issues, strictness === 'off' ? [] : [{
+      assert.deepEqual(lint.issues, strictness === 'off' ? [] : [7, 8].map((line) => ({
         level: 'warning',
         code: 'skipped-ci-command',
-        message: '.github/workflows/ci.yml:7 has a CI command with a workflow expression. The command was skipped.'
-      }]);
+        message: `.github/workflows/ci.yml:${line} contains a workflow expression. The commands on this line were not checked.`
+      })));
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
