@@ -548,7 +548,8 @@ async function isLastWrittenByPublish(checkoutDir: string, remotePath: string) {
   return stdout.startsWith(DEFAULT_COMMIT_SUBJECT);
 }
 
-async function listLocalFiles(wikiDir: string, folder = ''): Promise<{ file: string; isLink: boolean }[]> {
+/** List the files and symbolic links that publish reads. The secret check of the lint uses the same list. */
+export async function listLocalFiles(wikiDir: string, folder = ''): Promise<{ file: string; isLink: boolean }[]> {
   const entries = await fs.readdir(path.join(wikiDir, folder), { withFileTypes: true });
   const files = await Promise.all(entries.filter((entry) => entry.name !== '.git').map(async (entry) => {
     const file = path.posix.join(folder, entry.name);

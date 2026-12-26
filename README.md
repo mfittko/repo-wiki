@@ -289,7 +289,11 @@ Notes:
 
 `publish`, `run --publish` and the pi tool `repo_wiki_publish` run the wiki lint first. When the lint reports an error, they print the errors, end with a non-zero exit code or a tool error, and do not publish. This also applies to `--dry-run`. Lint warnings do not stop a publish.
 
-A page with secret-like content is a lint error. A missing required page is also a lint error. The wiki folder must contain these pages at its top level: `Home.md`, `_Sidebar.md`, `Index.md`, `Log.md`, `Agent-Context-Pack.md`, `Repository-Overview.md`, `Architecture.md`, `Build-Test-and-Run.md` and `Open-Questions.md`.
+A file with secret-like content is a lint error. The secret check reads every regular file in the wiki folder, including hidden and binary files. It does not follow symbolic links, and it skips `.git`. It also reads a file that publish leaves out because of a Git ignore rule, because the check runs before the clone.
+
+A script or another file with code can match by chance. There is no exception list. Change the file or remove it from the wiki folder.
+
+A missing required page is also a lint error. The wiki folder must contain these pages at its top level: `Home.md`, `_Sidebar.md`, `Index.md`, `Log.md`, `Agent-Context-Pack.md`, `Repository-Overview.md`, `Architecture.md`, `Build-Test-and-Run.md` and `Open-Questions.md`.
 
 The lint also works for a folder that holds only the wiki. `publish` reads the scan folder from `--scan` (default `.llmwiki/run`), and the pi tool uses the `run` folder next to the wiki folder. The scan folder can be missing. The graph checks run only when `graph.json` exists next to the scan folder.
 
