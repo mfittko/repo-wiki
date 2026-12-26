@@ -38,6 +38,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - remove false and fixed statements from generated pages.
 - remove settings that have no effect.
 - say when a table on a page is cut.
+- stop false warnings about missing paths.
 
 ### Security
 - check every published file for secret-like text.
