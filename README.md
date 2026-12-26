@@ -146,6 +146,20 @@ An unknown option stops the command with an error.
 
 `run` blocks compilation and publish when `lint-docs` reports error-level issues.
 
+### Scanned files and commit label
+
+In a Git repository, the scan reads the tracked files in the `--repo` folder from the working folder. It does not read ignored or untracked files. It also leaves out:
+
+- files that match the default excludes or `source.exclude` in `.llmwiki/config.json`. The list is in `config.source.effective_exclude` of the manifest
+- symbolic links and files that are deleted from the working folder
+- submodules, unless `source.suppress_nested_repositories` is `false`. The scan never reads untracked nested clones and worktrees
+
+If Git tracks no file in the folder, the scan reads all files in the folder except the excluded ones. The commit is then `unknown`. This applies to a folder without Git and to an untracked folder inside another repository. In these cases, `source.suppress_nested_repositories` controls nested repositories, and the manifest lists the omitted ones in `suppressed_nested_repositories`. If the folder or one of its parent folders has a `.git` entry and Git cannot read the repository, the scan stops with an error. If the `git` program is missing, such a scan stops and tells you to install Git. A folder without a `.git` entry does not need the `git` program.
+
+The manifest and each page name the checked-out commit. `--head` verifies this commit: it accepts any name of the checked-out commit, such as `HEAD`, a tag or a short hash, and the manifest stores the full hash. If the value is unknown or names another commit, the scan stops before it writes. Check out the commit that you want to scan, or omit `--head`. If Git tracks no file in the folder, `--head` always stops the scan. Omit it there.
+
+If a tracked file that is not excluded has uncommitted changes, the manifest gets `dirty: true` and each page gets `source_dirty: true` in its frontmatter. The visible provenance block of a published page, or the page metadata list on GitHub Pages, then has a line for uncommitted changes. Clean output has none of these marks. The scan checks for changes before and after it reads the files. A change that is made and restored between both checks does not set the mark. If submodules are scanned, any change to a tracked file in a submodule sets the mark, also when the file is excluded. Git does not report changes in files with the `skip-worktree` or `assume-unchanged` flag, so these changes do not set the mark.
+
 Search is fully local and page-first:
 
 ```bash

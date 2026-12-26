@@ -2,7 +2,7 @@ import { isUtf8 } from 'node:buffer';
 import { promises as fs, type StatOptions } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { getGitStatus, runGit } from './utils/git.js';
+import { getGitStatus, isolatedGitEnv, runGit } from './utils/git.js';
 import { applyFrontmatterPolicy, stripFrontmatter, type FrontmatterPolicy } from './frontmatter.js';
 import { detectPageState, extractHumanNotes, hashPageText, isGeneratedPage, preserveHumanNotes } from './page-ownership.js';
 
@@ -26,14 +26,8 @@ const PUBLISH_MANIFEST = '.repo-wiki-manifest.json';
 /** First publish without a manifest: this subject identifies the pages that publish wrote last. */
 const DEFAULT_COMMIT_SUBJECT = 'Compile repository wiki ';
 
-/** These variables take precedence over the working directory and can name files of another repository. Git exports some of them to hooks. */
-function publishGitEnv(): NodeJS.ProcessEnv {
-  const { GIT_DIR, GIT_INDEX_FILE, GIT_WORK_TREE, GIT_COMMON_DIR, GIT_OBJECT_DIRECTORY, GIT_CONFIG, ...env } = process.env;
-  return env;
-}
-
 function runPublishGit(args: string[], options: { cwd?: string } = {}) {
-  return runGit(args, { ...options, env: publishGitEnv() });
+  return runGit(args, { ...options, env: isolatedGitEnv() });
 }
 
 type PagesSupportFileKind = 'config' | 'layout';
@@ -227,7 +221,7 @@ export async function publishWiki({
       return summarize('dry-run');
     }
 
-    const status = await getGitStatus(checkoutDir, publishGitEnv());
+    const status = await getGitStatus(checkoutDir, isolatedGitEnv());
     if (!status) {
       return summarize('no-changes');
     }
@@ -986,6 +980,7 @@ const PAGES_LAYOUT = `<!doctype html>
           {% if page.claim_status %}<dt>Claim status</dt><dd>{{ page.claim_status | escape }}</dd>{% endif %}
           {% if page.source_repo %}<dt>Source repo</dt><dd>{{ page.source_repo | escape }}</dd>{% endif %}
           {% if page.source_commit %}<dt>Source commit</dt><dd><code>{{ page.source_commit | escape }}</code></dd>{% endif %}
+          {% if page.source_dirty %}<dt>Uncommitted changes</dt><dd>The scanned source has changes that are not in this commit</dd>{% endif %}
           {% if page.compiled_at %}<dt>Compiled at</dt><dd>{{ page.compiled_at | escape }}</dd>{% endif %}
           {% if page.source_paths %}<dt>Source paths</dt><dd><ul>{% for source_path in page.source_paths %}<li><code>{{ source_path | escape }}</code></li>{% endfor %}</ul></dd>{% endif %}
         </dl>

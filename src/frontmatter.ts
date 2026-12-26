@@ -118,6 +118,7 @@ export function applyFrontmatterPolicy(content: string, policy: FrontmatterPolic
 type SupportedFrontmatter = {
   source_repo?: string;
   source_commit?: string;
+  source_dirty?: boolean;
   compiled_at?: string;
   kind?: string;
   page_state?: string;
@@ -178,6 +179,9 @@ function buildProvenanceBlock(metadata: SupportedFrontmatter): string {
   if (sourceCommit) {
     lines.push(`> **Source commit:** ${formatCommit(sourceCommit, githubRepoBase)}`);
   }
+  if (metadata.source_dirty) {
+    lines.push('> **Uncommitted changes:** the scanned source has changes that are not in this commit');
+  }
   if (compiledAt) {
     lines.push(`> **Compiled at:** ${asCodeSpan(compiledAt)}`);
   }
@@ -218,6 +222,7 @@ function parseSupportedFrontmatter(yaml: string): SupportedFrontmatter | null {
   return {
     source_repo: toOptionalString(parsed.source_repo),
     source_commit: toOptionalString(parsed.source_commit),
+    source_dirty: parsed.source_dirty === true,
     compiled_at: toOptionalString(parsed.compiled_at),
     kind: toOptionalString(parsed.kind),
     page_state: toOptionalString(parsed.page_state),

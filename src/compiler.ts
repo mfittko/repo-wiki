@@ -1158,8 +1158,8 @@ function buildArchitecturePromptContext(
 
 /**
  * Normalize LLM-generated Architecture page content by enforcing canonical
- * provenance frontmatter fields (source_repo, source_commit, page_state,
- * source_paths) using the prompt context source paths that were actually
+ * provenance frontmatter fields (source_repo, source_commit, source_dirty,
+ * page_state, source_paths) using the prompt context source paths that were actually
  * provided to the model.
  */
 function normalizeLLMArchitectureContent(content: string, manifest: any, requestSourcePaths: string[] = [], archFingerprint?: string): string {
@@ -1180,6 +1180,7 @@ function normalizeLLMArchitectureContent(content: string, manifest: any, request
   const normalizedLines = [
     `source_repo: ${JSON.stringify(manifest.remote)}`,
     `source_commit: ${JSON.stringify(manifest.commit)}`,
+    ...(manifest.dirty ? ['source_dirty: true'] : []),
     'page_state: "generated"',
     `source_paths: ${JSON.stringify(sourcePaths)}`,
     ...(archFingerprint ? [`${ARCH_FINGERPRINT_FIELD}: "${archFingerprint}"`] : []),
@@ -1389,7 +1390,8 @@ function computeArchInputsFingerprint(manifest: any, plan: any): string {
     .map((file: any) => ({ path: file.path, category: file.category || null, runtime_hints: [...(file.runtime_hints || [])].sort() }))
     .sort((a: any, b: any) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 
-  const payload = { modules, dependencyEdges, routeSignals, envSignals, dataSignals, securitySignals, infrastructureSignals };
+  // JSON.stringify leaves out an undefined dirty value, so a clean manifest keeps its earlier fingerprint.
+  const payload = { modules, dependencyEdges, routeSignals, envSignals, dataSignals, securitySignals, infrastructureSignals, dirty: manifest?.dirty };
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 16);
 }
 
@@ -1454,6 +1456,7 @@ function normalizeLLMGeneratedContent(content: string, manifest: any, module: an
   const normalizedLines = [
     `source_repo: ${JSON.stringify(manifest.remote)}`,
     `source_commit: ${JSON.stringify(manifest.commit)}`,
+    ...(manifest.dirty ? ['source_dirty: true'] : []),
     'page_state: "generated"',
     `source_paths: ${JSON.stringify(sourcePaths)}`,
     ...(docsOnlyModule ? ['claim_status: "review-needed"', 'confidence: "low"'] : []),
@@ -1487,7 +1490,7 @@ function hasSecondaryDocumentationLabel(content: string) {
 }
 
 function removeNormalizedFrontmatterFields(lines: string[], removeConservativeEvidenceFields = false): string[] {
-  const normalizedFields = new Set(['source_repo', 'source_commit', 'page_state', 'source_paths', ARCH_FINGERPRINT_FIELD]);
+  const normalizedFields = new Set(['source_repo', 'source_commit', 'source_dirty', 'page_state', 'source_paths', ARCH_FINGERPRINT_FIELD]);
   if (removeConservativeEvidenceFields) {
     normalizedFields.add('claim_status');
     normalizedFields.add('confidence');
@@ -1541,6 +1544,7 @@ function frontmatter(manifest, extra: any = {}) {
   const fields = {
     source_repo: manifest.remote,
     source_commit: manifest.commit,
+    ...(manifest.dirty ? { source_dirty: true } : {}),
     compiled_at: new Date().toISOString(),
     ...extra,
     confidence: extra.confidence || confidenceForKind(kind),

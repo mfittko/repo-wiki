@@ -29,7 +29,7 @@ const repoWikiScanSchema = {
     mode: { type: 'string', enum: ['bootstrap', 'incremental'], description: 'Scan mode: bootstrap (full) or incremental (changed paths only)' },
     outDir: { type: 'string', description: 'Output scan directory' },
     baseRef: { type: 'string' },
-    headRef: { type: 'string' }
+    headRef: { type: 'string', description: 'Must name the checked-out commit. Omit it to scan the checked-out files. Error messages call it --head.' }
   }
 } as const;
 

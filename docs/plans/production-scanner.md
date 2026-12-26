@@ -99,6 +99,6 @@ Decisions recorded during the foundation phase of this epic:
 
 2. **DB/ORM detection (deterministic baseline)**: Scanner now performs deterministic path and regex-based detection for common migration files (`migrations/**`, SQL migration naming patterns, Prisma migrations) and model/entity declarations (Prisma `model`, TypeORM `@Entity`, Sequelize/Mongoose patterns). It records only safe metadata (paths, migration ids/names, model/entity names, hints) without copying SQL bodies or secret-like values.
 
-3. **Affected-page graph deferred**: `baseRef`/`headRef` options are scaffolded but ignored; the affected-page graph for incremental mode is deferred to the incremental-mode epic.
+3. **Affected-page graph deferred**: `baseRef` is only recorded in the manifest, and `headRef` must name the checked-out commit; the affected-page graph for incremental mode is deferred to the incremental-mode epic.
 
 4. **Framework detection partial**: Express, Fastify, Hono, and Next.js route-handler files are detected. NestJS, Koa, tRPC, GraphQL, and OpenAPI are deferred to a follow-up.

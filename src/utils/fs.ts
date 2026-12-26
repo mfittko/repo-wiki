@@ -31,7 +31,7 @@ export async function walkFiles(rootDir: string, options: WalkFilesOptions = {})
       const absolute = path.join(current, entry.name);
       const relative = path.relative(rootDir, absolute).replaceAll(path.sep, '/');
 
-      if (shouldExclude(relative, entry.name, exclude)) {
+      if (shouldExclude(relative, exclude)) {
         continue;
       }
 
@@ -44,6 +44,45 @@ export async function walkFiles(rootDir: string, options: WalkFilesOptions = {})
   }
 
   await walk(rootDir);
+  files.sort((a, b) => a.relative.localeCompare(b.relative));
+  return files;
+}
+
+/** Keeps the paths that are regular files on disk and not excluded, once each and in the order of walkFiles. */
+export async function selectFiles(rootDir: string, paths: string[], exclude: string[]): Promise<WalkFile[]> {
+  const files: WalkFile[] = [];
+  const folders = new Map<string, boolean>();
+
+  // Git lists a path below a folder that is now a symbolic link. The link can point out of rootDir.
+  async function isRealFolder(folder: string): Promise<boolean> {
+    if (folder === '.') {
+      return true;
+    }
+    let isReal = folders.get(folder);
+    if (isReal === undefined) {
+      isReal = await isRealFolder(path.posix.dirname(folder)) && (await fs.lstat(path.join(rootDir, folder))).isDirectory();
+      folders.set(folder, isReal);
+    }
+    return isReal;
+  }
+
+  for (const relative of new Set(paths)) {
+    if (shouldExclude(relative, exclude)) {
+      continue;
+    }
+    const absolute = path.join(rootDir, relative);
+    try {
+      // The folder check comes first, because lstat follows links in the parent folders.
+      if (await isRealFolder(path.posix.dirname(relative)) && (await fs.lstat(absolute)).isFile()) {
+        files.push({ absolute, relative });
+      }
+    } catch (error: any) {
+      if (error?.code !== 'ENOENT' && error?.code !== 'ENOTDIR') {
+        throw error;
+      }
+    }
+  }
+
   files.sort((a, b) => a.relative.localeCompare(b.relative));
   return files;
 }
@@ -63,11 +102,15 @@ export const DEFAULT_WALK_EXCLUDES = [
   '.cache',
   '.llmwiki/run',
   '.llmwiki/wiki',
+  '.llmwiki/graph.json',
+  '.llmwiki/search',
+  '.llmwiki/bootstrap-plan.json',
+  '.llmwiki/incremental-plan.json',
   'tmp/**'
 ];
 
-function shouldExclude(relative: string, name: string, exclude: string[]) {
-  if (exclude.includes(name)) {
+export function shouldExclude(relative: string, exclude: string[]) {
+  if (relative.split('/').some((name) => exclude.includes(name))) {
     return true;
   }
 

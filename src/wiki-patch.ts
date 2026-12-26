@@ -136,7 +136,8 @@ function stripSurroundingMarkdownFence(content: string): string {
 }
 
 function normalizeLLMOutput(content: string): string {
-  return stripSurroundingMarkdownFence(content).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n');
+  // The compiler sets the provenance fields only after an exact `---` line, so remove trailing white space there.
+  return stripSurroundingMarkdownFence(content).replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/^---[ \t]+\n/, '---\n');
 }
 
 function splitFrontmatterAndBody(content: string): { frontmatterRaw: string | null; body: string } {
