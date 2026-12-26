@@ -2281,7 +2281,7 @@ function getRustDeclarations(content: string): RustDeclarations {
 }
 
 function computeRustDeclarations(content: string): RustDeclarations {
-  const code = stripRustCommentsAndLiterals(content);
+  const code = stripRustCommentsAndLiterals(content.replace(/^\uFEFF/, ''));
   const imports = new Set<string>();
   const symbols = new Set<string>();
   const exported: Array<{ name: string; kind: string }> = [];
@@ -2297,47 +2297,24 @@ function computeRustDeclarations(content: string): RustDeclarations {
   // Includes nested declarations, because macro blocks can declare modules of the file.
   // Rust compares identifiers in NFC form.
   const moduleNames = new Set([...code.matchAll(/\bmod\s+(?:r#)?([\p{XID_Start}_]\p{XID_Continue}*)/gu)].map((match) => match[1].normalize('NFC')));
-  for (const match of topLevelRustMatches(code, /^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+([\s\S]*?);/mg)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*(?:pub(?:\([^)]*\))?\s+)?use\s+([\s\S]*?);/mg)) {
     for (const specifier of expandRustUseSpec(match[1])) {
       imports.add(moduleNames.has(specifier.split('::')[0].replace(/^r#/, '').normalize('NFC')) ? `self::${specifier}` : specifier);
     }
   }
 
-  for (const match of topLevelRustMatches(code, /^\s*pub(?:\([^)]*\))?\s+use\s+([\s\S]*?);/mg)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*pub(?:\([^)]*\))?\s+use\s+([\s\S]*?);/mg)) {
     for (const name of extractRustPublicUseNames(match[1])) {
       addSymbol(name, 're-export', true);
     }
   }
 
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?(?:async\s+)?(?:unsafe\s+)?(?:const\s+)?fn\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'fn', Boolean(match[1]));
+  // The ABI string of `extern "C"` is already blank here.
+  for (const match of topLevelRustMatches(code, /^[ \t]*(pub(?:\([^)]*\))?\s+)?(?:(?:async|const|extern|unsafe)\s+)*(fn|struct|enum|trait|mod|const|static)\s+(?:mut\s+)?((?:r#)?(?:\p{XID_Start}|_\p{XID_Continue})\p{XID_Continue}*)/gmu)) {
+    addSymbol(match[3], match[2], Boolean(match[1]));
   }
 
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?struct\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'struct', Boolean(match[1]));
-  }
-
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?enum\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'enum', Boolean(match[1]));
-  }
-
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?(?:unsafe\s+)?trait\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'trait', Boolean(match[1]));
-  }
-
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?mod\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'mod', Boolean(match[1]));
-  }
-
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?const\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'const', Boolean(match[1]));
-  }
-
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?static(?:\s+mut)?\s+([A-Za-z_]\w*)\b/mg)) {
-    addSymbol(match[2], 'static', Boolean(match[1]));
-  }
-
-  for (const match of topLevelRustMatches(code, /^\s*impl(?:\s*<[^>{;]*>)?\s+([\s\S]*?)\{/mg)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*(?:unsafe\s+)?impl(?:\s*<[^>{;]*>)?\s+([\s\S]*?)\{/mg)) {
     const implName = normalizeRustImplName(match[1]);
     if (implName) {
       addSymbol(implName, 'impl');
@@ -2355,7 +2332,7 @@ function computeRustDeclarations(content: string): RustDeclarations {
 
 function* topLevelRustMatches(code: string, pattern: RegExp): IterableIterator<RegExpExecArray> {
   for (const match of code.matchAll(pattern)) {
-    if (rustBraceDepthAt(code, match.index) === 0 || rustMatchHasNoLeadingWhitespace(code, match.index)) {
+    if (rustMatchHasNoLeadingWhitespace(code, match.index) || rustBraceDepthAt(code, match.index) === 0) {
       yield match;
     }
   }
@@ -2440,6 +2417,14 @@ function stripRustCommentsAndLiterals(content: string): string {
       continue;
     }
 
+    // A lifetime such as 'a has no closing quote and stays code.
+    const charLiteral = char === "'" && content.slice(index).match(/^'(?:[^\\'\n]|\\.[^'\n]*)'/u);
+    if (charLiteral) {
+      output += ' '.repeat(charLiteral[0].length);
+      index += charLiteral[0].length;
+      continue;
+    }
+
     output += char;
     index += 1;
   }
@@ -2509,7 +2494,8 @@ function expandRustUseSpec(spec: string): string[] {
 
     const braceIndex = findTopLevelBrace(trimmed);
     if (braceIndex >= 0) {
-      const beforeBrace = trimmed.slice(0, braceIndex).replace(/::\s*$/, '').trim();
+      // A `::` that stands alone before the group is part of each path.
+      const beforeBrace = trimmed.slice(0, braceIndex).replace(/(?<!^)::\s*$/, '').trim();
       const inner = trimmed.slice(braceIndex + 1, findMatchingBrace(trimmed, braceIndex));
       const nextPrefix = beforeBrace ? joinRustPath(prefix, beforeBrace) : prefix;
       for (const child of splitTopLevel(inner, ',')) {
@@ -2518,7 +2504,7 @@ function expandRustUseSpec(spec: string): string[] {
       return;
     }
 
-    const withoutAlias = trimmed.replace(/\s+as\s+(?:[A-Za-z_]\w*|_)\s*$/, '').trim();
+    const withoutAlias = trimmed.replace(/\s+as\s+\S+$/, '').trim();
     const value = withoutAlias === 'self'
       ? prefix
       : joinRustPath(prefix, withoutAlias);
@@ -2680,7 +2666,7 @@ function extractRustPublicUseNames(spec: string): string[] {
       return;
     }
 
-    const aliasMatch = trimmed.match(/\s+as\s+([A-Za-z_]\w*|_)\s*$/);
+    const aliasMatch = trimmed.match(/\s+as\s+(\S+)$/);
     if (aliasMatch) {
       if (aliasMatch[1] !== '_') {
         names.add(aliasMatch[1]);
