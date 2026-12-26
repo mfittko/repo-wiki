@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdtemp, writeFile, mkdir, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import {
   detectRuntimeHints,
   extractEnvironmentVariables,
@@ -227,6 +229,44 @@ export default (
     { name: 'value', kind: 'const' },
     { name: 'workingOne', kind: 'function' }
   ]);
+});
+
+test('symbol lists keep all names in each language, and the list of models keeps its limit of 50', () => {
+  const lines = (line: (name: string) => string) => Array.from({ length: 60 }, (_, index) => line(`Name${index}`)).join('\n');
+  const sources = {
+    TypeScript: lines((name) => `export const ${name} = 1;`),
+    Go: `package shop\n${lines((name) => `func ${name}() {}`)}`,
+    Rust: lines((name) => `pub struct ${name};`),
+    Python: lines((name) => `class ${name}:\n    pass`),
+    Ruby: lines((name) => `class ${name}\nend`)
+  };
+
+  for (const [language, source] of Object.entries(sources)) {
+    assert.equal(extractSymbols(source, language).length, 60, language);
+  }
+  for (const language of ['TypeScript', 'Go', 'Rust'] as const) {
+    assert.equal(extractExportedSymbols(sources[language], language).length, 60, language);
+  }
+  assert.equal(extractModelSurfaces('src/models.js', lines((name) => `mongoose.model('${name}', schema);`), 'JavaScript').length, 50);
+});
+
+test('the order of exported TypeScript and Go names does not depend on the default locale', async () => {
+  // Estonian puts z before t.
+  const script = `
+    import { extractExportedSymbols } from ${JSON.stringify(new URL('../src/extractors.js', import.meta.url).href)};
+    const names = (source, language) => extractExportedSymbols(source, language).map((entry) => entry.name);
+    console.log(JSON.stringify({
+      estonianDefault: 'z'.localeCompare('t') < 0,
+      typescript: names('export const zeta = 1;\\nexport const tango = 1;\\n', 'TypeScript'),
+      go: names('package shop\\nfunc Zeta() {}\\nfunc Tango() {}\\n', 'Go')
+    }));
+  `;
+  const { stdout } = await promisify(execFile)(process.execPath, ['--input-type=module', '--eval', script], {
+    env: { ...process.env, LC_ALL: 'et_EE.UTF-8' },
+    timeout: 30_000
+  });
+
+  assert.deepEqual(JSON.parse(stdout), { estonianDefault: true, typescript: ['tango', 'zeta'], go: ['Tango', 'Zeta'] });
 });
 
 test('language detection and classification cover the major path cases', () => {

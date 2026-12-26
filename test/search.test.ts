@@ -79,6 +79,31 @@ test('buildSearchIndex writes a deterministic offline index and captures link co
   }
 });
 
+test('buildSearchIndex keeps code spans with angle brackets and removes HTML tags and comments', async () => {
+  const wikiDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-search-test-'));
+
+  try {
+    await writeFile(path.join(wikiDir, 'Module-cart.md'), `# Cart
+
+- \`Cart#<<\`, \`Cart#add\`, \`a<b>c\`
+- spec/basket_spec.rb
+
+A <b>bold</b> word.
+
+<!-- HUMAN_NOTES_START -->
+<!-- HUMAN_NOTES_END -->
+`, 'utf8');
+
+    const { index } = await buildSearchIndex({ wikiDir });
+    const { searchText } = index.entries[0];
+
+    assert.match(searchText, /cart cart add a b c - spec basket spec rb a bold word/);
+    assert.doesNotMatch(searchText, /human notes/);
+  } finally {
+    await rm(wikiDir, { recursive: true, force: true });
+  }
+});
+
 test('searchIndex ranks page-title and source-path matches ahead of broader mentions', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-search-test-'));
 

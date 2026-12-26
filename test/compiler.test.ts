@@ -1012,16 +1012,21 @@ async function git(cwd: string, ...args: string[]) {
   await promisify(execFile)('git', ['-c', 'user.name=Test User', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd });
 }
 
-/** Commits one source file for each folder in `src`. `compile` scans, plans and compiles the repository. */
-async function makeSourceRepo(folders: string[]) {
+/** Commits one source file for each folder in `src`. */
+function makeSourceRepo(folders: string[]) {
+  return makeRepo(Object.fromEntries(folders.map((folder) => [`src/${folder}/index.ts`, `export const name = '${folder}';\n`])));
+}
+
+/** Commits the files. `compile` scans, plans and compiles the repository. */
+async function makeRepo(files: Record<string, string>) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-compiler-git-'));
   const repo = path.join(dir, 'repo');
   const scanDir = path.join(dir, 'scan');
   const planFile = path.join(dir, 'plan.json');
   const wikiDir = path.join(dir, 'wiki');
-  for (const folder of folders) {
-    await fs.mkdir(path.join(repo, 'src', folder), { recursive: true });
-    await fs.writeFile(path.join(repo, 'src', folder, 'index.ts'), `export const name = '${folder}';\n`, 'utf8');
+  for (const [file, content] of Object.entries(files)) {
+    await fs.mkdir(path.dirname(path.join(repo, file)), { recursive: true });
+    await fs.writeFile(path.join(repo, file), content, 'utf8');
   }
   await git(repo, 'init', '--quiet');
   await git(repo, 'add', '--all');
@@ -1035,6 +1040,128 @@ async function makeSourceRepo(folders: string[]) {
   };
   return { dir, repo, scanDir, wikiDir, compile };
 }
+
+const SYMBOL_NOTE = 'The names after a file are its exports. If the scan found no export, they are the names that the file defines.\n\n';
+
+/** Compiles the files from a repository with a GitHub remote. `section` returns the text of one section, or null. */
+async function compileRepo(files: Record<string, string>) {
+  const { dir, repo, wikiDir, compile } = await makeRepo(files);
+  try {
+    await git(repo, 'remote', 'add', 'origin', 'https://github.com/example/shop.git');
+    await compile();
+    const { stdout } = await promisify(execFile)('git', ['rev-parse', 'HEAD'], { cwd: repo });
+    const pages = await readPages(wikiDir);
+    return {
+      link: (file: string) => `[${file}](https://github.com/example/shop/blob/${stdout.trim()}/${file})`,
+      page: (page: string) => pages.get(page)!,
+      section: (page: string, heading: string) => {
+        const [, rest] = pages.get(page)!.split(`## ${heading}\n\n`);
+        return rest === undefined ? null : rest.split('\n\n## ')[0];
+      }
+    };
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('a module page lists the exported names after each pinned file link and the importers outside the module', async () => {
+  const { link, section } = await compileRepo({
+    'src/shop/cart.ts': "import 'left-pad';\nfunction hidden() {}\nexport type Cart = string;\nexport const Cart = '';\nexport function addItem() { hidden(); }\n",
+    'src/shop/cart.test.ts': "import { addItem } from './cart';\nexport const fixture = addItem;\n",
+    'src/shop/index.ts': "import { addItem } from './cart';\nexport function open() { addItem(); }\n",
+    'src/zoo/main.ts': "import { open } from '../shop/index';\nopen();\n",
+    'src/app/main.ts': "import { open } from '../shop/index';\nimport { addItem } from '../shop/cart';\nopen(); addItem();\n",
+    'test/shop.test.ts': "import { open } from '../src/shop/index';\nopen();\n"
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), [
+    `${SYMBOL_NOTE}- ${link('src/shop/cart.test.ts')}`,
+    `- ${link('src/shop/cart.ts')}: \`addItem\`, \`Cart\``,
+    `- ${link('src/shop/index.ts')}: \`open\``
+  ].join('\n'));
+  assert.equal(section('Module-shop.md', 'Imported by'), `- ${link('src/app/main.ts')}\n- ${link('src/zoo/main.ts')}`);
+});
+
+test('a module page lists the top-level names of a Python file and of a file with module.exports', async () => {
+  const { link, section } = await compileRepo({
+    'src/shop/cart.py': 'LIMIT = 3\n\ndef add_item():\n    pass\n',
+    'src/shop/order.js': 'function placeOrder() {}\nmodule.exports = { placeOrder };\n'
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), `${SYMBOL_NOTE}- ${link('src/shop/cart.py')}: \`LIMIT\`, \`add_item\`\n- ${link('src/shop/order.js')}: \`placeOrder\``);
+});
+
+test('a module page keeps names with special characters inside their code spans', async () => {
+  const { link, page, section } = await compileRepo({
+    'src/shop/cart.ts': "const value = 1;\nexport { value as 'back`tick', value as 'line\\nbreak', value as '<!-- note -->', value as 'a<b>c', value as plain, value as 'x{{y}}', value as 'x{%y%}', value as 'x{y}', value as '[a](b)', value as '[a]', value as '[[a]]', value as 'a(b)' };\n",
+    'src/shop/shell.rb': 'def `\nend\n\ndef <=>\nend\n'
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), [
+    `${SYMBOL_NOTE}- ${link('src/shop/cart.ts')}: \`[[a\\u005d]\`, \`[a]\`, \`[a\\u005d(b)\`, \`\\u003c!-- note --\\u003e\`, \`a(b)\`, \`a<b>c\`, \`back\\u0060tick\`, \`line\\u000abreak\`, \`plain\`, \`x\\u007b{y}}\`, \`x\\u007b%y%}\`, \`x{y}\``,
+    `- ${link('src/shop/shell.rb')}: \`<=>\`, \`\\u0060\``
+  ].join('\n'));
+  assert.equal(page('Module-shop.md').match(/<!--/g)!.length, 2);
+  assert.ok(page('Module-shop.md').endsWith('<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n'));
+});
+
+test('a module page leaves out an empty export name', async () => {
+  const { link, section } = await compileRepo({
+    'src/shop/cart.ts': "const value = 1;\nexport { value as '', value as named };\n",
+    'src/shop/empty.ts': "const value = 1;\nexport { value as '' };\n"
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), `${SYMBOL_NOTE}- ${link('src/shop/cart.ts')}: \`named\`\n- ${link('src/shop/empty.ts')}`);
+});
+
+test('a module page without names and importers has only file links and no "Imported by" section', async () => {
+  const { link, section } = await compileRepo({
+    'src/shop/Cart.java': "class Cart {}\n",
+    'src/shop/empty.ts': '',
+    'test/shop.test.ts': "import '../src/shop/empty';\n"
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), `- ${link('src/shop/Cart.java')}\n- ${link('src/shop/empty.ts')}`);
+  assert.equal(section('Module-shop.md', 'Imported by'), null);
+});
+
+test('a module page does not explain names when only an omitted file has names', async () => {
+  const files = Object.fromEntries(Array.from({ length: 81 }, (_, index) => [`src/shop/file${String(index).padStart(2, '0')}.ts`, '']));
+  const { section } = await compileRepo({ ...files, 'src/shop/file80.ts': 'export const omitted = 1;\n' });
+
+  assert.match(section('Module-shop.md', 'Source files')!, /^- \[src\/shop\/file00\.ts\]\S+\n[^`]*\n- and 1 more$/);
+});
+
+test('the lists of a module page end with the true number of omitted entries only when they are over the limit', async () => {
+  const compileLists = async (nameCount: number, importerCount: number, fileCount: number) => {
+    const files: Record<string, string> = {};
+    const numbers = (count: number) => Array.from({ length: count }, (_, index) => String(index).padStart(2, '0'));
+    for (const number of numbers(fileCount)) {
+      files[`src/shop/file${number}.ts`] = '';
+    }
+    files['src/shop/file00.ts'] = numbers(nameCount).map((number) => `export const name${number} = 1;\n`).join('');
+    for (const number of numbers(importerCount)) {
+      files[`src/app/user${number}.ts`] = "import '../shop/file00';\n";
+    }
+    const { section } = await compileRepo(files);
+    const sourceLines = section('Module-shop.md', 'Source files')!.replace(SYMBOL_NOTE, '').split('\n');
+    return { names: sourceLines[0].split(': ')[1].split(', '), files: sourceLines, importers: section('Module-shop.md', 'Imported by')!.split('\n') };
+  };
+
+  const atLimit = await compileLists(50, 50, 80);
+  assert.deepEqual([atLimit.names.length, atLimit.names.at(-1)], [50, '`name49`']);
+  assert.equal(atLimit.importers.length, 50);
+  assert.match(atLimit.importers.at(-1)!, /user49\.ts/);
+  assert.equal(atLimit.files.length, 80);
+  assert.match(atLimit.files.at(-1)!, /file79\.ts/);
+
+  const overLimit = await compileLists(60, 51, 81);
+  assert.deepEqual([overLimit.names.length, overLimit.names.at(-2), overLimit.names.at(-1)], [51, '`name49`', 'and 10 more']);
+  assert.equal(overLimit.importers.length, 51);
+  assert.equal(overLimit.importers.at(-1), '- and 1 more');
+  assert.equal(overLimit.files.length, 81);
+  assert.equal(overLimit.files.at(-1), '- and 1 more');
+});
 
 test('compileWiki removes the page and the search entries of a deleted module and lists the page in the summary', async () => {
   const { dir, repo, compile } = await makeSourceRepo(['keep', 'old']);

@@ -465,11 +465,12 @@ function buildResultSnippet(entry: SearchIndexEntry, tokens: string[]) {
 function markdownToText(body: string) {
   return body
     .replace(/```[\s\S]*?```/g, ' ')
+    // Remove tags before code spans are unwrapped: `<` in a code span is literal text.
+    .replace(/(`[^`]+`)|<[^>]+>/g, (_match, codeSpan?: string) => codeSpan ?? ' ')
     .replace(/`([^`]+)`/g, '$1')
     .replace(/!\[[^\]]*\]\(([^)]+)\)/g, ' $1 ')
     .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 $2')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
-    .replace(/<[^>]+>/g, ' ')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/[|*_~]/g, ' ');

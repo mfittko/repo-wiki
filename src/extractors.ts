@@ -8,7 +8,6 @@ const JAVASCRIPT_LANGUAGES = new Set([
 ]);
 const PYTHON_LANGUAGE = 'Python';
 const RUBY_LANGUAGE = 'Ruby';
-const SYMBOL_LIMIT = 50;
 
 const GO_LANGUAGE = 'Go';
 const RUST_LANGUAGE = 'Rust';
@@ -118,7 +117,7 @@ export function extractSymbols(content: string, language: string): string[] {
 
   const ast = extractJavaScriptAstMetadata(content, language);
   if (ast) {
-    return [...ast.symbols].sort().slice(0, SYMBOL_LIMIT);
+    return [...ast.symbols].sort();
   }
 
   /* c8 ignore start: retained for unexpected TypeScript parser failures */
@@ -140,7 +139,7 @@ export function extractSymbols(content: string, language: string): string[] {
     }
   }
 
-  return [...fallbackSymbols].sort().slice(0, SYMBOL_LIMIT);
+  return [...fallbackSymbols].sort();
   /* c8 ignore stop */
 }
 
@@ -160,8 +159,7 @@ export function extractExportedSymbols(content: string, language: string): Array
   const ast = extractJavaScriptAstMetadata(content, language);
   if (ast) {
     return [...ast.exported]
-      .sort((left, right) => left.name.localeCompare(right.name) || left.kind.localeCompare(right.kind))
-      .slice(0, SYMBOL_LIMIT);
+      .sort((left, right) => compareStrings(left.name, right.name) || compareStrings(left.kind, right.kind));
   }
 
   /* c8 ignore start: retained for unexpected TypeScript parser failures */
@@ -200,8 +198,7 @@ export function extractExportedSymbols(content: string, language: string): Array
   }
 
   return exported
-    .sort((left, right) => left.name.localeCompare(right.name) || left.kind.localeCompare(right.kind))
-    .slice(0, SYMBOL_LIMIT);
+    .sort((left, right) => compareStrings(left.name, right.name) || compareStrings(left.kind, right.kind));
   /* c8 ignore stop */
 }
 
@@ -561,7 +558,7 @@ function extractRubySymbols(content: string): string[] {
     }
   }
 
-  return [...symbols].sort().slice(0, SYMBOL_LIMIT);
+  return [...symbols].sort();
 }
 
 function resolveRubyScopedName(name: string, scopeStack: Array<{ kind: 'module' | 'class' | 'singleton' | 'def' | 'block'; name: string | null }>) {
@@ -894,7 +891,7 @@ function extractPythonSymbols(content: string): string[] {
     }
   }
 
-  return [...symbols].sort().slice(0, SYMBOL_LIMIT);
+  return [...symbols].sort();
 }
 
 function stripInlineComment(line: string) {
@@ -2238,10 +2235,9 @@ function computeGoDeclarations(content: string): GoDeclarations {
   }
 
   return {
-    allSymbols: [...symbols].sort().slice(0, 50),
+    allSymbols: [...symbols].sort(),
     exported: exported
-      .sort((a, b) => a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind))
-      .slice(0, 50)
+      .sort((a, b) => compareStrings(a.name, b.name) || compareStrings(a.kind, b.kind))
   };
 }
 
@@ -2323,10 +2319,9 @@ function computeRustDeclarations(content: string): RustDeclarations {
 
   return {
     imports: [...imports].sort(),
-    allSymbols: [...symbols].sort().slice(0, SYMBOL_LIMIT),
+    allSymbols: [...symbols].sort(),
     exported: exported
       .sort((left, right) => compareStrings(left.name, right.name) || compareStrings(left.kind, right.kind))
-      .slice(0, SYMBOL_LIMIT)
   };
 }
 

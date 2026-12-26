@@ -2,7 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { hasDataModelSignals } from './data-model-signals.js';
-import { assembleAllPageContexts, assemblePageContext } from './context-assembler.js';
+import { assembleAllPageContexts, assemblePageContext, sourceSymbolNames } from './context-assembler.js';
 import { buildRouteSurfaceIndex, cleanDocumentedPathTarget, collectKnownEnvironmentVariables, collectManifestDirectories, dedupeRouteValidationFindings, normalizeRepoPath, resolveDocumentedPathFromManifest, validateRouteClaims } from './docs-validation.js';
 import { classifyDocumentedCommands, extractRouteClaims, mergePackageScripts } from './docs-ingestor.js';
 import { extractFrontmatterBlock } from './frontmatter.js';
@@ -238,10 +238,12 @@ export async function compileWiki({
   }
 
   // Deterministic module pages for modules not handled (or not eligible) for LLM synthesis.
+  const cardsByPath = new Map<string, any>(manifest.files.map((card) => [card.path, card]));
+  const importerIndex = buildImporterIndex(manifest, cardsByPath);
   for (const module of plan.modules || []) {
     const modulePage = `${module.slug}.md`;
     if (!llmHandledModules.has(modulePage) && !pages.has(modulePage)) {
-      pages.set(modulePage, renderModulePage(manifest, module, sourceToTestsIndex));
+      pages.set(modulePage, renderModulePage(manifest, module, sourceToTestsIndex, cardsByPath, importerIndex));
     }
   }
 
@@ -2046,8 +2048,25 @@ function renderDataModel(manifest) {
   })}# Data Model and Migrations\n\n## Detected data-related files\n\n${dataFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No data files detected.'}\n`;
 }
 
-function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<string>>) {
-  const sampleFiles = module.files.slice(0, 80).map((file) => `- ${sourcePathLink(manifest, file)}`).join('\n');
+const MODULE_FILE_LIMIT = 80;
+const MODULE_SYMBOL_LIMIT = 50;
+const MODULE_IMPORTER_LIMIT = 50;
+
+function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<string>>, cardsByPath: Map<string, any>, importerIndex: Map<string, Set<string>>) {
+  let hasNames = false;
+  const sourceFiles = bulletList(limitList(module.files, MODULE_FILE_LIMIT, (file) => {
+    const card = cardsByPath.get(file);
+    const names = !card || card.category === 'test' ? [] : [...new Set(sourceSymbolNames(card))];
+    hasNames ||= names.length > 0;
+    return `${sourcePathLink(manifest, file)}${names.length ? `: ${limitList(names, MODULE_SYMBOL_LIMIT, (name) => code(escapeSymbolName(name))).join(', ')}` : ''}`;
+  }));
+  const symbolNote = hasNames
+    ? 'The names after a file are its exports. If the scan found no export, they are the names that the file defines.\n\n'
+    : '';
+  const importers = lookupImporters(module.files, importerIndex);
+  const importedBySection = importers.length
+    ? `## Imported by\n\n${bulletList(limitList(importers, MODULE_IMPORTER_LIMIT, (file) => sourcePathLink(manifest, file)))}\n\n`
+    : '';
   const relatedTests = lookupRelatedTests(module.files, sourceToTestsIndex);
   const relatedTestsSection = relatedTests.length
     ? `## Related tests\n\n${relatedTests.map((testPath) => `- ${sourcePathLink(manifest, testPath)}`).join('\n')}\n\n`
@@ -2057,7 +2076,44 @@ function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<
     module: module.name,
     claim_status: 'grounded',
     source_paths: module.files.slice(0, 20)
-  })}# ${module.name}\n\n## Purpose\n\nFiles grouped under ${module.name}.\n\n## Signals\n\n- Files: ${module.files.length}\n- Categories: ${Object.keys(module.categories).join(', ') || 'unknown'}\n- Languages: ${Object.keys(module.languages).join(', ') || 'unknown'}\n- Runtime hints: ${Object.keys(module.runtime_hints).join(', ') || 'none detected'}\n- Reasons: ${module.important_reasons.join(', ') || 'none detected'}\n\n## Source files\n\n${sampleFiles || '- None'}\n\n${relatedTestsSection}## Related pages\n\n- ${wikiLink('Dependency-Map.md')}\n- ${wikiLink('Testing-Strategy.md')}\n- ${wikiLink('Open-Questions.md')}\n\n<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n`;
+  })}# ${module.name}\n\n## Purpose\n\nFiles grouped under ${module.name}.\n\n## Signals\n\n- Files: ${module.files.length}\n- Categories: ${Object.keys(module.categories).join(', ') || 'unknown'}\n- Languages: ${Object.keys(module.languages).join(', ') || 'unknown'}\n- Runtime hints: ${Object.keys(module.runtime_hints).join(', ') || 'none detected'}\n- Reasons: ${module.important_reasons.join(', ') || 'none detected'}\n\n## Source files\n\n${symbolNote}${sourceFiles || '- None'}\n\n${importedBySection}${relatedTestsSection}## Related pages\n\n- ${wikiLink('Dependency-Map.md')}\n- ${wikiLink('Testing-Strategy.md')}\n- ${wikiLink('Open-Questions.md')}\n\n<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n`;
+}
+
+/** Writes the characters that Markdown, Liquid on GitHub Pages or the wiki link patterns can read as markup inside a code span as `\uXXXX`. */
+function escapeSymbolName(name: string): string {
+  return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>|\{(?=[{%])|\](?=[(\]])/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
+}
+
+/** Maps each imported file to the files that import it, without test files. */
+function buildImporterIndex(manifest: any, cardsByPath: Map<string, any>): Map<string, Set<string>> {
+  const index = new Map<string, Set<string>>();
+  for (const { from, to } of manifest.analysis?.dependency_graph?.edges || []) {
+    if (cardsByPath.get(from)?.category === 'test') {
+      continue;
+    }
+    if (!index.has(to)) {
+      index.set(to, new Set());
+    }
+    index.get(to)!.add(from);
+  }
+  return index;
+}
+
+/** Files outside the module that import one of its files. */
+function lookupImporters(moduleFiles: string[], index: Map<string, Set<string>>): string[] {
+  const inModule = new Set(moduleFiles);
+  const importers = new Set(moduleFiles.flatMap((file) => [...(index.get(file) || [])]));
+  return [...importers].filter((file) => !inModule.has(file)).sort();
+}
+
+/** Formats only the entries within the limit. */
+function limitList(entries: string[], limit: number, format: (entry: string) => string): string[] {
+  const shown = entries.slice(0, limit).map(format);
+  return entries.length > limit ? [...shown, `and ${entries.length - limit} more`] : shown;
+}
+
+function bulletList(entries: string[]): string {
+  return entries.map((entry) => `- ${entry}`).join('\n');
 }
 
 function buildSourceToTestsIndex(manifest: any): Map<string, Set<string>> {

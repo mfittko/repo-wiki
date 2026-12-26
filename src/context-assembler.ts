@@ -326,8 +326,9 @@ function sourceSymbols(card: any) {
   return nonEmptyArray(card.exported_symbols) ? card.exported_symbols : (card.symbols || []);
 }
 
-function sourceSymbolNames(card: any) {
-  return sourceSymbols(card).map((symbol: any) => symbol?.name || symbol).filter(Boolean);
+/** Leaves out empty names, for example of `export { value as '' }`. */
+export function sourceSymbolNames(card: any): string[] {
+  return sourceSymbols(card).map((symbol: any) => symbol?.name ?? symbol).filter((name: unknown) => typeof name === 'string' && name);
 }
 
 function nonEmptyArray(value: unknown): value is any[] {
@@ -370,7 +371,7 @@ function buildSourceExcerpt(card: any) {
     `category=${card.category}`,
     `language=${card.language}`,
     `imports=${(card.imports || []).slice(0, SOURCE_EXCERPT_LIMITS.imports).join(', ') || 'none'}`,
-    `symbols=${sourceSymbols(card).slice(0, SOURCE_EXCERPT_LIMITS.symbols).map((symbol: any) => symbol?.name || symbol).join(', ') || 'none'}`,
+    `symbols=${sourceSymbolNames(card).slice(0, SOURCE_EXCERPT_LIMITS.symbols).join(', ') || 'none'}`,
     `env=${(card.environment_variables || []).slice(0, SOURCE_EXCERPT_LIMITS.envVars).join(', ') || 'none'}`,
     `hints=${(card.runtime_hints || []).slice(0, SOURCE_EXCERPT_LIMITS.hints).join(', ') || 'none'}`
   ];
