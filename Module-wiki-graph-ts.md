@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "8f96d19f82ff87803decbae183efb02b27d87496"
-compiled_at: "2026-12-26T01:03:14.956Z"
+source_commit: "0576e696531d61f07c3ed57dc9369883aa34d4da"
+compiled_at: "2026-12-26T01:40:43.054Z"
 kind: "module"
 module: "Module wiki-graph.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module wiki-graph.ts. This sho
 
 ## Source files
 
-- [src/wiki-graph.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/src/wiki-graph.ts)
+- [src/wiki-graph.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/src/wiki-graph.ts)
 
 ## Related tests
 
-- [test/wiki-graph.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/wiki-graph.test.ts)
+- [test/wiki-graph.test.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/test/wiki-graph.test.ts)
 
 ## Related pages
 
