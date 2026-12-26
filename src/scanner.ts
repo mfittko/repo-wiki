@@ -56,10 +56,12 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
   const sourceExclude = Array.isArray(config?.source?.exclude) ? config.source.exclude : [];
   const effectiveExclude = [...new Set<string>([...DEFAULT_WALK_EXCLUDES, ...sourceExclude])];
   const suppressNestedRepositories = config?.source?.suppress_nested_repositories !== false;
+  // Read the commit before the file list, so a commit between both calls counts as a change.
+  const headCommit = await getGitCommit(absoluteRepo);
   const trackedPaths = await listTrackedPaths(absoluteRepo, !suppressNestedRepositories);
   // A folder without a tracked file counts as a folder without Git, also inside another repository.
   const usesGit = trackedPaths.length > 0;
-  const commit = usesGit ? await getGitCommit(absoluteRepo) : 'unknown';
+  const commit = usesGit ? headCommit : 'unknown';
   if (usesGit && commit === 'unknown' && !(await isRepositoryWithoutCommit(absoluteRepo))) {
     throw new Error(`Git cannot read the checked-out commit of ${absoluteRepo}. Repair the repository and scan again.`);
   }

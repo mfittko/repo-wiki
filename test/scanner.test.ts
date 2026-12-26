@@ -820,10 +820,12 @@ test('scanRepository marks a change, a new commit or a restored change during th
   // The scan reads the remote after the first check for changes and before the files.
   const beforeRead = '[ "$1" = config ]';
   const afterRead = 'ls ../scan/cards/*.json >/dev/null 2>&1';
+  const commitChange = `${change}; "${realGit}" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --quiet --all --message Late`;
 
   for (const { content, when, action } of [
     { content: early, when: beforeRead, action: change },
-    { content: early, when: beforeRead, action: `${change}; "${realGit}" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --quiet --all --message Late` },
+    { content: early, when: beforeRead, action: commitChange },
+    { content: early, when: '[ "$1" = ls-files ]', action: `"${realGit}" "$@"; ${commitChange}; exit 0` },
     { content: `${early}export const late = 1;\n`, when: afterRead, action: `"${realGit}" checkout --quiet -- src/a.ts` }
   ]) {
     const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': early });
