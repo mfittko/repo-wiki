@@ -323,6 +323,28 @@ test('repo_wiki_lint tool throws when wiki has lint errors', async () => {
   }
 });
 
+test('repo_wiki_publish tool stops on wiki lint errors and leaves the remote unchanged', async () => {
+  const { pi, tools } = createCapturingExtensionApi();
+  repoWikiExtension(pi as unknown as import('@earendil-works/pi-coding-agent').ExtensionAPI);
+
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-ext-publish-'));
+  try {
+    const wikiDir = path.join(tmpDir, 'wiki');
+    const remote = path.join(tmpDir, 'remote.git');
+    await mkdir(wikiDir, { recursive: true });
+    await writeFile(path.join(wikiDir, 'Orphan.md'), 'token=12345678\n', 'utf8');
+    await execFileAsync('git', ['init', '--bare', remote]);
+
+    const publishTool = tools.find((t) => t.name === 'repo_wiki_publish')!;
+    for (const dryRun of [false, true]) {
+      await assert.rejects(publishTool.execute('id', { wikiDir, remote, dryRun }), /ERROR secret-like-content Orphan\.md/);
+    }
+    assert.equal((await execFileAsync('git', ['--git-dir', remote, 'for-each-ref'])).stdout, '');
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+});
+
 test('repo_wiki_path tool throws when no path exists', async () => {
   const { pi, tools } = createCapturingExtensionApi();
   repoWikiExtension(pi as unknown as import('@earendil-works/pi-coding-agent').ExtensionAPI);

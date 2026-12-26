@@ -46,6 +46,9 @@ type AnalysisMetadata = {
 };
 
 export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef }: ScannerOptions) {
+  if (mode !== 'bootstrap' && mode !== 'incremental') {
+    throw new Error(`Unknown scan mode: ${mode}. Expected one of: bootstrap, incremental.`);
+  }
   const absoluteRepo = path.resolve(repoPath);
   const absoluteOut = path.resolve(outDir);
   await fs.mkdir(absoluteOut, { recursive: true });

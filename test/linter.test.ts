@@ -58,6 +58,33 @@ test('lintWiki accepts required generated pages with valid internal links', asyn
   }
 });
 
+test('lintWiki returns a null manifest without a scan folder and still checks the pages', async () => {
+  const { 'Log.md': _log, ...pages } = requiredPages;
+  const { dir, wikiDir, scanDir } = await writeWikiFixture(pages);
+
+  try {
+    await rm(scanDir, { recursive: true });
+    const result = await lintWiki({ wikiDir, scanDir });
+
+    assert.equal(result.manifest, null);
+    assert.deepEqual(result.issues.map((issue) => issue.code), ['missing-required-page']);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('lintWiki rejects a manifest that exists but is not readable', async () => {
+  const { dir, wikiDir, scanDir } = await writeWikiFixture(requiredPages);
+
+  try {
+    await rm(path.join(scanDir, 'manifest.json'));
+    await mkdir(path.join(scanDir, 'manifest.json'));
+    await assert.rejects(lintWiki({ wikiDir, scanDir }), { code: 'EISDIR' });
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('lintWiki reports missing required pages, source commit, broken links, and secrets', async () => {
   const { dir, wikiDir, scanDir } = await writeWikiFixture({
     'Home.md': '# Home\n\n[Missing](Missing)\n\ntoken=super-secret-value\n'

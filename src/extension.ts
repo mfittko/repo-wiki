@@ -4,7 +4,7 @@ import { runCli } from './cli.js';
 import { scanRepository } from './scanner.js';
 import { createBootstrapPlan } from './planner.js';
 import { compileWiki } from './compiler.js';
-import { lintWiki } from './linter.js';
+import { assertWikiLint, lintWiki } from './linter.js';
 import { publishWiki } from './publisher.js';
 import {
   buildWikiQueryAnswer,
@@ -329,6 +329,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
       const config = await loadConfig(path.dirname(path.dirname(wikiDir)));
       const target = 'github-wiki';
       const branchFromConfig = config.publish?.wiki?.branch;
+      await assertWikiLint({ wikiDir, scanDir: path.join(path.dirname(wikiDir), 'run') });
       const result = await publishWiki({
         wikiDir,
         remote: params.remote,

@@ -249,6 +249,21 @@ Notes:
 - `--dry-run` clones the remote and runs the publish steps without a commit and a push. It needs read access to the remote. Without a remote it reports only target, branch/path, page count, and frontmatter policy
 - `LLMWIKI_PUBLISH_REMOTE` is the primary publish remote env var; GitHub Wiki publishing also falls back to `GITHUB_WIKI_REMOTE`
 
+### Checks before a publish
+
+`publish`, `run --publish` and the pi tool `repo_wiki_publish` run the wiki lint first. When the lint reports an error, they print the errors, end with a non-zero exit code or a tool error, and do not publish. This also applies to `--dry-run`. Lint warnings do not stop a publish.
+
+A page with secret-like content is a lint error. A missing required page is also a lint error. The wiki folder must contain these pages at its top level: `Home.md`, `_Sidebar.md`, `Index.md`, `Log.md`, `Agent-Context-Pack.md`, `Repository-Overview.md`, `Architecture.md`, `Build-Test-and-Run.md` and `Open-Questions.md`.
+
+The lint also works for a folder that holds only the wiki. `publish` reads the scan folder from `--scan` (default `.llmwiki/run`), and the pi tool uses the `run` folder next to the wiki folder. The scan folder can be missing. The graph checks run only when `graph.json` exists next to the scan folder.
+
+An unknown value stops the command before it writes:
+
+- `publish` and `run --publish` accept `github-wiki` and `github-pages` for `--target` and for `publish.target` in `.llmwiki/config.json`.
+- `scan` and `run` accept `bootstrap` and `incremental` for `--mode`.
+
+An unknown frontmatter policy does not stop a publish. The default policy of the target applies.
+
 ### Remote pages that publish keeps
 
 Publish writes the file `.repo-wiki-manifest.json` into the publish folder, in the same commit as the pages. The file maps each generated page to a hash of its published text. The hash ignores the first `HUMAN_NOTES` block, line endings, and white space at the end of the file.
