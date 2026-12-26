@@ -72,7 +72,8 @@ export async function selectFiles(rootDir: string, paths: string[], exclude: str
     }
     const absolute = path.join(rootDir, relative);
     try {
-      if ((await fs.lstat(absolute)).isFile() && await isRealFolder(path.posix.dirname(relative))) {
+      // The folder check comes first, because lstat follows links in the parent folders.
+      if (await isRealFolder(path.posix.dirname(relative)) && (await fs.lstat(absolute)).isFile()) {
         files.push({ absolute, relative });
       }
     } catch (error: any) {

@@ -31,6 +31,16 @@ export async function getGitCommit(repoPath: string, fallback = 'unknown', ref =
   }
 }
 
+/** Returns false if Git cannot read the branch, for example in a damaged repository. */
+export async function isRepositoryWithoutCommit(repoPath: string): Promise<boolean> {
+  try {
+    const { stdout } = await runGit(['status', '--porcelain=v2', '--branch', '--untracked-files=no'], { cwd: repoPath, env: isolatedGitEnv() });
+    return /^# branch\.oid \(initial\)\n# branch\.head (?!\(unknown\))/.test(stdout);
+  } catch {
+    return false;
+  }
+}
+
 /** Lists the tracked paths below repoPath. The list is empty in a folder without Git. */
 export async function listTrackedPaths(repoPath: string, includeSubmodules: boolean): Promise<string[]> {
   try {

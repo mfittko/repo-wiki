@@ -919,6 +919,32 @@ test('scanRepository records the commit unknown and no dirty mark for a reposito
   }
 });
 
+test('scanRepository stops before a write if Git cannot read the checked-out commit', async () => {
+  for (const damaged of ['broken\n', `${'1'.repeat(40)}\n`]) {
+    const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+    try {
+      await writeFiles(path.join(repo, '.git'), { [await git(repo, 'symbolic-ref', 'HEAD')]: damaged });
+      await assert.rejects(scan(), /Git cannot read the checked-out commit of .*Repair the repository/);
+      await assert.rejects(fs.access(path.join(parent, 'scan')), { code: 'ENOENT' });
+    } finally {
+      await fs.rm(parent, { recursive: true, force: true });
+    }
+  }
+});
+
+test('scanRepository writes a card for a long path and skips a file below a folder link that points to itself', async () => {
+  const longPath = `${'a'.repeat(150)}/${'b'.repeat(150)}.ts`;
+  const { parent, repo, scan } = await makeGitRepo({ [longPath]: 'export {};\n', 'loop/a.ts': 'export {};\n' });
+  try {
+    await fs.rm(path.join(repo, 'loop'), { recursive: true });
+    await fs.symlink('loop', path.join(repo, 'loop'));
+    assert.deepEqual(scannedPaths(await scan()), [longPath]);
+    assert.equal((await fs.readdir(path.join(parent, 'scan', 'cards'))).length, 1);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
 test('scanRepository walks a folder without Git and an untracked folder inside another repository', async () => {
   const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
   const untracked = path.join(repo, 'untracked');

@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
 import { DEFAULT_WALK_EXCLUDES, selectFiles, shouldExclude, walkFiles } from './utils/fs.js';
-import { getGitCommit, getGitRemote, listChangedPaths, listTrackedPaths } from './utils/git.js';
+import { getGitCommit, getGitRemote, isRepositoryWithoutCommit, listChangedPaths, listTrackedPaths } from './utils/git.js';
 import { classifyPath, detectLanguage } from './language.js';
 import {
   detectRuntimeHints,
@@ -60,6 +60,9 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
   // A folder without a tracked file counts as a folder without Git, also inside another repository.
   const usesGit = trackedPaths.length > 0;
   const commit = usesGit ? await getGitCommit(absoluteRepo) : 'unknown';
+  if (usesGit && commit === 'unknown' && !(await isRepositoryWithoutCommit(absoluteRepo))) {
+    throw new Error(`Git cannot read the checked-out commit of ${absoluteRepo}. Repair the repository and scan again.`);
+  }
   if (headRef !== undefined) {
     await assertHeadIsCheckedOut(absoluteRepo, usesGit, commit, headRef);
   }
@@ -157,7 +160,8 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     };
 
     cards.push(card);
-    const cardFileName = `${safeFileName(file.relative)}-${hashBuffer(Buffer.from(file.relative)).slice(0, 8)}.json`;
+    // Most file systems allow 255 bytes for a name. The hash keeps a cut name unique.
+    const cardFileName = `${safeFileName(file.relative).slice(0, 200)}-${hashBuffer(Buffer.from(file.relative)).slice(0, 8)}.json`;
     await fs.writeFile(path.join(absoluteOut, 'cards', cardFileName), `${JSON.stringify(card, null, 2)}\n`, 'utf8');
 
     if (contentAvailable && isDocumentationFile(file.relative, config)) {
