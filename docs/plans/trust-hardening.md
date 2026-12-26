@@ -55,7 +55,7 @@ flowchart TD
 
 | Gate | Default |
 |---|---|
-| Docs-lint error-level blocking | configurable (warn by default, fail when `fail_on_error: true`) |
+| Docs-lint error-level blocking | an error always gives a non-zero exit code; the `lint.*` levels and `documentation.validation_strictness` set the level of each finding (warning by default) |
 | Secret-like content | error (always blocks) |
 | Stale docs | warning |
 | Contradicted docs | no finding (reserved) |
