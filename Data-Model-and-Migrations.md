@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "0928571259ba2345d5e8e2e6e687c0a237f9454a"
-compiled_at: "2026-12-26T02:19:05.360Z"
+source_commit: "cf23e37055a0244f88d80decd8cdb9ce8b36777e"
+compiled_at: "2026-12-26T02:22:54.719Z"
 kind: "data_model"
 claim_status: "grounded"
 source_paths: [".llmwiki/schema.md","test/extractors-utils.test.ts","test/scanner.test.ts"]
@@ -12,6 +12,6 @@ page_state: "generated"
 
 ## Detected data-related files
 
-- [.llmwiki/schema.md](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/.llmwiki/schema.md)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/extractors-utils.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/scanner.test.ts)
+- [.llmwiki/schema.md](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/.llmwiki/schema.md)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/test/extractors-utils.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/test/scanner.test.ts)

@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "0928571259ba2345d5e8e2e6e687c0a237f9454a"
-compiled_at: "2026-12-26T02:19:05.361Z"
+source_commit: "cf23e37055a0244f88d80decd8cdb9ce8b36777e"
+compiled_at: "2026-12-26T02:22:54.720Z"
 kind: "module"
 module: "Module docs-ingestor.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module docs-ingestor.ts. This 
 
 ## Source files
 
-- [src/docs-ingestor.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/src/docs-ingestor.ts)
+- [src/docs-ingestor.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/src/docs-ingestor.ts)
 
 ## Related tests
 
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/docs-linter.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/test/docs-linter.test.ts)
 
 ## Related pages
 
