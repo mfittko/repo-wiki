@@ -4,6 +4,9 @@ import { extractFrontmatterBlock, parseSimpleYamlObject } from './frontmatter.js
 
 export const SEARCH_INDEX_VERSION = 1;
 const DEFAULT_LIMIT = 10;
+const MIN_MATCHED_WEIGHT = 0.3;
+const STOP_WORDS = new Set(('a an and are as at be by can do does for from how i in is it of on or that the this '
+  + 'to what when where which who why with').split(' '));
 
 type ParsedFrontmatter = {
   kind: string | null;
@@ -185,15 +188,12 @@ export function searchIndex(index: SearchIndex, query: string, limit = DEFAULT_L
     return [];
   }
 
-  const tokens = tokenizeSearchText(query);
+  const tokens = uniqueSorted(splitWords(query).filter((word) => !STOP_WORDS.has(word)));
   if (tokens.length === 0) {
     return [];
   }
 
-  const normalizedQuery = tokens.join(' ');
-  const scored = index.entries
-    .map((entry) => ({ entry, score: scoreEntry(entry, tokens, normalizedQuery) }))
-    .filter((item) => item.score > 0)
+  const scored = scoreEntries(index.entries, tokens)
     .sort((left, right) => {
       if (right.score !== left.score) {
         return right.score - left.score;
@@ -263,15 +263,7 @@ function parseSearchEntry(pagePath: string, content: string) {
   const summary = extractSummary(body, cleanBody);
   const snippet = buildBaseSnippet(summary, cleanBody);
   const outboundRefs = extractWikiLinkReferences(body);
-  const searchText = normalizeSearchText([
-    title,
-    frontmatter.kind,
-    headings.join(' '),
-    summary,
-    cleanBody,
-    frontmatter.sourcePaths.join(' '),
-    outboundRefs.join(' ')
-  ].filter((value): value is string => Boolean(value)).join(' '));
+  const searchText = splitWords([cleanBody, ...frontmatter.sourcePaths].join(' ')).join(' ');
 
   return {
     pagePath,
@@ -414,35 +406,30 @@ function normalizePageReference(value: string) {
     .toLowerCase();
 }
 
-function scoreEntry(entry: SearchIndexEntry, tokens: string[], normalizedQuery: string) {
-  const titleText = normalizeSearchText(entry.title);
-  const kindText = normalizeSearchText(entry.kind || '');
-  const summaryText = normalizeSearchText(entry.summary || '');
-  const headingsText = normalizeSearchText(entry.headings.join(' '));
-  const sourceText = normalizeSearchText(entry.sourcePaths.join(' '));
-  const linkText = normalizeSearchText([...entry.outboundLinks, ...entry.inboundLinks].join(' '));
-  const bodyText = entry.searchText;
+// BM25 with k1 = 1.2 and b = 0.75, without the constant factor k1 + 1.
+function scoreEntries(entries: SearchIndexEntry[], tokens: string[]) {
+  const pages = entries.map((entry) => {
+    const words = splitWords(entry.searchText);
+    return { entry, length: words.length, counts: tokens.map((token) => words.filter((word) => word === token).length) };
+  });
+  const averageLength = sum(pages.map((page) => page.length)) / pages.length;
+  const weights = tokens.map((_token, position) => {
+    const pagesWithWord = pages.filter((page) => page.counts[position] > 0).length;
+    return Math.log(1 + pages.length / (pagesWithWord || 0.5));
+  });
+  const minimumWeight = MIN_MATCHED_WEIGHT * sum(weights);
 
-  let score = 0;
-  if (normalizedQuery && titleText.includes(normalizedQuery)) score += 120;
-  if (normalizedQuery && summaryText.includes(normalizedQuery)) score += 45;
-  if (normalizedQuery && headingsText.includes(normalizedQuery)) score += 35;
-  if (normalizedQuery && sourceText.includes(normalizedQuery)) score += 30;
+  return pages
+    .filter(({ counts }) => sum(weights.filter((_weight, position) => counts[position] > 0)) >= minimumWeight)
+    .map(({ entry, length, counts }) => ({
+      entry,
+      score: sum(weights.map((weight, position) =>
+        weight * counts[position] / (counts[position] + 0.3 + 0.9 * length / averageLength)))
+    }));
+}
 
-  for (const token of tokens) {
-    score += countOccurrences(titleText, token) * 40;
-    score += countOccurrences(kindText, token) * 20;
-    score += countOccurrences(sourceText, token) * 18;
-    score += countOccurrences(summaryText, token) * 14;
-    score += countOccurrences(headingsText, token) * 10;
-    score += Math.min(6, countOccurrences(linkText, token)) * 4;
-    score += Math.min(10, countOccurrences(bodyText, token)) * 2;
-  }
-
-  const matchedTokens = tokens.filter((token) => bodyText.includes(token)).length;
-  score += matchedTokens * 5;
-
-  return score;
+function sum(values: number[]) {
+  return values.reduce((total, value) => total + value, 0);
 }
 
 function buildResultSnippet(entry: SearchIndexEntry, tokens: string[]) {
@@ -468,25 +455,20 @@ function markdownToText(body: string) {
     // Remove tags before code spans are unwrapped: `<` in a code span is literal text.
     .replace(/(`[^`]+`)|<[^>]+>/g, (_match, codeSpan?: string) => codeSpan ?? ' ')
     .replace(/`([^`]+)`/g, '$1')
-    .replace(/!\[[^\]]*\]\(([^)]+)\)/g, ' $1 ')
-    .replace(/\[([^\]]+)\]\(([^)]+)\)/g, '$1 $2')
+    .replace(/!\[([^\]]*)\]\([^)]+\)/g, ' $1 ')
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
     .replace(/[|*_~]/g, ' ');
 }
 
-function tokenizeSearchText(value: string) {
-  return uniqueSorted(normalizeSearchText(value).split(' ').filter(Boolean));
-}
-
-function normalizeSearchText(value: string) {
+function splitWords(value: string) {
   return value
+    .replace(/([\p{Ll}\p{N}])(?=\p{Lu})/gu, '$1 ')
     .toLowerCase()
-    .replace(/[^a-z0-9/._-]+/g, ' ')
-    .replace(/[._/]+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
 }
 
 function normalizeWhitespace(value: string) {
@@ -515,24 +497,6 @@ function formatSourcePaths(sourcePaths: string[]) {
   return hiddenCount > 0
     ? `${visible.join(', ')} (+${hiddenCount} more)`
     : visible.join(', ');
-}
-
-function countOccurrences(haystack: string, needle: string) {
-  if (!haystack || !needle) {
-    return 0;
-  }
-
-  let count = 0;
-  let index = 0;
-  while (index >= 0) {
-    index = haystack.indexOf(needle, index);
-    if (index === -1) {
-      break;
-    }
-    count += 1;
-    index += needle.length;
-  }
-  return count;
 }
 
 function uniqueSorted(values: string[]) {

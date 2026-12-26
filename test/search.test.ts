@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { buildSearchIndex, defaultSearchDirForWiki, searchIndex } from '../src/search.js';
+import { buildSearchIndex, defaultSearchDirForWiki, searchIndex, type SearchIndex } from '../src/search.js';
 
 async function seedWikiFixture(rootDir: string) {
   const wikiDir = path.join(rootDir, 'wiki');
@@ -97,14 +97,112 @@ A <b>bold</b> word.
     const { index } = await buildSearchIndex({ wikiDir });
     const { searchText } = index.entries[0];
 
-    assert.match(searchText, /cart cart add a b c - spec basket spec rb a bold word/);
-    assert.doesNotMatch(searchText, /human notes/);
+    assert.equal(searchText, 'cart cart cart add a b c spec basket spec rb a bold word');
   } finally {
     await rm(wikiDir, { recursive: true, force: true });
   }
 });
 
-test('searchIndex ranks page-title and source-path matches ahead of broader mentions', async () => {
+async function indexPages(pages: Record<string, string>) {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-search-test-'));
+  try {
+    const wikiDir = path.join(tempDir, 'wiki');
+    await mkdir(wikiDir);
+    for (const [name, content] of Object.entries(pages)) {
+      await writeFile(path.join(wikiDir, name), content, 'utf8');
+    }
+    return (await buildSearchIndex({ wikiDir })).index;
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+}
+
+function foundPages(index: SearchIndex, query: string) {
+  return searchIndex(index, query).map((result) => result.pagePath);
+}
+
+test('buildSearchIndex holds the body and the source paths once and leaves out link targets', async () => {
+  const index = await indexPages({
+    'Guide.md': `---
+kind: "module"
+source_paths:
+  - "src/scanCards.ts"
+---
+# Guide
+
+## Links
+
+[load2Files](https://example.com/blob/abc1234/a.ts) ![logo](images/logo.png) größe
+`
+  });
+
+  assert.equal(index.entries[0].searchText, 'guide links load2 files logo größe src scan cards ts');
+});
+
+test('searchIndex matches only whole words', async () => {
+  const index = await indexPages({
+    'Import.md': '# Import\n\nimport imported\n',
+    'Port.md': '# Port\n\nA port.\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'port'), ['Port.md']);
+  assert.deepEqual(foundPages(index, 'por'), []);
+});
+
+test('searchIndex puts the page with the rare word first', async () => {
+  const index = await indexPages({
+    'A.md': 'common common filler\n',
+    'B.md': 'common common filler\n',
+    'C.md': 'rare filler filler\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'common rare'), ['C.md', 'A.md', 'B.md']);
+});
+
+test('searchIndex puts the shorter page first for the same word count', async () => {
+  const index = await indexPages({
+    'A.md': 'word one two three four five\n',
+    'B.md': 'word one\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'word'), ['B.md', 'A.md']);
+});
+
+test('searchIndex leaves out a page with less than 30 percent of the question weight', async () => {
+  const index = await indexPages({
+    'A.md': 'common\n',
+    'B.md': 'common rare\n',
+    'C.md': 'common\n'
+  });
+
+  // Weights: common ln(2), rare ln(4), and a word that no page holds ln(7).
+  assert.deepEqual(foundPages(index, 'common rare'), ['B.md', 'A.md', 'C.md']);
+  assert.deepEqual(foundPages(index, 'common missing'), []);
+  assert.deepEqual(foundPages(index, 'rare missing'), ['B.md']);
+});
+
+test('searchIndex gives the same results for scanRepository and scan repository', async () => {
+  const index = await indexPages({
+    'A.md': 'Exports `scanRepository` from the scanner.\n',
+    'B.md': 'Can scan each repository.\n',
+    'C.md': 'Nothing here.\n'
+  });
+
+  const results = searchIndex(index, 'scanRepository');
+  assert.equal(results.length, 2);
+  assert.deepEqual(results, searchIndex(index, 'scan repository'));
+});
+
+test('searchIndex returns no result for only stop words, no words or an empty page', async () => {
+  const index = await indexPages({ 'A.md': 'How is this done, and where?\n', 'B.md': '' });
+
+  assert.deepEqual(foundPages(index, 'How is this, and where?'), []);
+  assert.deepEqual(foundPages(index, '?!'), []);
+  assert.deepEqual(foundPages(index, 'done'), ['A.md']);
+  assert.deepEqual(foundPages(await indexPages({ 'B.md': '' }), 'done'), []);
+});
+
+test('searchIndex ranks the scanner page first, breaks ties by title and honors the limit', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-search-test-'));
 
   try {
