@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "80d2c7548c70285369a94f9a6cb5f705666adf4f"
-compiled_at: "2026-12-25T23:55:22.967Z"
+source_commit: "ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51"
+compiled_at: "2026-12-26T00:14:13.472Z"
 kind: "module"
 module: "Module planner.ts"
 claim_status: "grounded"
@@ -25,14 +25,14 @@ Generated first-pass page for files grouped under Module planner.ts. This should
 
 ## Source files
 
-- [src/planner.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/src/planner.ts)
+- [src/planner.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/src/planner.ts)
 
 ## Related tests
 
-- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/accuracy.test.ts)
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/compiler-eval.test.ts)
-- [test/init-planner.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/init-planner.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/scanner.test.ts)
+- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/accuracy.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/compiler-eval.test.ts)
+- [test/init-planner.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/init-planner.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/scanner.test.ts)
 
 ## Related pages
 

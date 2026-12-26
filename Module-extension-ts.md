@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "80d2c7548c70285369a94f9a6cb5f705666adf4f"
-compiled_at: "2026-12-25T23:55:22.967Z"
+source_commit: "ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51"
+compiled_at: "2026-12-26T00:14:13.472Z"
 kind: "module"
 module: "Module extension.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module extension.ts. This shou
 
 ## Source files
 
-- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/src/extension.ts)
+- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/src/extension.ts)
 
 ## Related tests
 
-- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/extension.test.ts)
+- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/extension.test.ts)
 
 ## Related pages
 

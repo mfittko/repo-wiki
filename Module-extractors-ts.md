@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "80d2c7548c70285369a94f9a6cb5f705666adf4f"
-compiled_at: "2026-12-25T23:55:22.967Z"
+source_commit: "ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51"
+compiled_at: "2026-12-26T00:14:13.472Z"
 kind: "module"
 module: "Module extractors.ts"
 claim_status: "grounded"
@@ -25,13 +25,13 @@ Generated first-pass page for files grouped under Module extractors.ts. This sho
 
 ## Source files
 
-- [src/extractors.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/src/extractors.ts)
+- [src/extractors.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/src/extractors.ts)
 
 ## Related tests
 
-- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/extractors-go.test.ts)
-- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/extractors-rust.test.ts)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/80d2c7548c70285369a94f9a6cb5f705666adf4f/test/extractors-utils.test.ts)
+- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/extractors-go.test.ts)
+- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/extractors-rust.test.ts)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/ba2105ec6a8ba7102bf72a7e4dc0bfb40209be51/test/extractors-utils.test.ts)
 
 ## Related pages
 
