@@ -64,7 +64,7 @@ test('initProject writes exactly DEFAULT_CONFIG', async () => {
   }
 });
 
-test('DEFAULT_CONFIG holds only the keys that the code reads', () => {
+test('DEFAULT_CONFIG holds exactly the kept keys', () => {
   assert.deepEqual(leafKeys(DEFAULT_CONFIG).sort(), [
     'source.suppress_nested_repositories',
     'documentation.ingest',

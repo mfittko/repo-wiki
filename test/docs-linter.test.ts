@@ -691,8 +691,9 @@ test('lintDocs applies documentation validation strictness levels predictably', 
     // Baseline findings in this fixture:
     // stale-documentation, unvalidated-documentation-claims, unvalidated-route-claim,
     // and broken-documentation-link. The contradiction list gives no finding.
+    // stale_docs is an error, so that lenient differs from standard.
     for (const [strictness, expected] of [
-      ['standard', { errors: 0, warnings: 4 }],
+      ['standard', { errors: 1, warnings: 3 }],
       ['lenient', { errors: 0, warnings: 4 }],
       ['strict', { errors: 4, warnings: 0 }],
       ['off', { errors: 0, warnings: 0 }]
@@ -700,7 +701,8 @@ test('lintDocs applies documentation validation strictness levels predictably', 
       await writeFile(path.join(dir, '.llmwiki', 'config.json'), JSON.stringify({
         documentation: {
           validation_strictness: strictness
-        }
+        },
+        lint: { stale_docs: 'error' }
       }), 'utf8');
       const lint = await lintDocs({ scanDir, repoPath: dir });
       assert.equal(lint.summary.strictness, strictness);
