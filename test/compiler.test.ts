@@ -2372,13 +2372,15 @@ test('compileWiki in LLM mode sets source_dirty only from the manifest and reuse
       if (req.archetype === 'architecture') {
         archCallCount++;
       }
-      return { provider: 'mock-with-dirty-field', content: validLLMTestContent(req).replace('---\n', '---\nsource_dirty: "model value"\n') };
+      return { provider: 'mock-with-dirty-field', content: validLLMTestContent(req).replace('---\n', `${opening}\nsource_dirty: "model value"\n`) };
     }
   };
 
+  let opening = '---';
   try {
-    const runs = [{ dirty: false, calls: 1 }, { dirty: true, calls: 2 }, { dirty: true, calls: 2 }, { dirty: false, calls: 3 }];
-    for (const { dirty, calls } of runs) {
+    const runs = [{ dirty: false, calls: 1 }, { dirty: true, calls: 2 }, { dirty: true, calls: 2 }, { dirty: false, calls: 3 }, { dirty: true, calls: 4, delimiter: '--- \t' }];
+    for (const { dirty, calls, delimiter = '---' } of runs) {
+      opening = delimiter;
       await fs.writeFile(path.join(scanDir, 'manifest.json'), JSON.stringify({ ...defaultLLMManifest, ...(dirty ? { dirty } : {}) }));
       await compileWiki({ scanDir, planFile, wikiDir, config, _provider: provider });
       assert.equal(archCallCount, calls);
