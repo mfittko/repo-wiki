@@ -318,7 +318,7 @@ async function getLastCommitDate(repoPath: string, filePath: string): Promise<Da
     const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--no-show-signature', '--format=%cI', '--', filePath], { cwd: repoPath });
     return stdout ? new Date(stdout) : null;
   } catch {
-    // No Git repository, or a repository without commits.
+    // No git binary, no Git repository, a repository that git cannot read, or a repository without commits.
     return null;
   }
 }
@@ -600,8 +600,8 @@ function extractWorkflowCommandValue(value: string, lines: string[], lineIndex: 
 function extractWorkflowCommandParts(command: string, line: number, endLine?: number): CiWorkflowCommandSource[] {
   const unquoted = command.trim().replace(/^["']|["']$/g, '');
   if (!unquoted) return [];
-  // An expression can contain `||` or `&&`, so the command stays in one part. A shell comment is no command.
-  if (hasWorkflowExpression(unquoted)) return unquoted.startsWith('#') ? [] : [{ command: unquoted, line }];
+  // An expression can contain `||` or `&&`, so the command stays in one part. A shell comment or control line is no command.
+  if (hasWorkflowExpression(unquoted)) return unquoted.startsWith('#') || isShellReservedCommand(unquoted) ? [] : [{ command: unquoted, line }];
   return splitShellCommand(unquoted, false)
     .filter((part) => !isShellReservedCommand(part))
     .map((part) => ({

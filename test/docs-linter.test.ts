@@ -779,6 +779,9 @@ test('lintDocs warns about a CI command with a workflow expression at every stri
       '      - run: |',
       '          # The command comes from ${{ matrix.task.name }}',
       '          ${{ matrix.task.command }}',
+      '          if [ "${{ github.ref }}" = "refs/heads/main" ]; then',
+      '            npm ci',
+      '          fi',
       ''
     ].join('\n'), 'utf8');
     const scanDir = path.join(dir, '.llmwiki', 'run');

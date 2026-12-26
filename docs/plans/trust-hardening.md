@@ -58,7 +58,7 @@ flowchart TD
 | Docs-lint error-level blocking | configurable (warn by default, fail when `fail_on_error: true`) |
 | Secret-like content | error (always blocks) |
 | Stale docs | warning |
-| Contradicted docs | error |
+| Contradicted docs | no finding (reserved) |
 | Broken relative links | warning |
 | Missing source commit | warning |
 
