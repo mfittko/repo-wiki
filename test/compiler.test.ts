@@ -393,6 +393,59 @@ test('compileWiki links files only and states the language limit on the dependen
   }
 });
 
+for (const { page, header, limit, note, lastRow, addRows } of [
+  {
+    page: 'Dependency-Map.md',
+    header: '| From | To | Specifier |',
+    limit: 200,
+    note: '_Showing first 200 of 201 dependency edges._',
+    lastRow: '| [src/orders/routes.js](https://github.com/example/shop/blob/abc123/src/orders/routes.js) | `package:lib-200` | `lib-200` |',
+    addRows: ({ analysis }, numbers) => {
+      analysis.dependency_graph = { edges: numbers.map((number) => ({ from: 'src/orders/routes.js', to: `package:lib-${number}`, specifier: `lib-${number}` })) };
+    }
+  },
+  {
+    page: 'Dependency-Map.md',
+    header: '| Source file | Imports |',
+    limit: 100,
+    note: '_Showing first 100 of 101 source files with imports._',
+    lastRow: '| [src/file-100.js](https://github.com/example/shop/blob/abc123/src/file-100.js) | `express` |',
+    addRows: ({ files }, numbers) => {
+      files.push({ path: 'src/no-imports.js', category: 'source', language: 'JavaScript', imports: [] });
+      files.push(...numbers.map((number) => ({ path: `src/file-${number}.js`, category: 'source', language: 'JavaScript', imports: ['express'] })));
+    }
+  },
+  {
+    page: 'Documentation-Debt-Report.md',
+    header: '| File | Status | Authority | Age days | Claims | Commands | Env vars |',
+    limit: 100,
+    note: '_Showing first 100 of 101 documentation files._',
+    lastRow: '| `docs/file-100.md` | current | secondary | 1 | 0 | 0 | 0 |',
+    addRows: (manifest, numbers) => {
+      manifest.documentation = { files: numbers.map((number) => ({ path: `docs/file-${number}.md`, status: 'current', authority: 'secondary', age_days: 1 })) };
+    }
+  }
+] as Array<{ page: string; header: string; limit: number; note: string; lastRow: string; addRows: (manifest: any, numbers: number[]) => void }>) {
+  for (const total of [limit, limit + 1]) {
+    const isCut = total > limit;
+
+    test(`compileWiki ${isCut ? 'adds a note below' : 'adds no note to'} the table "${header}" on ${page} with ${total} entries`, async () => {
+      const manifest = createManifestWithoutFacts();
+      addRows(manifest, Array.from({ length: total }, (_, index) => index + 1));
+      const content = (await compileManifest(manifest)).get(page)!;
+      const rows = content.slice(content.indexOf(header)).split('\n\n')[0].trimEnd().split('\n').slice(2);
+
+      assert.equal(rows.length, limit);
+      assert.equal(rows.at(-1), lastRow);
+      if (isCut) {
+        assert.ok(content.includes(`${lastRow}\n\n${note}\n`));
+      } else {
+        assert.doesNotMatch(content, /Showing first/);
+      }
+    });
+  }
+}
+
 test('compileWiki redacts sensitive CI command arguments in Build-Test-and-Run output', async () => {
   const manifest = {
     remote: 'origin',

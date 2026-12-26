@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - keep the page set complete and current.
 - remove false and fixed statements from generated pages.
 - remove settings that have no effect.
+- say when a table on a page is cut.
 
 ### Security
 - check every published file for secret-like text.
