@@ -105,11 +105,11 @@ function getStringOption(options: ParsedOptions, key: string) {
 
 function getPublishTargetOption(options: ParsedOptions, configuredTarget?: string): PublishTarget {
   const option = getStringOption(options, 'target');
-  const value = option || (configuredTarget ?? 'github-wiki');
+  const value = option ?? configuredTarget ?? 'github-wiki';
   if (isPublishTarget(value)) {
     return value;
   }
-  throw new Error(`Unknown ${option ? '--target' : 'publish.target in .llmwiki/config.json'}: ${value}. Expected one of: ${PUBLISH_TARGETS.join(', ')}.`);
+  throw new Error(`Unknown ${option !== undefined ? '--target' : 'publish.target in .llmwiki/config.json'}: ${value}. Expected one of: ${PUBLISH_TARGETS.join(', ')}.`);
 }
 
 function getFrontmatterPolicyOption(options: ParsedOptions, target: PublishTarget, configuredPolicy?: string): FrontmatterPolicy {

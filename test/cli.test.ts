@@ -170,7 +170,9 @@ test('CLI publish and run --publish stop on an unknown target before a write', a
     await execFileAsync('git', ['init', '--bare', remoteDir]);
 
     for (const command of commands) {
-      await assertStops([...command, '--target', 'github-page'], /Unknown --target: github-page\. Expected one of: github-wiki, github-pages\./);
+      for (const target of ['github-page', '']) {
+        await assertStops([...command, '--target', target], new RegExp(`Unknown --target: ${target}\\. Expected one of: github-wiki, github-pages\\.`));
+      }
     }
     for (const target of ['pages', false]) {
       await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish: { target } }), 'utf8');
@@ -202,7 +204,7 @@ test('CLI publish works without a scan folder and stops on wiki lint errors, als
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
   const remoteDir = path.join(tempDir, 'remote.git');
-  const publishArgs = ['publish', '--wiki', wikiDir, '--remote', remoteDir];
+  const publishArgs = ['publish', '--target', 'github-wiki', '--wiki', wikiDir, '--remote', remoteDir];
   const remoteHead = async () => (await execFileAsync('git', ['--git-dir', remoteDir, 'rev-parse', 'refs/heads/master'])).stdout;
 
   try {
