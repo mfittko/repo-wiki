@@ -436,6 +436,10 @@ function resolveImportTarget(importerPath, specifier, fileIndex) {
     return resolvedPath ? { type: 'file', path: resolvedPath } : null;
   }
 
+  if (importerPath.endsWith('.go')) {
+    return { type: 'package', name: specifier };
+  }
+
   const packageName = resolvePackageSpecifier(specifier);
   return packageName ? { type: 'package', name: packageName } : null;
 }

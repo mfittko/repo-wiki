@@ -222,6 +222,24 @@ test('buildRepositoryAnalysis does not resolve a bare Python dot to a module bes
   assert.deepEqual(resolveEdges('pkg/a.py', ['.'], ['pkg.py']), {});
 });
 
+test('buildRepositoryAnalysis keeps the complete path of each Go import as the package name', () => {
+  const imports = [
+    'github.com/spf13/cobra',
+    'github.com/stretchr/testify/assert',
+    'example.com/lib/v2',
+    'gopkg.in/yaml.v3',
+    'net/http',
+    'os'
+  ];
+  const { edges, summary } = buildRepositoryAnalysis([{ path: 'main.go', category: 'source', imports }]).dependency_graph;
+
+  assert.deepEqual(
+    Object.fromEntries(edges.map((edge) => [edge.specifier, edge.to])),
+    Object.fromEntries(imports.map((specifier) => [specifier, `package:${specifier}`]))
+  );
+  assert.equal(summary.imported_packages, imports.length);
+});
+
 test('extractPackageMetadata resolves script lines only from top-level scripts object', () => {
   const content = `{
   "dependencies": {
