@@ -1159,46 +1159,40 @@ test('lintDocs does not report missing-package-script for validated scripts', as
   }
 });
 
-test('lintDocs does not flag wiki page name references as broken paths when the page exists in .llmwiki/wiki', async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-wikiref-'));
+test('lintDocs reports missing links and code paths with a folder, with and without a local wiki', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-path-rule-'));
   try {
     await mkdir(path.join(dir, '.llmwiki', 'wiki'), { recursive: true });
     await mkdir(path.join(dir, 'docs'), { recursive: true });
     await writeFile(path.join(dir, '.llmwiki', 'config.json'), JSON.stringify({
       documentation: { ingest: true, include: ['docs/**/*.md'], exclude: [], stale_after_days: 9999 }
     }), 'utf8');
-    // Plan doc references bare wiki page names that live in .llmwiki/wiki/
-    await writeFile(path.join(dir, 'docs', 'PLAN.md'), '# Plan\n\nSee `Index.md` and `Log.md`.\n', 'utf8');
+    await writeFile(path.join(dir, 'docs', 'PLAN.md'), [
+      '# Plan',
+      'Names and code: `Index.md`, `app.py`, `@scope/name/extension`, `"application/json"`, `\'hono/cookie\'`, `app.get("/x")` and `app.get(\'/x\')`.',
+      'Existing path: `docs/PLAN.md`.',
+      'Missing path: `docs/missing.md`.',
+      'Missing path: `./gone.ts`.',
+      'Missing link: [guide](guide.md).',
+      'Missing link: [types](@types/gone.md).',
+      'Link to a wiki page name: [index](Index.md).',
+      ''
+    ].join('\n'), 'utf8');
+
+    const scanDir = path.join(dir, '.llmwiki', 'run');
+    await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: scanDir });
+    const lintMessages = async () => (await lintDocs({ scanDir, repoPath: dir })).issues.map((i) => `${i.code} ${i.message}`);
+    const expected = [
+      'broken-documented-file-path docs/PLAN.md:4 references missing repository path docs/missing.md.',
+      'broken-documented-file-path docs/PLAN.md:5 references missing repository path ./gone.ts.',
+      'broken-documented-file-path docs/PLAN.md:6 references missing repository path guide.md.',
+      'broken-documented-file-path docs/PLAN.md:7 references missing repository path @types/gone.md.',
+      'broken-documented-file-path docs/PLAN.md:8 references missing repository path Index.md.'
+    ];
+
+    assert.deepEqual(await lintMessages(), expected);
     await writeFile(path.join(dir, '.llmwiki', 'wiki', 'Index.md'), '# Index\n', 'utf8');
-    await writeFile(path.join(dir, '.llmwiki', 'wiki', 'Log.md'), '# Log\n', 'utf8');
-    await writeFile(path.join(dir, 'package.json'), JSON.stringify({ scripts: {} }), 'utf8');
-
-    const scanDir = path.join(dir, '.llmwiki', 'run');
-    await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: scanDir });
-    const lint = await lintDocs({ scanDir, repoPath: dir });
-    const broken = lint.issues.filter((i) => i.code === 'broken-documented-file-path');
-    assert.equal(broken.length, 0, 'should not flag wiki page references that exist in .llmwiki/wiki/');
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
-});
-
-test('lintDocs still flags bare .md references that do not exist in repo or .llmwiki/wiki', async () => {
-  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-missingwiki-'));
-  try {
-    await mkdir(path.join(dir, '.llmwiki', 'wiki'), { recursive: true });
-    await mkdir(path.join(dir, 'docs'), { recursive: true });
-    await writeFile(path.join(dir, '.llmwiki', 'config.json'), JSON.stringify({
-      documentation: { ingest: true, include: ['docs/**/*.md'], exclude: [], stale_after_days: 9999 }
-    }), 'utf8');
-    await writeFile(path.join(dir, 'docs', 'PLAN.md'), '# Plan\n\nSee `TotallyMissingPage.md`.\n', 'utf8');
-    await writeFile(path.join(dir, 'package.json'), JSON.stringify({ scripts: {} }), 'utf8');
-
-    const scanDir = path.join(dir, '.llmwiki', 'run');
-    await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: scanDir });
-    const lint = await lintDocs({ scanDir, repoPath: dir });
-    const broken = lint.issues.filter((i) => i.code === 'broken-documented-file-path');
-    assert.ok(broken.length >= 1, 'should flag .md references that do not exist anywhere');
+    assert.deepEqual(await lintMessages(), expected);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
