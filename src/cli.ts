@@ -63,7 +63,7 @@ Commands:
   init      Add .llmwiki config/schema files to a repository.
   scan      Scan a repository into .llmwiki source cards and manifest files.
   plan      Create a bootstrap or incremental wiki compilation plan.
-  compile   Generate or update local wiki markdown pages.
+  compile   Generate or update local wiki markdown pages, and delete old generated pages.
   lint      Validate generated wiki pages.
   lint-docs Validate ingested markdown documentation before compilation.
   publish   Push local wiki pages to GitHub Wiki or GitHub Pages.

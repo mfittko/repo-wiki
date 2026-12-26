@@ -1,11 +1,15 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { compileWiki, computeArchDecision } from '../src/compiler.js';
 import { lintWiki } from '../src/linter.js';
-import { extractHumanNotes } from '../src/page-ownership.js';
+import { detectPageState, extractHumanNotes } from '../src/page-ownership.js';
+import { createBootstrapPlan } from '../src/planner.js';
+import { scanRepository } from '../src/scanner.js';
 import { MockLLMProvider } from '../src/llm-provider.js';
 import type { LLMProvider, LLMRequest, LLMResponse } from '../src/llm-provider.js';
 
@@ -880,6 +884,164 @@ test('compileWiki does not overwrite a human-owned page and summarizes owned_by 
   }
 });
 
+async function git(cwd: string, ...args: string[]) {
+  await promisify(execFile)('git', ['-c', 'user.name=Test User', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args], { cwd });
+}
+
+/** Commits one source file for each folder in `src`. `compile` scans, plans and compiles the repository. */
+async function makeSourceRepo(folders: string[]) {
+  const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-compiler-git-'));
+  const repo = path.join(dir, 'repo');
+  const scanDir = path.join(dir, 'scan');
+  const planFile = path.join(dir, 'plan.json');
+  const wikiDir = path.join(dir, 'wiki');
+  for (const folder of folders) {
+    await fs.mkdir(path.join(repo, 'src', folder), { recursive: true });
+    await fs.writeFile(path.join(repo, 'src', folder, 'index.ts'), `export const name = '${folder}';\n`, 'utf8');
+  }
+  await git(repo, 'init', '--quiet');
+  await git(repo, 'add', '--all');
+  await git(repo, 'commit', '--quiet', '--message', 'Add source');
+
+  const compile = async () => {
+    await scanRepository({ mode: 'bootstrap', repoPath: repo, outDir: scanDir });
+    const { plan } = await createBootstrapPlan({ scanDir, outFile: planFile });
+    const { summary, search } = await compileWiki({ scanDir, planFile, wikiDir });
+    return { plan, summary, searchPages: search.index.entries.map((entry) => entry.pagePath), wikiFiles: await fs.readdir(wikiDir) };
+  };
+  return { dir, repo, wikiDir, compile };
+}
+
+test('compileWiki removes the page and the search entries of a deleted module and lists the page in the summary', async () => {
+  const { dir, repo, compile } = await makeSourceRepo(['keep', 'old']);
+
+  try {
+    const first = await compile();
+    assert.ok(first.wikiFiles.includes('Module-old.md'));
+    assert.ok(first.searchPages.includes('Module-old.md'));
+    assert.deepEqual(first.summary.removed_pages, []);
+
+    await git(repo, 'rm', '-r', '--quiet', 'src/old');
+    await git(repo, 'commit', '--quiet', '--message', 'Delete module');
+    const second = await compile();
+
+    assert.deepEqual(second.summary.removed_pages, ['Module-old.md']);
+    assert.deepEqual(second.wikiFiles, first.wikiFiles.filter((file) => file !== 'Module-old.md'));
+    assert.ok(!second.searchPages.includes('Module-old.md'));
+    assert.ok(second.searchPages.includes('Module-keep.md'));
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+for (const [state, name, edit] of [
+  ['mixed', 'mixed page', (page: string) => page.replace('<!-- HUMAN_NOTES_START -->', '<!-- HUMAN_NOTES_START -->\nKeep this.')],
+  ['human-owned', 'human-owned page', (page: string) => page.replace('page_state: "generated"', 'page_state: "human-owned"')],
+  ['unmanaged', 'unmanaged page', (page: string) => page.replace(/^source_commit:.*\n/m, '')],
+  ['generated', 'page with notes and no end marker', (page: string) => page.replace('<!-- HUMAN_NOTES_END -->', 'Keep this.')],
+  ['generated', 'page with notes and no start marker', (page: string) => page.replace('<!-- HUMAN_NOTES_START -->', 'Keep this.')],
+  ['generated', 'page with notes in a second block', (page: string) => `${page}\n<!-- HUMAN_NOTES_START -->\nKeep this.\n<!-- HUMAN_NOTES_END -->\n`]
+] as const) {
+  test(`compileWiki keeps the ${name} of a deleted module`, async () => {
+    const { dir, repo, wikiDir, compile } = await makeSourceRepo(['keep', 'old']);
+
+    try {
+      await compile();
+      const pagePath = path.join(wikiDir, 'Module-old.md');
+      const edited = edit(await fs.readFile(pagePath, 'utf8'));
+      assert.equal(detectPageState(edited), state);
+      await fs.writeFile(pagePath, edited, 'utf8');
+
+      await git(repo, 'rm', '-r', '--quiet', 'src/old');
+      await git(repo, 'commit', '--quiet', '--message', 'Delete module');
+      const { summary } = await compile();
+
+      assert.equal(await fs.readFile(pagePath, 'utf8'), edited);
+      assert.deepEqual(summary.removed_pages, []);
+    } finally {
+      await fs.rm(dir, { recursive: true, force: true });
+    }
+  });
+}
+
+test('compileWiki writes the new page after a rename that changes only the case of a module', async () => {
+  const { dir, repo, compile } = await makeSourceRepo(['Ab']);
+
+  try {
+    assert.ok((await compile()).wikiFiles.includes('Module-Ab.md'));
+
+    // A file system that ignores case does not accept a direct rename.
+    await git(repo, 'mv', 'src/Ab', 'src/temporary');
+    await git(repo, 'mv', 'src/temporary', 'src/ab');
+    await git(repo, 'commit', '--quiet', '--message', 'Rename module');
+    const { summary, wikiFiles } = await compile();
+
+    assert.deepEqual(wikiFiles.filter((file) => /^module-ab\.md$/i.test(file)), ['Module-ab.md']);
+    assert.deepEqual(summary.removed_pages, ['Module-Ab.md']);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('compileWiki puts all of 51 modules in the plan, in Index.md and in the graph', async () => {
+  const names = Array.from({ length: 51 }, (_, index) => `m${index + 1}`);
+  const { dir, wikiDir, compile } = await makeSourceRepo(names);
+
+  try {
+    const { plan } = await compile();
+    const expected = names.map((name) => `Module-${name}.md`).sort();
+    const index = await fs.readFile(path.join(wikiDir, 'Index.md'), 'utf8');
+    const graph = JSON.parse(await fs.readFile(path.join(dir, 'graph.json'), 'utf8'));
+
+    assert.deepEqual(plan.pages.filter((page) => page.phase === 'modules').map((page) => page.path).sort(), expected);
+    assert.deepEqual([...index.matchAll(/\]\((Module-m\d+)\)/g)].map((match) => `${match[1]}.md`).sort(), expected);
+    assert.deepEqual(graph.nodes.filter((node: any) => node.kind === 'page' && node.path.startsWith('Module-')).map((node: any) => node.path).sort(), expected);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('compileWiki removes only markdown files at the top level of the wiki folder and does not follow symbolic links', async () => {
+  const { dir, scanDir, wikiDir, planFile } = await writeFixture({ manifest: buildArchManifest(), plan: createPlan() });
+  const oldPage = '---\nsource_commit: "abc123"\npage_state: "generated"\n---\n\n# Old\n';
+  const kept = [path.join(dir, 'outside.md'), path.join(wikiDir, 'Old.txt'), path.join(wikiDir, 'nested', 'Old.md'), path.join(wikiDir, 'Folder.md', 'Old.md')];
+
+  try {
+    for (const file of [...kept, path.join(wikiDir, 'Old.md')]) {
+      await fs.mkdir(path.dirname(file), { recursive: true });
+      await fs.writeFile(file, oldPage, 'utf8');
+    }
+    await fs.symlink(path.join(dir, 'outside.md'), path.join(wikiDir, 'Link.md'));
+
+    const { summary } = await compileWiki({ scanDir, planFile, wikiDir });
+
+    assert.deepEqual(summary.removed_pages, ['Old.md']);
+    await assert.rejects(fs.access(path.join(wikiDir, 'Old.md')), { code: 'ENOENT' });
+    for (const file of [...kept, path.join(wikiDir, 'Link.md')]) {
+      assert.equal(await fs.readFile(file, 'utf8'), oldPage);
+    }
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('compileWiki stops before it writes a page when it cannot delete an old page', async (t) => {
+  const { dir, scanDir, wikiDir, planFile } = await writeFixture({ manifest: buildArchManifest(), plan: createPlan() });
+
+  try {
+    await fs.mkdir(wikiDir);
+    await fs.writeFile(path.join(wikiDir, 'Old.md'), '---\nsource_commit: "abc123"\n---\n', 'utf8');
+    t.mock.method(fs, 'unlink', async () => {
+      throw Object.assign(new Error('EACCES: permission denied'), { code: 'EACCES' });
+    });
+
+    await assert.rejects(compileWiki({ scanDir, planFile, wikiDir }), { code: 'EACCES' });
+    assert.deepEqual(await fs.readdir(wikiDir), ['Old.md']);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('compileWiki does not overwrite unmanaged pages by default', async () => {
   const manifest = {
     remote: 'origin',
@@ -1228,6 +1390,7 @@ test('compileWiki in LLM mode does not overwrite existing page when provider out
     ''
   ].join('\n');
   await fs.writeFile(path.join(wikiDir, 'Module-Auth.md'), existingContent, 'utf8');
+  await fs.writeFile(path.join(wikiDir, 'Module-Old.md'), existingContent, 'utf8');
 
   // Provider that returns content that fails wiki patch validation (no frontmatter).
   const badProvider: LLMProvider = {
@@ -1247,6 +1410,7 @@ test('compileWiki in LLM mode does not overwrite existing page when provider out
     // must prevent partial writes of deterministic pages from the same run.
     const afterCompile = await fs.readFile(path.join(wikiDir, 'Module-Auth.md'), 'utf8');
     assert.equal(afterCompile, existingContent);
+    assert.equal(await fs.readFile(path.join(wikiDir, 'Module-Old.md'), 'utf8'), existingContent, 'the failed run must not remove an old page');
     await assert.rejects(
       () => fs.readFile(path.join(wikiDir, 'Home.md'), 'utf8'),
       (error: any) => error?.code === 'ENOENT'
@@ -2277,10 +2441,14 @@ test('compileWiki in LLM mode skips Architecture.md LLM call when fingerprint un
     const archAfter1 = await fs.readFile(path.join(wikiDir, 'Architecture.md'), 'utf8');
     assert.match(archAfter1, /arch_inputs_fingerprint: "[a-f0-9]{16}"/);
 
-    // Second compile – same manifest/plan: fingerprint matches, LLM call should be skipped
+    // Second compile – same manifest/modules: fingerprint matches, LLM call should be skipped.
+    // The plan does not list the page, so only the compiler protects it from the removal of old pages.
+    const plan = createLLMPlan();
+    await fs.writeFile(planFile, JSON.stringify({ ...plan, pages: plan.pages.filter((page) => page.path !== 'Architecture.md') }), 'utf8');
     const result2 = await compileWiki({ scanDir, planFile, wikiDir, config, _provider: countingProvider });
     assert.equal(archCallCount, 1, 'Architecture LLM call must NOT be made when fingerprint matches');
     assert.equal(result2.summary.architecture_decision, 'skipped');
+    assert.deepEqual(result2.summary.removed_pages, []);
 
     // Existing LLM-generated Architecture.md must remain unchanged (byte-stable)
     const archAfter2 = await fs.readFile(path.join(wikiDir, 'Architecture.md'), 'utf8');

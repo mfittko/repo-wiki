@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { hasDataModelSignals } from './data-model-signals.js';
 import { promises as fs } from 'node:fs';
 import { loadWikiGraph, selectAffectedPagePaths } from './wiki-graph.js';
@@ -235,13 +236,41 @@ function groupIntoModules(files) {
     groups.set(groupName, existing);
   }
 
+  const slugs = uniqueSlugs([...groups.values()]);
+
   return [...groups.values()]
     .map((group) => ({
       ...group,
+      slug: slugs.get(group.name),
       important_reasons: [...group.important_reasons].sort(),
       files: group.files.sort()
     }))
     .sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
+}
+
+/** File systems limit a file name to 255 bytes. GitHub Pages writes each ASCII slug as `<slug>.html`. */
+const MAX_SLUG_LENGTH = 250;
+
+/** Maps each module name to a unique slug. Equal slugs get a hash of the module name, which gets longer until all slugs differ. */
+function uniqueSlugs(groups: { name: string; slug: string }[]): Map<string, string> {
+  const slugs = new Map(groups.map(({ name, slug }) => [name, slug]));
+
+  for (let hashLength = 6; ; hashLength += 1) {
+    // Page names that differ only in case are one file on a file system that ignores case.
+    const counts = new Map<string, number>();
+    for (const slug of slugs.values()) {
+      counts.set(slug.toLowerCase(), (counts.get(slug.toLowerCase()) || 0) + 1);
+    }
+
+    const conflicts = groups.filter(({ name }) => counts.get(slugs.get(name)!.toLowerCase())! > 1);
+    if (conflicts.length === 0) {
+      return slugs;
+    }
+    for (const { name, slug } of conflicts) {
+      const suffix = `-${createHash('sha256').update(name).digest('hex').slice(0, hashLength)}`;
+      slugs.set(name, `${slug.slice(0, MAX_SLUG_LENGTH - suffix.length)}${suffix}`);
+    }
+  }
 }
 
 function inferGroupName(filePath) {
@@ -256,7 +285,7 @@ function inferGroupName(filePath) {
   if (parts[0] === 'docs') return 'Documentation';
   if (parts[0] === '.github') return 'CI and Automation';
 
-  return 'Repository Root';
+  return parts.length > 1 ? `Folder ${parts[0]}` : 'Repository Root';
 }
 
 function createPagePlan(manifest, modules) {
@@ -275,7 +304,6 @@ function createPagePlan(manifest, modules) {
 
   const modulePages = modules
     .filter((module) => module.files.length >= 1)
-    .slice(0, 50)
     .map((module) => page(`${module.slug}.md`, 'modules', `Compiled page for ${module.name}.`, module.name));
 
   const crossCutting = [
@@ -304,6 +332,7 @@ function page(path, phase, purpose, moduleName = null) {
 function slugify(value: string): string {
   return value
     .replace(/[^A-Za-z0-9]+/g, '-')
+    .slice(0, MAX_SLUG_LENGTH)
     .replace(/^-+|-+$/g, '') || 'Page';
 }
 

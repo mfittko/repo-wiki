@@ -513,7 +513,7 @@ repo-wiki init      Add config/schema/agent pointer files to a repo.
 repo-wiki scan      Produce manifest, source cards, and documentation cards.
 repo-wiki plan      Produce bootstrap or incremental page plan.
 repo-wiki lint-docs Validate ingested markdown before compilation.
-repo-wiki compile   Generate local wiki markdown.
+repo-wiki compile   Generate local wiki markdown, and delete old generated pages.
 repo-wiki lint      Validate generated wiki markdown.
 repo-wiki publish   Publish local wiki markdown to a configured Git remote, targeting GitHub Wiki or GitHub Pages.
 repo-wiki run       Orchestrate scan -> plan -> lint-docs -> compile -> lint -> optional publish.

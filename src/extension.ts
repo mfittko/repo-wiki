@@ -278,7 +278,7 @@ export default function repoWikiExtension(pi: ExtensionAPI) {
   pi.registerTool({
     name: 'repo_wiki_compile',
     label: 'Repo Wiki Compile',
-    description: 'Generate local wiki markdown from a scan and plan.',
+    description: 'Generate local wiki markdown from a scan and plan, and delete old generated pages.',
     promptSnippet: 'Compile a repo-wiki from scan and plan.',
     promptGuidelines: ['Use repo_wiki_compile after scan and plan.'],
     parameters: repoWikiCompileSchema,

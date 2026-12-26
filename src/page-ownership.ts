@@ -96,11 +96,21 @@ export function preserveHumanNotes(content: string, notes: string): string {
  * line-ending style and white space at the end of the file do not change the hash.
  */
 export function hashPageText(content: string): string {
+  return createHash('sha256').update(removeNotesBlock(content).replace(/\r\n?/g, '\n').trimEnd()).digest('hex');
+}
+
+/** Return true when a notes marker is outside the first complete notes block. Such a page can hold notes that `extractHumanNotes` does not return. */
+export function hasStrayNotesMarker(content: string): boolean {
+  const text = removeNotesBlock(content);
+  return text.includes(HUMAN_NOTES_START) || text.includes(HUMAN_NOTES_END);
+}
+
+/** Remove the first complete HUMAN_NOTES block with its markers. */
+function removeNotesBlock(content: string): string {
   const block = findNotesBlock(content);
-  const text = block
+  return block
     ? content.slice(0, block.notesStart - HUMAN_NOTES_START.length) + content.slice(block.notesEnd + HUMAN_NOTES_END.length)
     : content;
-  return createHash('sha256').update(text.replace(/\r\n?/g, '\n').trimEnd()).digest('hex');
 }
 
 /** Return true for a compiler page, also after publish replaced its frontmatter with a provenance block. */

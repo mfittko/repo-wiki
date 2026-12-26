@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -96,6 +97,81 @@ test('createBootstrapPlan groups modules and emits cross-cutting pages from mani
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+/** Plans a manifest with the given source files and returns the plan with its module pages. */
+async function planFiles(filePaths: string[]) {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-plan-files-'));
+  try {
+    const files = filePaths.map((file) => ({ path: file, category: 'source', language: 'Go', runtime_hints: [], reasons: [], bytes: 100 }));
+    await writeFile(path.join(dir, 'manifest.json'), JSON.stringify({ commit: 'abc123', totals: { runtime_hints: {} }, files }), 'utf8');
+    const { plan } = await createBootstrapPlan({ scanDir: dir, outFile: path.join(dir, 'plan.json') });
+    const modulePages = Object.fromEntries(plan.pages.filter((page) => page.phase === 'modules').map((page) => [page.moduleName, page.path]));
+    return { plan, modulePages };
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('createBootstrapPlan adds a hash of the module name only to page names that are equal without regard to case', async () => {
+  const { plan, modulePages } = await planFiles(['src/a-b/x.go', 'src/a_b/x.go', 'src/Ab/x.go', 'src/ab/x.go', 'src/other/x.go']);
+  const hash = (name: string) => createHash('sha256').update(name).digest('hex').slice(0, 6);
+
+  assert.deepEqual(modulePages, {
+    'Module a-b': `Module-a-b-${hash('Module a-b')}.md`,
+    'Module a_b': `Module-a-b-${hash('Module a_b')}.md`,
+    'Module Ab': `Module-Ab-${hash('Module Ab')}.md`,
+    'Module ab': `Module-ab-${hash('Module ab')}.md`,
+    'Module other': 'Module-other.md'
+  });
+  assert.equal(new Set(Object.values(modulePages).map((page) => String(page).toLowerCase())).size, 5);
+
+  const directPage = (source: string) => plan.affected_page_graph.source_to_pages
+    .find((entry) => entry.source === source)?.pages.find((page) => page.reasons.includes('direct_module'))?.page;
+  assert.equal(directPage('src/a-b/x.go'), modulePages['Module a-b']);
+  assert.equal(directPage('src/a_b/x.go'), modulePages['Module a_b']);
+});
+
+for (const [name, files, expected] of [
+  ['the six-character hashes of two modules are equal', ['src/a__-_----_--_----b/x.go', 'src/a_-_-_-_-_-__----b/x.go'], {
+    'Module a__-_----_--_----b': 'Module-a-b-2f9ed00.md',
+    'Module a_-_-_-_-_-__----b': 'Module-a-b-2f9ed0a.md'
+  }],
+  ['a folder has the name of a page with a suffix', ['src/a-b/x.go', 'src/a_b/x.go', 'src/a-b-862cff/x.go'], {
+    'Module a-b': 'Module-a-b-862cff9.md',
+    'Module a_b': 'Module-a-b-c89cbb.md',
+    'Module a-b-862cff': 'Module-a-b-862cff-6af08ab.md'
+  }]
+] as const) {
+  test(`createBootstrapPlan makes the hash longer when ${name}`, async () => {
+    assert.deepEqual((await planFiles([...files])).modulePages, expected);
+    assert.deepEqual((await planFiles([...files].reverse())).modulePages, expected, 'the file order must not change the page names');
+  });
+}
+
+test('createBootstrapPlan keeps each page name within the file name limit when folder names are long', async () => {
+  const names = [`${'a'.repeat(240)}-b`, `${'a'.repeat(240)}_b`, `${'c'.repeat(254)}1`, `${'c'.repeat(254)}2`, 'd'.repeat(255)];
+  const pages = Object.values((await planFiles(names.map((name) => `src/${name}/x.go`))).modulePages).map(String);
+
+  assert.equal(new Set(pages.map((page) => page.toLowerCase())).size, names.length);
+  for (const page of pages) {
+    const htmlName = page.replace(/\.md$/, '.html');
+    assert.ok(Buffer.byteLength(htmlName) <= 255, `${htmlName} has ${Buffer.byteLength(htmlName)} bytes`);
+  }
+});
+
+test('createBootstrapPlan without a known layout plans one page for each top-level folder and one page for the root files', async () => {
+  const { plan, modulePages } = await planFiles(['go.mod', 'gin.go', 'binding/json.go', 'render/html.go', 'render/deep/er/xml.go', '.vscode/tasks.json', 'src']);
+
+  assert.deepEqual(modulePages, {
+    'Folder .vscode': 'Folder-vscode.md',
+    'Folder binding': 'Folder-binding.md',
+    'Folder render': 'Folder-render.md',
+    'Repository Root': 'Repository-Root.md'
+  });
+  const filesOf = (name: string) => plan.modules.find((module) => module.name === name).files;
+  assert.deepEqual(filesOf('Repository Root'), ['gin.go', 'go.mod', 'src']);
+  assert.deepEqual(filesOf('Folder render'), ['render/deep/er/xml.go', 'render/html.go']);
 });
 
 test('createBootstrapPlan emits data-model page for ORM-only signal paths', async () => {
@@ -426,10 +502,10 @@ test('createBootstrapPlan builds affected_page_graph mapping source files to wik
       'cross_cutting_data_model: schema.prisma has model surfaces → Architecture.md affected');
 
     // Architecture.md should appear for test files that have module membership
-    // (test/server.test.ts resolves to 'Repository Root' module in this fixture)
+    // (test/server.test.ts resolves to 'Folder test' module in this fixture)
     const testFileArchEntry = pageReasons(testFile, 'Architecture.md');
     assert.ok(testFileArchEntry.includes('module_membership'),
-      'test file in Repository Root module should have module_membership for Architecture.md');
+      'test file in Folder test module should have module_membership for Architecture.md');
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

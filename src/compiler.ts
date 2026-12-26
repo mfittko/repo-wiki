@@ -6,7 +6,7 @@ import { assembleAllPageContexts, assemblePageContext } from './context-assemble
 import { buildRouteSurfaceIndex, cleanDocumentedPathTarget, collectKnownEnvironmentVariables, collectManifestDirectories, dedupeRouteValidationFindings, normalizeRepoPath, resolveDocumentedPathFromManifest, validateRouteClaims } from './docs-validation.js';
 import { classifyDocumentedCommands, extractRouteClaims, mergePackageScripts } from './docs-ingestor.js';
 import { extractFrontmatterBlock } from './frontmatter.js';
-import { detectPageState, extractHumanNotes, preserveHumanNotes } from './page-ownership.js';
+import { detectPageState, extractHumanNotes, hasStrayNotesMarker, preserveHumanNotes } from './page-ownership.js';
 import { buildRequest, createProvider, createProviderFromResolvedConfig, LLMProviderError, resolveArchitectureOverrides, resolveProviderConfig } from './llm-provider.js';
 import type { LLMProvider } from './llm-provider.js';
 import { synthesizeWikiPage, WikiPatchError } from './wiki-patch.js';
@@ -249,6 +249,13 @@ export async function compileWiki({
     throw new Error(`LLM compilation failed for ${llmErrors.length} page(s): ${llmErrors.map(formatLLMError).join('; ')}`);
   }
 
+  // The removal runs before the writes. On a file system that ignores case, the old page can be the file of a new page.
+  const removedPages = await removeOldPages(wikiDir, new Set([
+    'Architecture.md', // LLM mode takes an unchanged page out of `pages`.
+    ...pages.keys(),
+    ...(plan.pages || []).map((page: any) => String(page?.path || ''))
+  ]));
+
   for (const [file, initialContent] of pages) {
     let newContent = initialContent;
     const filePath = path.join(wikiDir, file);
@@ -343,12 +350,34 @@ export async function compileWiki({
       llm_pages: llmGeneratedPages.size,
       skipped,
       skipped_by_state: skippedByState,
+      removed_pages: removedPages,
       commit: manifest.commit,
       contexts: pageContexts.length,
       architecture_decision: archDecision ?? 'full-regenerated',
       search: search.summary
     }
   };
+}
+
+/**
+ * Deletes each generated page at the top level of the wiki folder that is not a current page. Returns the file names.
+ * A page with a damaged notes block stays, because it can hold human notes.
+ */
+async function removeOldPages(wikiDir: string, currentPages: Set<string>): Promise<string[]> {
+  const removed: string[] = [];
+  for (const entry of await fs.readdir(wikiDir, { withFileTypes: true })) {
+    // isFile() is false for a symbolic link, so a linked page stays.
+    if (!entry.isFile() || !entry.name.endsWith('.md') || currentPages.has(entry.name)) {
+      continue;
+    }
+    const filePath = path.join(wikiDir, entry.name);
+    const content = await fs.readFile(filePath, 'utf8');
+    if (detectPageState(content) === 'generated' && !hasStrayNotesMarker(content)) {
+      await fs.unlink(filePath);
+      removed.push(entry.name);
+    }
+  }
+  return removed.sort();
 }
 
 type WikiGraphNodeKind = 'page' | 'source' | 'documentation' | 'module';

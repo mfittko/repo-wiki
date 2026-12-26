@@ -61,6 +61,14 @@ source_paths:
 
 `page_state` is emitted for generated pages, including `_Sidebar.md`, and may be `generated`, `mixed`, or `human-owned`. Pages marked `human-owned` or `owned_by: "human"` are skipped by the compiler; generated pages with non-empty preserved HUMAN_NOTES are rewritten as `mixed`. Existing pages without repo-wiki ownership metadata are treated as unmanaged and are not overwritten or adopted by default; adoption must be explicit by adding generated frontmatter/ownership metadata.
 
+## Old pages
+
+- `repo-wiki compile` and `repo-wiki run` delete each markdown file at the top level of the wiki folder that has the state `generated` and is not a page of the plan. Text outside the `HUMAN_NOTES` block is deleted with the page. The summary field `removed_pages` lists these files.
+- A page with `source_commit` counts as generated. The author of a hand-written page with `source_commit` must set `page_state: "human-owned"` to keep it.
+- Pages with the state `mixed`, `human-owned` or `unmanaged` stay. Pages with a damaged `HUMAN_NOTES` block (only one marker, or a second block), symbolic links and files in subfolders also stay.
+- Each repository needs its own wiki folder. A compile deletes the generated pages of another repository in the same folder.
+- `repo-wiki lint` reports the warning `page-not-in-graph` for each top-level page that has `source_commit` and is not a page of the graph artifact. Without a graph artifact of a supported schema, lint does not report this warning.
+
 ## Graph artifact contract
 
 `repo-wiki compile` also writes a deterministic graph artifact to `.llmwiki/graph.json`.
@@ -110,6 +118,7 @@ Error-level:
 Warning-level:
 
 - orphan pages
+- top-level pages that are not in the graph artifact
 - missing source paths
 - stale source hashes
 - duplicate concept pages
