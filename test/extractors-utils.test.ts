@@ -525,7 +525,7 @@ test('git helpers cover success and fallback paths', async () => {
   }
 });
 
-test('lintDocs reports stale, contradicted, unvalidated, and broken-link issues', async () => {
+test('lintDocs reports stale, unvalidated, and broken-link issues and no issue for a contradiction list', async () => {
   const repoDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-lint-docs-'));
   const scanDir = path.join(repoDir, '.llmwiki', 'run');
 
@@ -578,11 +578,10 @@ test('lintDocs reports stale, contradicted, unvalidated, and broken-link issues'
     await writeFile(path.join(scanDir, 'manifest.json'), JSON.stringify(manifest), 'utf8');
 
     const result = await lintDocs({ scanDir, repoPath: repoDir });
-    assert.equal(result.summary.errors, 1);
+    assert.equal(result.summary.errors, 0);
     assert.equal(result.summary.warnings, 3);
     assert.deepEqual(result.issues.map((issue) => issue.code).sort(), [
       'broken-documentation-link',
-      'contradicted-documentation',
       'stale-documentation',
       'unvalidated-documentation-claims'
     ]);

@@ -5,6 +5,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { scanRepository } from '../src/scanner.js';
 import { lintDocs } from '../src/docs-linter.js';
+import { initProject } from '../src/init.js';
 import {
   classifyDocumentedCommands,
   extractCiCommandSources,
@@ -688,12 +689,12 @@ test('lintDocs applies documentation validation strictness levels predictably', 
     }), 'utf8');
 
     // Baseline findings in this fixture:
-    // stale-documentation, contradicted-documentation, unvalidated-documentation-claims,
-    // unvalidated-route-claim, and broken-documentation-link.
+    // stale-documentation, unvalidated-documentation-claims, unvalidated-route-claim,
+    // and broken-documentation-link. The contradiction list gives no finding.
     for (const [strictness, expected] of [
-      ['standard', { errors: 1, warnings: 4 }],
-      ['lenient', { errors: 0, warnings: 5 }],
-      ['strict', { errors: 5, warnings: 0 }],
+      ['standard', { errors: 0, warnings: 4 }],
+      ['lenient', { errors: 0, warnings: 4 }],
+      ['strict', { errors: 4, warnings: 0 }],
       ['off', { errors: 0, warnings: 0 }]
     ] as const) {
       await writeFile(path.join(dir, '.llmwiki', 'config.json'), JSON.stringify({
@@ -706,6 +707,105 @@ test('lintDocs applies documentation validation strictness levels predictably', 
       assert.equal(lint.summary.errors, expected.errors);
       assert.equal(lint.summary.warnings, expected.warnings);
     }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('lintDocs gives the same result for a config file of an earlier init and for the current one', async () => {
+  // Literal copy of the earlier init template, plus lint.secret_like_content from the earlier code defaults.
+  const earlierConfig = {
+    schema_version: 1,
+    role: 'consumer-repository',
+    source: {
+      repo: '.',
+      default_mode: 'bootstrap',
+      exclude: [
+        '.git/**',
+        'node_modules/**',
+        'dist/**',
+        'build/**',
+        'coverage/**',
+        '.llmwiki/run/**',
+        '.llmwiki/wiki/**',
+        'tmp/**'
+      ],
+      suppress_nested_repositories: true
+    },
+    documentation: {
+      ingest: true,
+      authority: 'secondary',
+      include: ['README.md', 'docs/**/*.md', 'ADR/**/*.md', '.github/**/*.md'],
+      exclude: ['CHANGELOG.md', 'docs/archive/**', 'docs/old/**'],
+      stale_after_days: 180,
+      require_code_validation: true,
+      allow_unvalidated_context: true,
+      preserve_original_claims: false,
+      fail_on_stale_docs: false,
+      fail_on_conflicting_docs: true
+    },
+    compiler: {
+      mode: 'deterministic',
+      llm: {
+        provider: 'openai-compatible',
+        base_url: 'https://api.openai.com/v1',
+        model: 'gpt-4.1-mini',
+        api_key_env: 'LLMWIKI_LLM_API_KEY',
+        system_prompt: 'You compile source-grounded GitHub Wiki pages.',
+        temperature: 0.1,
+        max_output_tokens: 4000,
+        timeout_ms: 60000,
+        retries: 2,
+        validation_retries: 1
+      }
+    },
+    wiki: {
+      local_dir: '.llmwiki/wiki',
+      publish_remote_env: 'LLMWIKI_PUBLISH_REMOTE',
+      publish_branch: 'master',
+      max_pages: 500,
+      preserve_human_sections: true
+    },
+    publish: {
+      target: 'github-wiki',
+      wiki: { branch: 'master', frontmatter: 'provenance' },
+      pages: { branch: 'gh-pages', path: '.', frontmatter: 'preserve' }
+    },
+    lint: {
+      fail_on_errors: true,
+      warn_on_orphans: true,
+      block_secret_like_content: true,
+      broken_links: 'error',
+      secret_like_content: 'error',
+      stale_docs: 'warning',
+      contradicted_docs: 'error',
+      unvalidated_doc_claims: 'warning'
+    }
+  };
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-doc-earlier-config-'));
+  const scanDir = path.join(dir, '.llmwiki', 'run');
+  const scanAndLint = async () => {
+    await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: scanDir });
+    return (await lintDocs({ scanDir, repoPath: dir })).summary;
+  };
+  try {
+    await mkdir(path.join(dir, '.llmwiki'), { recursive: true });
+    await writeFile(path.join(dir, '.llmwiki', 'config.json'), JSON.stringify(earlierConfig), 'utf8');
+    // LLMWIKI_PUBLISH_REMOTE is left out: only the earlier file makes this name known through wiki.publish_remote_env.
+    await writeFile(path.join(dir, 'README.md'), '# Demo\n\nThe parser is deprecated. Set MISSING_TOKEN. See `docs/missing.md`.\n\nUse GET /missing API endpoint.\n', 'utf8');
+
+    const earlier = await scanAndLint();
+    await initProject({ repoPath: dir, force: true });
+    const current = await scanAndLint();
+
+    assert.equal(earlier.errors, 0);
+    assert.deepEqual(earlier.issues.map((issue) => issue.code).sort(), [
+      'broken-documented-file-path',
+      'stale-documentation',
+      'unvalidated-env-var',
+      'unvalidated-route-claim'
+    ]);
+    assert.deepEqual(current, earlier);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
