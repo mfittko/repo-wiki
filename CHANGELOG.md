@@ -39,6 +39,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - remove settings that have no effect.
 - say when a table on a page is cut.
 - stop false warnings about missing paths.
+- stop promising a config file that the package does not contain.
 
 ### Security
 - check every published file for secret-like text.
