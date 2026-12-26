@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - audit dependencies, order wiki runs and pass values by env.
 - start the changelog job again after a merge.
 - upgrade TypeScript, c8, Node types and pi.
+- show symbols and importers on module pages.
 
 ### Fixed
 - recognise root test folders and Go test files.
