@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.761Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.311Z"
 kind: "module"
 module: "Module docs-ingestor.ts"
 claim_status: "grounded"
@@ -27,17 +27,17 @@ Files grouped under Module docs-ingestor.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/docs-ingestor.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/docs-ingestor.ts): `CiWorkflowCommandSource`, `classifyDocumentedCommands`, `CommandClassification`, `CommandSource`, `CommandStatus`, `createDocumentationCard`, `DocumentedFilePath`, `extractCiCommands`, `extractCiCommandSources`, `extractDocumentationClaims`, `extractDocumentedFilePaths`, `extractJustfileTargetSources`, `extractMakeTargetSources`, `extractRouteClaims`, `extractSkippedCiCommands`, `extractTaskfileTargetSources`, `isDocumentationFile`, `MakeTargetSource`, `mergePackageScripts`, `SourceRange`, `TaskRunnerName`, `TaskRunnerTargetSource`, `validateDocClaims`
+- [src/docs-ingestor.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/docs-ingestor.ts): `CiWorkflowCommandSource`, `classifyDocumentedCommands`, `CommandClassification`, `CommandSource`, `CommandStatus`, `createDocumentationCard`, `DocumentedFilePath`, `extractCiCommands`, `extractCiCommandSources`, `extractDocumentationClaims`, `extractDocumentedFilePaths`, `extractJustfileTargetSources`, `extractMakeTargetSources`, `extractRouteClaims`, `extractSkippedCiCommands`, `extractTaskfileTargetSources`, `isDocumentationFile`, `MakeTargetSource`, `mergePackageScripts`, `SourceRange`, `TaskRunnerName`, `TaskRunnerTargetSource`, `validateDocClaims`
 
 ## Imported by
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/compiler.ts)
-- [src/docs-linter.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/docs-linter.ts)
-- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/scanner.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/compiler.ts)
+- [src/docs-linter.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/docs-linter.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/scanner.ts)
 
 ## Related tests
 
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/docs-linter.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/docs-linter.test.ts)
 
 ## Related pages
 

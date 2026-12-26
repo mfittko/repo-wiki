@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.761Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.311Z"
 kind: "module"
 module: "Module page-ownership.ts"
 claim_status: "grounded"
@@ -27,19 +27,19 @@ Files grouped under Module page-ownership.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/page-ownership.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/page-ownership.ts): `detectPageState`, `extractHumanNotes`, `hashPageText`, `hasStrayNotesMarker`, `injectHumanNotes`, `isGeneratedPage`, `PageState`, `preserveHumanNotes`
+- [src/page-ownership.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/page-ownership.ts): `detectPageState`, `extractHumanNotes`, `hashPageText`, `hasStrayNotesMarker`, `injectHumanNotes`, `isGeneratedPage`, `PageState`, `preserveHumanNotes`
 
 ## Imported by
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/compiler.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/index.ts)
-- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/publisher.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/compiler.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts)
+- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/publisher.ts)
 
 ## Related tests
 
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/compiler.test.ts)
-- [test/page-ownership.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/page-ownership.test.ts)
-- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/publisher.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/compiler.test.ts)
+- [test/page-ownership.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/page-ownership.test.ts)
+- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/publisher.test.ts)
 
 ## Related pages
 

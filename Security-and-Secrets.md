@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.759Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.309Z"
 kind: "security"
 claim_status: "grounded"
 source_paths: [".env.example",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml","scripts/attach-review-context.mjs","src/compiler.ts","src/llm-provider.ts","src/publisher.ts","src/utils/git.ts","test/accuracy.test.ts","test/compiler.test.ts","test/docs-linter.test.ts","test/extension.test.ts","test/extractors-utils.test.ts","test/fixtures/compiler-e2e/basic-node-service/repo/services/api/server.js","test/llm-provider.test.ts","test/publisher.test.ts","test/review-context.test.ts","test/scanner.test.ts","test/update-changelog.test.ts"]
@@ -12,24 +12,24 @@ page_state: "generated"
 
 ## Security-sensitive source areas
 
-- [.env.example](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/.env.example) - configuration, source
-- [.github/workflows/changelog-on-merge.yml](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/.github/workflows/changelog-on-merge.yml) - ci, configuration
-- [.github/workflows/changelog-release.yml](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/.github/workflows/changelog-release.yml) - ci, configuration
-- [.github/workflows/review-context.yml](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/.github/workflows/review-context.yml) - ci, configuration
-- [.github/workflows/wiki.yml](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/.github/workflows/wiki.yml) - ci, configuration
-- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/scripts/attach-review-context.mjs) - configuration, source
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/compiler.ts) - configuration, source
-- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/llm-provider.ts) - configuration, source
-- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/publisher.ts) - configuration, source
-- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/utils/git.ts) - configuration, source
-- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/accuracy.test.ts) - configuration, test
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/compiler.test.ts) - configuration, test
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/docs-linter.test.ts) - configuration, test
-- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/extension.test.ts) - configuration, test
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/extractors-utils.test.ts) - configuration, data-model, orm-model, test
-- [test/fixtures/compiler-e2e/basic-node-service/repo/services/api/server.js](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/fixtures/compiler-e2e/basic-node-service/repo/services/api/server.js) - configuration, test
-- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/llm-provider.test.ts) - configuration, test
-- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/publisher.test.ts) - configuration, test
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/review-context.test.ts) - configuration, test
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/scanner.test.ts) - configuration, data-model, orm-model, test
-- [test/update-changelog.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/update-changelog.test.ts) - configuration, test
+- [.env.example](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/.env.example) - configuration, source
+- [.github/workflows/changelog-on-merge.yml](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/.github/workflows/changelog-on-merge.yml) - ci, configuration
+- [.github/workflows/changelog-release.yml](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/.github/workflows/changelog-release.yml) - ci, configuration
+- [.github/workflows/review-context.yml](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/.github/workflows/review-context.yml) - ci, configuration
+- [.github/workflows/wiki.yml](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/.github/workflows/wiki.yml) - ci, configuration
+- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/scripts/attach-review-context.mjs) - configuration, source
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/compiler.ts) - configuration, source
+- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/llm-provider.ts) - configuration, source
+- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/publisher.ts) - configuration, source
+- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/utils/git.ts) - configuration, source
+- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/accuracy.test.ts) - configuration, test
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/compiler.test.ts) - configuration, test
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/docs-linter.test.ts) - configuration, test
+- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/extension.test.ts) - configuration, test
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/extractors-utils.test.ts) - configuration, data-model, orm-model, test
+- [test/fixtures/compiler-e2e/basic-node-service/repo/services/api/server.js](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/fixtures/compiler-e2e/basic-node-service/repo/services/api/server.js) - configuration, test
+- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/llm-provider.test.ts) - configuration, test
+- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/publisher.test.ts) - configuration, test
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/review-context.test.ts) - configuration, test
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/scanner.test.ts) - configuration, data-model, orm-model, test
+- [test/update-changelog.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/update-changelog.test.ts) - configuration, test

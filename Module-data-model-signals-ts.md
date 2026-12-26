@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.761Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.311Z"
 kind: "module"
 module: "Module data-model-signals.ts"
 claim_status: "grounded"
@@ -27,12 +27,12 @@ Files grouped under Module data-model-signals.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/data-model-signals.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/data-model-signals.ts): `hasDataModelSignals`
+- [src/data-model-signals.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/data-model-signals.ts): `hasDataModelSignals`
 
 ## Imported by
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/compiler.ts)
-- [src/planner.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/planner.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/compiler.ts)
+- [src/planner.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/planner.ts)
 
 ## Related pages
 

@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.761Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.311Z"
 kind: "module"
 module: "Module extractors.ts"
 claim_status: "grounded"
@@ -27,19 +27,19 @@ Files grouped under Module extractors.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/extractors.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/extractors.ts): `detectRuntimeHints`, `extractEnvironmentVariables`, `extractExportedSymbols`, `extractGoPackage`, `extractImports`, `extractMigrationSurfaces`, `extractModelSurfaces`, `extractRouteSurfaces`, `extractSymbols`, `isJavaScriptLike`
+- [src/extractors.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/extractors.ts): `detectRuntimeHints`, `extractEnvironmentVariables`, `extractExportedSymbols`, `extractGoPackage`, `extractImports`, `extractMigrationSurfaces`, `extractModelSurfaces`, `extractRouteSurfaces`, `extractSymbols`, `isJavaScriptLike`
 
 ## Imported by
 
-- [src/repository-analysis.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/repository-analysis.ts)
-- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/review-context.ts)
-- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/scanner.ts)
+- [src/repository-analysis.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/repository-analysis.ts)
+- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/review-context.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/scanner.ts)
 
 ## Related tests
 
-- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/extractors-go.test.ts)
-- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/extractors-rust.test.ts)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/extractors-utils.test.ts)
+- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/extractors-go.test.ts)
+- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/extractors-rust.test.ts)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/extractors-utils.test.ts)
 
 ## Related pages
 

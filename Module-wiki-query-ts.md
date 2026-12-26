@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.761Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.312Z"
 kind: "module"
 module: "Module wiki-query.ts"
 claim_status: "grounded"
@@ -27,18 +27,18 @@ Files grouped under Module wiki-query.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/wiki-query.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/wiki-query.ts): `buildWikiExplanation`, `buildWikiQueryAnswer`, `defaultGraphPathForWiki`, `findWikiGraphPath`, `formatWikiExplanation`, `formatWikiGraphPath`, `formatWikiQueryAnswer`, `WikiEvidence`, `WikiExplanation`, `WikiGraphPathResult`, `WikiQueryAnswer`
+- [src/wiki-query.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/wiki-query.ts): `buildWikiExplanation`, `buildWikiQueryAnswer`, `defaultGraphPathForWiki`, `findWikiGraphPath`, `formatWikiExplanation`, `formatWikiGraphPath`, `formatWikiQueryAnswer`, `WikiEvidence`, `WikiExplanation`, `WikiGraphPathResult`, `WikiQueryAnswer`
 
 ## Imported by
 
-- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/cli.ts)
-- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/extension.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/index.ts)
-- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/review-context.ts)
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/cli.ts)
+- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/extension.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts)
+- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/review-context.ts)
 
 ## Related tests
 
-- [test/wiki-query.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/wiki-query.test.ts)
+- [test/wiki-query.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/wiki-query.test.ts)
 
 ## Related pages
 

@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
-compiled_at: "2026-12-26T06:52:18.761Z"
+source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
+compiled_at: "2026-12-26T07:12:20.311Z"
 kind: "module"
 module: "Module prompts.ts"
 claim_status: "grounded"
@@ -27,16 +27,16 @@ Files grouped under Module prompts.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/prompts.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/prompts.ts): `buildArchitecturePrompt`, `buildCrossCuttingPrompt`, `buildFoundationPrompt`, `buildModulePrompt`, `buildPrompt`, `BuiltPrompt`, `DocCardContext`, `MigrationContext`, `ModelContext`, `ModuleInfo`, `PageArchetype`, `PromptContext`, `RouteContext`, `SourceCardContext`
+- [src/prompts.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/prompts.ts): `buildArchitecturePrompt`, `buildCrossCuttingPrompt`, `buildFoundationPrompt`, `buildModulePrompt`, `buildPrompt`, `BuiltPrompt`, `DocCardContext`, `MigrationContext`, `ModelContext`, `ModuleInfo`, `PageArchetype`, `PromptContext`, `RouteContext`, `SourceCardContext`
 
 ## Imported by
 
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/index.ts)
-- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/llm-provider.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts)
+- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/llm-provider.ts)
 
 ## Related tests
 
-- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/llm-provider.test.ts)
+- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/llm-provider.test.ts)
 
 ## Related pages
 
