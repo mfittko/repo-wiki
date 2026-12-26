@@ -66,6 +66,9 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
   if (headRef !== undefined) {
     await assertHeadIsCheckedOut(absoluteRepo, usesGit, commit, headRef);
   }
+  const hasUncommittedChanges = async () => commit !== 'unknown'
+    && (await listChangedPaths(absoluteRepo, !suppressNestedRepositories, commit)).some((changed) => !shouldExclude(changed, effectiveExclude));
+  const dirtyBeforeRead = await hasUncommittedChanges();
   const remote = usesGit ? await getGitRemote(absoluteRepo) : 'unknown';
   const suppressedNestedRepositories: string[] = [];
   const files = usesGit
@@ -172,9 +175,9 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     }
   }
 
-  // This check runs after the files are read, so a change during the scan also sets the mark.
-  const dirty = commit !== 'unknown'
-    && (await listChangedPaths(absoluteRepo, !suppressNestedRepositories, commit)).some((changed) => !shouldExclude(changed, effectiveExclude));
+  // The second check finds a change during the scan. The first check finds a change that is restored during the scan.
+  // shortcut: a change that is made and restored between both checks sets no mark, compare the read content with the commit if this matters.
+  const dirty = dirtyBeforeRead || await hasUncommittedChanges();
 
   const analysis = buildRepositoryAnalysis(cards);
 

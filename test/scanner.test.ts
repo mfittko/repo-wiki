@@ -812,17 +812,25 @@ test('scanRepository does not mark a clean checkout or a change in an excluded t
   }
 });
 
-test('scanRepository marks a change or a new commit during the scan as dirty', async () => {
+test('scanRepository marks a change, a new commit or a restored change during the scan as dirty', async () => {
   const originalPath = process.env.PATH;
   const realGit = (await execFileAsync('which', ['git'])).stdout.trim();
+  const early = 'export const early = 1;\n';
   const change = 'echo "export const late = 1;" >> src/a.ts';
+  // The scan reads the remote after the first check for changes and before the files.
+  const beforeRead = '[ "$1" = config ]';
+  const afterRead = 'ls ../scan/cards/*.json >/dev/null 2>&1';
 
-  for (const action of [change, `${change}; "${realGit}" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --quiet --all --message Late`]) {
-    const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export const early = 1;\n' });
+  for (const { content, when, action } of [
+    { content: early, when: beforeRead, action: change },
+    { content: early, when: beforeRead, action: `${change}; "${realGit}" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --quiet --all --message Late` },
+    { content: `${early}export const late = 1;\n`, when: afterRead, action: `"${realGit}" checkout --quiet -- src/a.ts` }
+  ]) {
+    const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': early });
     try {
       const commit = await git(repo, 'rev-parse', 'HEAD');
-      // The scan reads the remote after the commit and before the files, so this wrapper changes the file between both.
-      await writeFiles(parent, { 'bin/git': `#!/bin/sh\nif [ "$1" = config ]; then ${action}; fi\nexec "${realGit}" "$@"\n` });
+      await writeFiles(repo, { 'src/a.ts': content });
+      await writeFiles(parent, { 'bin/git': `#!/bin/sh\nif ${when}; then ${action}; fi\nexec "${realGit}" "$@"\n` });
       await fs.chmod(path.join(parent, 'bin', 'git'), 0o755);
       process.env.PATH = `${path.join(parent, 'bin')}${path.delimiter}${originalPath}`;
       const manifest = await scan();
