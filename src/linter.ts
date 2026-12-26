@@ -144,6 +144,9 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
 
 /** Throws when the wiki lint reports an error. Warnings do not stop a publish. */
 export async function assertWikiLint(options: { wikiDir: string; scanDir: string }) {
+  if (!(await fs.access(options.wikiDir).then(() => true).catch(() => false))) {
+    throw new Error(`Wiki directory does not exist: ${path.resolve(options.wikiDir)}`);
+  }
   const { issues, summary } = await lintWiki(options);
   if (summary.errors > 0) {
     const errors = issues.filter((issue) => issue.level === 'error').map((issue) => `ERROR ${issue.code} ${issue.message}`);

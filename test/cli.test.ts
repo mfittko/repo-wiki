@@ -232,6 +232,19 @@ test('CLI publish works without a scan folder and stops on wiki lint errors, als
   }
 });
 
+test('CLI publish names the missing wiki folder', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+
+  try {
+    const wikiDir = path.join(tempDir, 'missing');
+    const { stderr, exitCode } = await captureCliResult(['publish', '--wiki', wikiDir], tempDir);
+    assert.equal(exitCode, 1);
+    assert.ok(stderr.includes(`Wiki directory does not exist: ${wikiDir}`));
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
 test('CLI publish warns and falls back for an unknown frontmatter policy', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
