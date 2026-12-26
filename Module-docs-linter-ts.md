@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
-compiled_at: "2026-12-26T03:51:43.816Z"
+source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
+compiled_at: "2026-12-26T04:34:58.866Z"
 kind: "module"
 module: "Module docs-linter.ts"
 claim_status: "grounded"
@@ -25,12 +25,12 @@ Generated first-pass page for files grouped under Module docs-linter.ts. This sh
 
 ## Source files
 
-- [src/docs-linter.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/src/docs-linter.ts)
+- [src/docs-linter.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/src/docs-linter.ts)
 
 ## Related tests
 
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/docs-linter.test.ts)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/extractors-utils.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/docs-linter.test.ts)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/extractors-utils.test.ts)
 
 ## Related pages
 

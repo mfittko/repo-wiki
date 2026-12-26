@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
-compiled_at: "2026-12-26T03:51:43.816Z"
+source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
+compiled_at: "2026-12-26T04:34:58.866Z"
 kind: "module"
 module: "Module utils"
 claim_status: "grounded"
@@ -25,16 +25,16 @@ Generated first-pass page for files grouped under Module utils. This should be r
 
 ## Source files
 
-- [src/utils/fs.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/src/utils/fs.ts)
-- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/src/utils/git.ts)
+- [src/utils/fs.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/src/utils/fs.ts)
+- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/src/utils/git.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/compiler-eval.test.ts)
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/docs-linter.test.ts)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/extractors-utils.test.ts)
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/review-context.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/scanner.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/compiler-eval.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/docs-linter.test.ts)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/extractors-utils.test.ts)
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/review-context.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/scanner.test.ts)
 
 ## Related pages
 

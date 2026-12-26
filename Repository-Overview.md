@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
-compiled_at: "2026-12-26T03:51:43.805Z"
+source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
+compiled_at: "2026-12-26T04:34:58.858Z"
 kind: "repository_overview"
 claim_status: "grounded"
 source_paths: [".devloops",".env.example",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml",".gitignore","bin/repo-wiki.ts","LICENSE","package-lock.json","package.json","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","src/cli.ts","src/compiler.ts","src/config.ts","src/context-assembler.ts","src/data-model-signals.ts","src/docs-ingestor.ts","src/docs-linter.ts","src/docs-validation.ts","src/extension-install.ts","src/extension.ts","src/extractors.ts","src/frontmatter.ts","src/index.ts","src/init.ts","src/language.ts","src/linter.ts","src/llm-provider.ts","src/page-ownership.ts","src/planner.ts","src/prompts.ts","src/publisher.ts","src/repository-analysis.ts","src/review-context.ts","src/scanner.ts","src/search.ts","src/secret-patterns.ts","src/utils/fs.ts","src/utils/git.ts","src/wiki-graph.ts","src/wiki-patch.ts","src/wiki-query.ts","test/accuracy.test.ts"]
@@ -33,10 +33,17 @@ page_state: "generated"
 
 ## Main knowledge units
 
-- [Repository Root](Repository-Root.html) - 55 files
+- [Folder test](Folder-test.html) - 36 files
 - [CI and Automation](CI-and-Automation.html) - 19 files
 - [Documentation](Documentation.html) - 15 files
+- [Repository Root](Repository-Root.html) - 10 files
+- [Folder prompts](Folder-prompts.html) - 3 files
+- [Folder scripts](Folder-scripts.html) - 2 files
 - [Module utils](Module-utils.html) - 2 files
+- [Folder .llmwiki](Folder-llmwiki.html) - 1 files
+- [Folder .pi](Folder-pi.html) - 1 files
+- [Folder bin](Folder-bin.html) - 1 files
+- [Folder skills](Folder-skills.html) - 1 files
 - [Module cli.ts](Module-cli-ts.html) - 1 files
 - [Module compiler.ts](Module-compiler-ts.html) - 1 files
 - [Module config.ts](Module-config-ts.html) - 1 files

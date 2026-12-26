@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
-compiled_at: "2026-12-26T03:51:43.817Z"
+source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
+compiled_at: "2026-12-26T04:34:58.866Z"
 kind: "module"
 module: "Module linter.ts"
 claim_status: "grounded"
@@ -25,12 +25,12 @@ Generated first-pass page for files grouped under Module linter.ts. This should 
 
 ## Source files
 
-- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/src/linter.ts)
+- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/src/linter.ts)
 
 ## Related tests
 
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/compiler.test.ts)
-- [test/linter.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/linter.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/compiler.test.ts)
+- [test/linter.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/linter.test.ts)
 
 ## Related pages
 

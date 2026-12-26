@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
-compiled_at: "2026-12-26T03:51:43.812Z"
+source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
+compiled_at: "2026-12-26T04:34:58.863Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -44,11 +44,11 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
 
 - Documentation ingestion enabled: true
 - Documentation files scanned: 24
-- Claims extracted: 40
+- Claims extracted: 41
 - Stale documents: 20
 - Commands found in docs: 29
 - Environment variable mentions: 29
-- File path references: 101
+- File path references: 103
 
 ## Documentation status table
 
@@ -77,7 +77,7 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
 | `docs/plans/wiki-graph.md` | stale | secondary | 196 | 3 | 0 | 0 |
 | `docs/plans/wiki-health.md` | stale | secondary | 229 | 0 | 0 | 0 |
 | `docs/WHY.md` | stale | secondary | 230 | 5 | 0 | 0 |
-| `README.md` | partially_validated | secondary | 0 | 15 | 18 | 19 |
+| `README.md` | partially_validated | secondary | 0 | 16 | 18 | 19 |
 
 ## Command validation
 
@@ -119,7 +119,7 @@ Commands extracted from documentation code blocks, validated against `package.js
 Repository file and directory references extracted from markdown links and inline code spans. Generated-output roots such as `dist/`, `coverage/`, and `.llmwiki/` are excluded from extraction.
 
 - Valid: 40
-- Missing: 61
+- Missing: 63
 
 | Documentation location | Reference | Status | Resolved path |
 |---|---|---|---|
@@ -200,30 +200,32 @@ Repository file and directory references extracted from markdown links and inlin
 | `README.md:64` | `@earendil-works/pi-coding-agent` | ❌ missing | not found |
 | `README.md:97` | `@mfittko/repo-wiki/extension` | ❌ missing | not found |
 | `README.md:97` | `skills/repo-wiki-cli/SKILL.md` | ✅ valid | `skills/repo-wiki-cli/SKILL.md` |
-| `README.md:189` | `src/config.ts` | ✅ valid | `src/config.ts` |
-| `README.md:193` | `README.md` | ✅ valid | `README.md` |
-| `README.md:211` | `Architecture.md` | ❌ missing | not found |
-| `README.md:272` | `Home.md` | ❌ missing | not found |
-| `README.md:272` | `_Sidebar.md` | ❌ missing | not found |
-| `README.md:272` | `Index.md` | ❌ missing | not found |
-| `README.md:272` | `Log.md` | ❌ missing | not found |
-| `README.md:272` | `Agent-Context-Pack.md` | ❌ missing | not found |
-| `README.md:272` | `Repository-Overview.md` | ❌ missing | not found |
-| `README.md:272` | `Architecture.md` | ❌ missing | not found |
-| `README.md:272` | `Build-Test-and-Run.md` | ❌ missing | not found |
-| `README.md:272` | `Open-Questions.md` | ❌ missing | not found |
-| `README.md:274` | `graph.json` | ❌ missing | not found |
-| `README.md:285` | `.repo-wiki-manifest.json` | ❌ missing | not found |
-| `README.md:292` | `_config.yml` | ❌ missing | not found |
-| `README.md:292` | `_layouts/repo-wiki.html` | ❌ missing | not found |
-| `README.md:292` | `_includes/wiki_nav.html` | ❌ missing | not found |
-| `README.md:292` | `index.md` | ❌ missing | not found |
+| `README.md:167` | `src/a-b` | ❌ missing | not found |
+| `README.md:167` | `src/a_b` | ❌ missing | not found |
+| `README.md:209` | `src/config.ts` | ✅ valid | `src/config.ts` |
+| `README.md:213` | `README.md` | ✅ valid | `README.md` |
+| `README.md:231` | `Architecture.md` | ❌ missing | not found |
 | `README.md:292` | `Home.md` | ❌ missing | not found |
-| `README.md:292` | `Navigation.md` | ❌ missing | not found |
 | `README.md:292` | `_Sidebar.md` | ❌ missing | not found |
-| `README.md:314` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
-| `README.md:359` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
-| `README.md:359` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
+| `README.md:292` | `Index.md` | ❌ missing | not found |
+| `README.md:292` | `Log.md` | ❌ missing | not found |
+| `README.md:292` | `Agent-Context-Pack.md` | ❌ missing | not found |
+| `README.md:292` | `Repository-Overview.md` | ❌ missing | not found |
+| `README.md:292` | `Architecture.md` | ❌ missing | not found |
+| `README.md:292` | `Build-Test-and-Run.md` | ❌ missing | not found |
+| `README.md:292` | `Open-Questions.md` | ❌ missing | not found |
+| `README.md:294` | `graph.json` | ❌ missing | not found |
+| `README.md:305` | `.repo-wiki-manifest.json` | ❌ missing | not found |
+| `README.md:312` | `_config.yml` | ❌ missing | not found |
+| `README.md:312` | `_layouts/repo-wiki.html` | ❌ missing | not found |
+| `README.md:312` | `_includes/wiki_nav.html` | ❌ missing | not found |
+| `README.md:312` | `index.md` | ❌ missing | not found |
+| `README.md:312` | `Home.md` | ❌ missing | not found |
+| `README.md:312` | `Navigation.md` | ❌ missing | not found |
+| `README.md:312` | `_Sidebar.md` | ❌ missing | not found |
+| `README.md:334` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
+| `README.md:379` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
+| `README.md:379` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
 
 ## Environment variable validation
 
@@ -373,25 +375,27 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 - `README.md:64` references `@mfittko/repo-wiki` (missing).
 - `README.md:64` references `@earendil-works/pi-coding-agent` (missing).
 - `README.md:97` references `@mfittko/repo-wiki/extension` (missing).
-- `README.md:211` references `Architecture.md` (missing).
-- `README.md:272` references `Home.md` (missing).
-- `README.md:272` references `_Sidebar.md` (missing).
-- `README.md:272` references `Index.md` (missing).
-- `README.md:272` references `Log.md` (missing).
-- `README.md:272` references `Agent-Context-Pack.md` (missing).
-- `README.md:272` references `Repository-Overview.md` (missing).
-- `README.md:272` references `Architecture.md` (missing).
-- `README.md:272` references `Build-Test-and-Run.md` (missing).
-- `README.md:272` references `Open-Questions.md` (missing).
-- `README.md:274` references `graph.json` (missing).
-- `README.md:285` references `.repo-wiki-manifest.json` (missing).
-- `README.md:292` references `_config.yml` (missing).
-- `README.md:292` references `_layouts/repo-wiki.html` (missing).
-- `README.md:292` references `_includes/wiki_nav.html` (missing).
-- `README.md:292` references `index.md` (missing).
+- `README.md:167` references `src/a-b` (missing).
+- `README.md:167` references `src/a_b` (missing).
+- `README.md:231` references `Architecture.md` (missing).
 - `README.md:292` references `Home.md` (missing).
-- `README.md:292` references `Navigation.md` (missing).
 - `README.md:292` references `_Sidebar.md` (missing).
+- `README.md:292` references `Index.md` (missing).
+- `README.md:292` references `Log.md` (missing).
+- `README.md:292` references `Agent-Context-Pack.md` (missing).
+- `README.md:292` references `Repository-Overview.md` (missing).
+- `README.md:292` references `Architecture.md` (missing).
+- `README.md:292` references `Build-Test-and-Run.md` (missing).
+- `README.md:292` references `Open-Questions.md` (missing).
+- `README.md:294` references `graph.json` (missing).
+- `README.md:305` references `.repo-wiki-manifest.json` (missing).
+- `README.md:312` references `_config.yml` (missing).
+- `README.md:312` references `_layouts/repo-wiki.html` (missing).
+- `README.md:312` references `_includes/wiki_nav.html` (missing).
+- `README.md:312` references `index.md` (missing).
+- `README.md:312` references `Home.md` (missing).
+- `README.md:312` references `Navigation.md` (missing).
+- `README.md:312` references `_Sidebar.md` (missing).
 
 ### ADR-specific
 

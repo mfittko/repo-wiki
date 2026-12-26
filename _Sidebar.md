@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
-compiled_at: "2026-12-26T03:51:43.798Z"
+source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
+compiled_at: "2026-12-26T04:34:58.854Z"
 kind: "sidebar"
 confidence: "medium"
 page_state: "generated"
@@ -18,10 +18,17 @@ page_state: "generated"
 
 ## Modules
 
-  - [Repository Root](Repository-Root.html)
+  - [Folder test](Folder-test.html)
   - [CI and Automation](CI-and-Automation.html)
   - [Documentation](Documentation.html)
+  - [Repository Root](Repository-Root.html)
+  - [Folder prompts](Folder-prompts.html)
+  - [Folder scripts](Folder-scripts.html)
   - [Module utils](Module-utils.html)
+  - [Folder .llmwiki](Folder-llmwiki.html)
+  - [Folder .pi](Folder-pi.html)
+  - [Folder bin](Folder-bin.html)
+  - [Folder skills](Folder-skills.html)
   - [Module cli.ts](Module-cli-ts.html)
   - [Module compiler.ts](Module-compiler-ts.html)
   - [Module config.ts](Module-config-ts.html)
@@ -36,13 +43,6 @@ page_state: "generated"
   - [Module frontmatter.ts](Module-frontmatter-ts.html)
   - [Module index.ts](Module-index-ts.html)
   - [Module init.ts](Module-init-ts.html)
-  - [Module language.ts](Module-language-ts.html)
-  - [Module linter.ts](Module-linter-ts.html)
-  - [Module llm-provider.ts](Module-llm-provider-ts.html)
-  - [Module page-ownership.ts](Module-page-ownership-ts.html)
-  - [Module planner.ts](Module-planner-ts.html)
-  - [Module prompts.ts](Module-prompts-ts.html)
-  - [Module publisher.ts](Module-publisher-ts.html)
 
 ## Cross-cutting
 
