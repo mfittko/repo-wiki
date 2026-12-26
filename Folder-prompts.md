@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "42be636737e055ad42e9cd0e175cfc2eb482b6f9"
-compiled_at: "2026-12-26T08:08:45.546Z"
+source_commit: "ac7047f29848a23510df803dd366a350d5c84eb2"
+compiled_at: "2026-12-26T08:25:26.783Z"
 kind: "module"
 module: "Folder prompts"
 claim_status: "grounded"
@@ -25,9 +25,9 @@ Files grouped under Folder prompts.
 
 ## Source files
 
-- [prompts/compiler.md](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/prompts/compiler.md)
-- [prompts/lint.md](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/prompts/lint.md)
-- [prompts/page-templates.md](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/prompts/page-templates.md)
+- [prompts/compiler.md](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/prompts/compiler.md)
+- [prompts/lint.md](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/prompts/lint.md)
+- [prompts/page-templates.md](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/prompts/page-templates.md)
 
 ## Related pages
 

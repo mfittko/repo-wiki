@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "42be636737e055ad42e9cd0e175cfc2eb482b6f9"
-compiled_at: "2026-12-26T08:08:45.548Z"
+source_commit: "ac7047f29848a23510df803dd366a350d5c84eb2"
+compiled_at: "2026-12-26T08:25:26.784Z"
 kind: "module"
 module: "Module linter.ts"
 claim_status: "grounded"
@@ -27,18 +27,18 @@ Files grouped under Module linter.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/linter.ts): `assertWikiLint`, `lintWiki`
+- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/src/linter.ts): `assertWikiLint`, `lintWiki`
 
 ## Imported by
 
-- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/cli.ts)
-- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/extension.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/index.ts)
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/src/cli.ts)
+- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/src/extension.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/src/index.ts)
 
 ## Related tests
 
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/test/compiler.test.ts)
-- [test/linter.test.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/test/linter.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/test/compiler.test.ts)
+- [test/linter.test.ts](https://github.com/mfittko/repo-wiki/blob/ac7047f29848a23510df803dd366a350d5c84eb2/test/linter.test.ts)
 
 ## Related pages
 
