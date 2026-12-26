@@ -824,6 +824,7 @@ export function extractDocumentedFilePaths(content: string): DocumentedFilePath[
     }
 
     for (const match of line.matchAll(/`([^`]+)`/g)) {
+      if (/['"]/.test(match[1])) continue; // the cleanup below removes outer quotes
       const target = cleanDocumentedPathTarget(match[1]);
       if (isDocumentedPathCandidate(target, false)) {
         pushDocumentedPath(results, seen, { path: target, line: index + 1, source: 'inline_code' });
@@ -910,7 +911,7 @@ function isDocumentedPathCandidate(value: string, fromLink: boolean) {
   if (value.endsWith('.git')) return false; // git remote URL, not a file path
   if (isGeneratedOutputReference(value)) return false;
   if (fromLink) return true;
-  return value.includes('/') && !value.startsWith('@') && !/['"]/.test(value);
+  return value.includes('/') && !value.startsWith('@');
 }
 
 function extractHeadings(content) {

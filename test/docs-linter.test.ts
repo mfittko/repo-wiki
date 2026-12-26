@@ -1169,7 +1169,7 @@ test('lintDocs reports missing links and code paths with a folder, with and with
     }), 'utf8');
     await writeFile(path.join(dir, 'docs', 'PLAN.md'), [
       '# Plan',
-      'Names and code: `Index.md`, `app.py`, `@scope/name/extension`, `app.get("/x")` and `app.get(\'/x\')`.',
+      'Names and code: `Index.md`, `app.py`, `@scope/name/extension`, `"application/json"`, `\'hono/cookie\'`, `app.get("/x")` and `app.get(\'/x\')`.',
       'Existing path: `docs/PLAN.md`.',
       'Missing path: `docs/missing.md`.',
       'Missing path: `./gone.ts`.',
