@@ -135,6 +135,23 @@ use 模块::Item;
   ]);
 });
 
+test('extractImports matches declared Rust modules across composed and decomposed Unicode names', () => {
+  const source = `
+mod cafe\u0301;
+mod na\u00efve;
+
+use caf\u00e9::Item;
+use nai\u0308ve::Item;
+use cafe::External;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    'cafe::External',
+    'self::caf\u00e9::Item',
+    'self::nai\u0308ve::Item'
+  ]);
+});
+
 test('extractExportedSymbols handles Rust public use re-export edge cases', () => {
   const source = `
 pub use crate::models::{self, User as DomainUser, Role as _, nested::{self, Item}, *};
