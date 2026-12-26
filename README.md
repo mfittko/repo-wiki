@@ -132,7 +132,7 @@ repo-wiki init      Add .llmwiki config/schema files to a repository.
 repo-wiki scan      Scan source files and markdown docs into cards and a manifest.
 repo-wiki plan      Create a bootstrap or incremental wiki compilation plan.
 repo-wiki lint-docs Validate ingested markdown documentation before compilation.
-repo-wiki compile   Generate or update local wiki markdown pages.
+repo-wiki compile   Generate or update local wiki markdown pages, and delete old generated pages.
 repo-wiki lint      Validate generated wiki pages.
 repo-wiki publish   Publish local wiki pages to GitHub Wiki or GitHub Pages.
 repo-wiki search    Search local wiki pages through the built-in offline index.
