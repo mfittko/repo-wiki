@@ -13,9 +13,11 @@ const LINK_TEXT_CHAR = String.raw`[^\[\]\\]|\\[\s\S]`;
 const LINK_TEXT_PART = String.raw`(?:${LINK_TEXT_CHAR}|\[(?:${LINK_TEXT_CHAR})*\])`;
 // shortcut: a target is on one line with one level of parentheses, use a parser when a wiki page needs more.
 const LINK_TARGET = String.raw`\((?:[^()\n]|\([^()\n]*\))+\)`;
-// The first group matches a code span, so that code such as `a[b](c)` is not read as a link.
-const MARKDOWN_IMAGE = new RegExp(`(\`[^\`]+\`)|!\\[(${LINK_TEXT_PART}*)\\]${LINK_TARGET}`, 'g');
-const MARKDOWN_LINK = new RegExp(`(\`[^\`]+\`)|\\[(${LINK_TEXT_PART}+)\\]${LINK_TARGET}`, 'g');
+// The first group matches text that starts no link: an escaped character, or a code span such as `a[b](c)`.
+// Without the escaped character, each escaped bracket starts a scan of the remaining page.
+const LITERAL = String.raw`(\\[\s\S]|` + '`[^`]+`)';
+const MARKDOWN_IMAGE = new RegExp(`${LITERAL}|!\\[(${LINK_TEXT_PART}*)\\]${LINK_TARGET}`, 'g');
+const MARKDOWN_LINK = new RegExp(`${LITERAL}|\\[(${LINK_TEXT_PART}+)\\]${LINK_TARGET}`, 'g');
 
 type ParsedFrontmatter = {
   kind: string | null;
@@ -463,8 +465,8 @@ function markdownToText(body: string) {
     .replace(/```[\s\S]*?```/g, ' ')
     // Remove tags and link targets before code spans are unwrapped: a code span is literal text.
     .replace(/(`[^`]+`)|<[^>]+>/g, (_match, codeSpan?: string) => codeSpan ?? ' ')
-    .replace(MARKDOWN_IMAGE, (_match, codeSpan?: string, alt?: string) => codeSpan ?? ` ${alt} `)
-    .replace(MARKDOWN_LINK, (_match, codeSpan?: string, text?: string) => codeSpan ?? `${text}`)
+    .replace(MARKDOWN_IMAGE, (_match, literal?: string, alt?: string) => literal ?? ` ${alt} `)
+    .replace(MARKDOWN_LINK, (_match, literal?: string, text?: string) => literal ?? `${text}`)
     .replace(/`([^`]+)`/g, '$1')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')

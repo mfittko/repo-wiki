@@ -168,6 +168,26 @@ test('buildSearchIndex leaves out link targets after balanced brackets in the li
   assert.equal(index.entries[0].searchText, 'slug module slug logo big module slug text');
 });
 
+test('buildSearchIndex keeps the text after an escaped bracket that opens no link', async () => {
+  const index = await indexPages({
+    'Escaped.md': String.raw`# Escaped
+
+\[one](two) \\[three](target) \![four](target) \` [five](target) \`
+`
+  });
+
+  assert.equal(index.entries[0].searchText, 'escaped one two three four five');
+});
+
+test('buildSearchIndex reads a large page with many escaped brackets in less than two seconds', async () => {
+  const start = performance.now();
+  const index = await indexPages({ 'Large.md': String.raw`\[x\] !\[x\] `.repeat(20_000) });
+  const elapsed = performance.now() - start;
+
+  assert.equal(index.entries[0].searchText.length, 40_000 * 2 - 1);
+  assert.ok(elapsed < 2000, `took ${Math.round(elapsed)} ms`);
+});
+
 test('formatSearchResults prints the score with two decimals and keeps the full number in the result', async () => {
   const results = searchIndex(await indexPages({ 'A.md': 'word one\n', 'B.md': 'other\n' }), 'word');
 
