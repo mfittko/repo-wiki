@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - make the commit label on every page true.
 - keep the page set complete and current.
 - remove false and fixed statements from generated pages.
+- remove settings that have no effect.
 
 ### Security
 - check every published file for secret-like text.
