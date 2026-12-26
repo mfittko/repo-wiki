@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
-compiled_at: "2026-12-26T07:39:19.226Z"
+source_commit: "33298a7e571b71ac8760422f6a42380b6c00b68f"
+compiled_at: "2026-12-26T07:44:07.425Z"
 kind: "module"
 module: "Repository Root"
 claim_status: "grounded"
@@ -25,16 +25,16 @@ Files grouped under Repository Root.
 
 ## Source files
 
-- [.devloops](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/.devloops)
-- [.env.example](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/.env.example)
-- [.gitignore](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/.gitignore)
-- [AGENTS.md](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/AGENTS.md)
-- [CHANGELOG.md](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/CHANGELOG.md)
-- [LICENSE](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/LICENSE)
-- [README.md](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/README.md)
-- [package-lock.json](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/package-lock.json)
-- [package.json](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/package.json)
-- [tsconfig.json](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/tsconfig.json)
+- [.devloops](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/.devloops)
+- [.env.example](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/.env.example)
+- [.gitignore](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/.gitignore)
+- [AGENTS.md](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/AGENTS.md)
+- [CHANGELOG.md](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/CHANGELOG.md)
+- [LICENSE](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/LICENSE)
+- [README.md](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/README.md)
+- [package-lock.json](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/package-lock.json)
+- [package.json](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/package.json)
+- [tsconfig.json](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/tsconfig.json)
 
 ## Related pages
 

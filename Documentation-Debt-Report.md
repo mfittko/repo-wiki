@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
-compiled_at: "2026-12-26T07:39:19.222Z"
+source_commit: "33298a7e571b71ac8760422f6a42380b6c00b68f"
+compiled_at: "2026-12-26T07:44:07.421Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"

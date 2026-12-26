@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
-compiled_at: "2026-12-26T07:39:19.227Z"
+source_commit: "33298a7e571b71ac8760422f6a42380b6c00b68f"
+compiled_at: "2026-12-26T07:44:07.426Z"
 kind: "module"
 module: "Module repository-analysis.ts"
 claim_status: "grounded"
@@ -27,15 +27,15 @@ Files grouped under Module repository-analysis.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/repository-analysis.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/repository-analysis.ts): `buildRepositoryAnalysis`, `extractPackageMetadata`
+- [src/repository-analysis.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/repository-analysis.ts): `buildRepositoryAnalysis`, `extractPackageMetadata`
 
 ## Imported by
 
-- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/scanner.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/scanner.ts)
 
 ## Related tests
 
-- [test/repository-analysis.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/repository-analysis.test.ts)
+- [test/repository-analysis.test.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/test/repository-analysis.test.ts)
 
 ## Related pages
 
