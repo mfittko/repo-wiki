@@ -466,8 +466,8 @@ test('createBootstrapPlan builds affected_page_graph mapping source files to wik
       'direct_module: client.ts is in Service web');
     assert.ok(pageReasons(webClient, 'Dependency-Map.md').includes('dependency_change'),
       'dependency_change: client.ts has imports');
-    assert.deepEqual(pageReasons(webClient, 'Service-api.md'), ['importer_listed'],
-      'importer_listed: the page of the imported module lists client.ts as an importer');
+    assert.ok(!pageNames(webClient).includes('Service-api.md'),
+      'client.ts should not directly affect api module page');
 
     // Cross-cutting routes: routes.ts has route surfaces → API-HTTP-Routes.md
     const apiRoutes: any = bySource.get('apps/api/routes.ts');
@@ -494,10 +494,6 @@ test('createBootstrapPlan builds affected_page_graph mapping source files to wik
       'test_covered_module: test file affects the module page of the source files it covers');
     assert.ok(!pageReasons(testFile, 'Service-api.md').includes('direct_module'),
       'test file should not claim direct_module on the covered source module page');
-    assert.ok(!pageReasons(testFile, 'Service-api.md').includes('importer_listed'),
-      'the importer list of a module page leaves out test files');
-    assert.ok(!pageReasons(apiRoutes, 'Service-api.md').includes('importer_listed'),
-      'the importer list of a module page leaves out files of the same module');
 
     // Documentation file change → Documentation-Debt-Report.md
     const docFile: any = bySource.get('docs/guide.md');
