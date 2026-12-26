@@ -155,6 +155,41 @@ test('extractImports returns empty for Go file with no imports', () => {
   assert.deepEqual(extractImports('package main\n\nfunc main() {}\n', 'Go'), []);
 });
 
+for (const [form, code, expected] of [
+  ['with a name', 'import f "fmt"', ['fmt']],
+  ['with a blank name', 'import _ "fmt"', ['fmt']],
+  ['with a dot', 'import . "fmt"', ['fmt']],
+  ['in backquotes', 'import `fmt`', ['fmt']],
+  ['in backquotes in a block', 'import (\n\t`fmt`\n\tm `math/rand`\n)', ['fmt', 'math/rand']],
+  ['in backquotes with a carriage return', 'import `f\rmt`', ['fmt']],
+  ['in backquotes with a keyword between carriage returns', 'import `a\rtype\rb`', ['atypeb']],
+  ['before a declaration keyword that a carriage return follows', 'import `fmt`\nvar\rsource = "c"', ['fmt']],
+  ['in a block on one line', 'import ("fmt"; m "math/rand")', ['fmt', 'math/rand']],
+  ['after another import on the same line', 'import "fmt"; import "os"', ['fmt', 'os']],
+  ['with a name that starts with a keyword', 'import (\n\tvariable "fmt"\n\ttypes "go/types"\n)', ['fmt', 'go/types']]
+] as Array<[string, string, string[]]>) {
+  test(`extractImports finds a Go import ${form}`, () => {
+    assert.deepEqual(extractImports(`package main\n\n${code}\n\nfunc main() {}\n`, 'Go'), expected);
+  });
+}
+
+for (const [source, code] of [
+  ['a line comment', '// import "c"'],
+  ['a block comment', '/*\nimport "c"\n*/'],
+  ['a raw string', 'const source = `\nimport "c"\n`'],
+  ['a const block', 'const (\n\tsource = "c"\n)'],
+  ['a type declaration', 'type T struct {\n\tA int `json:"c"`\n}'],
+  ['a function', 'func source() string { return "c" }']
+]) {
+  test(`extractImports finds no Go import in ${source}`, () => {
+    assert.deepEqual(extractImports(`package main\n\nimport "fmt"\n\n${code}\n`, 'Go'), ['fmt']);
+  });
+}
+
+test('extractImports finds no Go import in a declaration after a semicolon', () => {
+  assert.deepEqual(extractImports('package main; import f "fmt"; var source = "c"\n', 'Go'), ['fmt']);
+});
+
 test('extractImports returns empty for non-Go language', () => {
   assert.deepEqual(extractImports('import "fmt"', 'Python'), []);
   assert.deepEqual(extractImports('import "fmt"', 'Ruby'), []);

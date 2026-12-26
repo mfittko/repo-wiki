@@ -1,5 +1,7 @@
 import { builtinModules } from 'node:module';
 import path from 'node:path';
+import { isJavaScriptLike } from './extractors.js';
+import { detectLanguage } from './language.js';
 
 const RESOLVABLE_EXTENSIONS = ['.js', '.mjs', '.cjs', '.jsx', '.ts', '.tsx', '.json'];
 // TypeScript sources are imported by the name of their JavaScript output.
@@ -440,6 +442,10 @@ function resolveImportTarget(importerPath, specifier, fileIndex) {
     return { type: 'package', name: specifier };
   }
 
+  if (NODE_BUILTIN_MODULES.has(specifier) && isJavaScriptLike(detectLanguage(importerPath))) {
+    return null;
+  }
+
   const packageName = resolvePackageSpecifier(specifier);
   return packageName ? { type: 'package', name: packageName } : null;
 }
@@ -587,10 +593,6 @@ function resolvePackageSpecifier(specifier) {
     return null;
   }
 
-  if (isNodeBuiltinSpecifier(specifier)) {
-    return null;
-  }
-
   if (specifier.startsWith('@')) {
     const parts = specifier.split('/');
     const packageSegment = parts[1];
@@ -600,8 +602,4 @@ function resolvePackageSpecifier(specifier) {
 
   const [name] = specifier.split('/');
   return name && name.length > 0 ? name : null;
-}
-
-function isNodeBuiltinSpecifier(specifier) {
-  return NODE_BUILTIN_MODULES.has(specifier);
 }
