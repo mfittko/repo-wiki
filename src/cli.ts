@@ -105,10 +105,7 @@ function getStringOption(options: ParsedOptions, key: string) {
 
 function getPublishTargetOption(options: ParsedOptions, configuredTarget?: string): PublishTarget {
   const option = getStringOption(options, 'target');
-  const value = option || configuredTarget;
-  if (!value) {
-    return 'github-wiki';
-  }
+  const value = option || (configuredTarget ?? 'github-wiki');
   if (isPublishTarget(value)) {
     return value;
   }

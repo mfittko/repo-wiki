@@ -172,9 +172,11 @@ test('CLI publish and run --publish stop on an unknown target before a write', a
     for (const command of commands) {
       await assertStops([...command, '--target', 'github-page'], /Unknown --target: github-page\. Expected one of: github-wiki, github-pages\./);
     }
-    await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish: { target: 'pages' } }), 'utf8');
-    for (const command of commands) {
-      await assertStops(command, /Unknown publish\.target in \.llmwiki\/config\.json: pages\. Expected one of: github-wiki, github-pages\./);
+    for (const target of ['pages', false]) {
+      await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish: { target } }), 'utf8');
+      for (const command of commands) {
+        await assertStops(command, new RegExp(`Unknown publish\\.target in \\.llmwiki/config\\.json: ${target}\\. Expected one of: github-wiki, github-pages\\.`));
+      }
     }
   } finally {
     await rm(tempDir, { recursive: true, force: true });
