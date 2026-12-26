@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.186Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.508Z"
 kind: "home"
 confidence: "medium"
 page_state: "generated"
@@ -18,7 +18,7 @@ page_state: "generated"
 
 ## Important rule
 
-Source code at the pinned commit is authoritative. Tests, CI, and generated schemas are high-authority evidence. Markdown documentation is ingested as configurable secondary evidence and must be validated before it changes generated claims.
+Source code at the pinned commit is authoritative. Tests, CI, and generated schemas are high-authority evidence. Markdown documentation is secondary evidence.
 
 ## Generated module pages
 

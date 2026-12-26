@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.198Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.521Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -229,7 +229,7 @@ Repository file and directory references extracted from markdown links and inlin
 
 ## Environment variable validation
 
-Environment variable names extracted from documentation are validated against scanner-detected source usage and configured environment-variable names. Values are never copied into generated markdown.
+Environment variable names extracted from documentation are validated against scanner-detected source usage and configured environment-variable names.
 
 - Validated: 29
 - Unvalidated: 0
@@ -400,11 +400,3 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 ### ADR-specific
 
 - None detected.
-
-## Compiler policy
-
-- Do not suppress documentation by default.
-- Never treat docs as more authoritative than code at the pinned commit.
-- Promote documentation-derived claims only when validated or clearly labeled.
-- Include unvalidated operational claims in this report and in [Open Questions](Open-Questions.html).
-- Fail publishing when project policy marks stale or contradicted docs as error-level.

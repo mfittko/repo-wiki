@@ -1,19 +1,19 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.202Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.524Z"
 kind: "module"
 module: "Repository Root"
 claim_status: "grounded"
-confidence: "high"
 source_paths: [".devloops",".env.example",".gitignore","AGENTS.md","CHANGELOG.md","LICENSE","README.md","package-lock.json","package.json","tsconfig.json"]
+confidence: "medium"
 page_state: "generated"
 ---
 # Repository Root
 
 ## Purpose
 
-Generated first-pass page for files grouped under Repository Root. This should be refined by the LLM compiler using source cards and targeted source excerpts.
+Files grouped under Repository Root.
 
 ## Signals
 
@@ -25,16 +25,16 @@ Generated first-pass page for files grouped under Repository Root. This should b
 
 ## Source files
 
-- [.devloops](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/.devloops)
-- [.env.example](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/.env.example)
-- [.gitignore](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/.gitignore)
-- [AGENTS.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/AGENTS.md)
-- [CHANGELOG.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/CHANGELOG.md)
-- [LICENSE](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/LICENSE)
-- [README.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/README.md)
-- [package-lock.json](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/package-lock.json)
-- [package.json](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/package.json)
-- [tsconfig.json](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/tsconfig.json)
+- [.devloops](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/.devloops)
+- [.env.example](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/.env.example)
+- [.gitignore](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/.gitignore)
+- [AGENTS.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/AGENTS.md)
+- [CHANGELOG.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/CHANGELOG.md)
+- [LICENSE](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/LICENSE)
+- [README.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/README.md)
+- [package-lock.json](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/package-lock.json)
+- [package.json](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/package.json)
+- [tsconfig.json](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/tsconfig.json)
 
 ## Related pages
 

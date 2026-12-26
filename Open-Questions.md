@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.194Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.516Z"
 kind: "open_questions"
 claim_status: "review-needed"
 confidence: "low"
@@ -9,13 +9,6 @@ source_paths: [".github/agents/coordinator.agent.md",".github/agents/developer.a
 page_state: "generated"
 ---
 # Open Questions
-
-- What pages should be human-owned versus generated?
-- Which source paths should be excluded from wiki compilation?
-- Which modules require deeper AST-level extraction?
-- Which package manager and CI commands should be treated as canonical?
-- How should large files and generated files be summarized?
-- What confidence threshold should block publishing?
 
 ## Documentation review queue
 
@@ -45,9 +38,3 @@ Documentation cards listed below are secondary evidence and require review. Do n
 - `docs/plans/wiki-health.md` - stale (229 days old).
 - `docs/WHY.md` - claims need validation, stale (230 days old).
 - `README.md` - claims need validation.
-
-## Bootstrap gaps
-
-- This first-pass compiler uses repository structure, not an LLM synthesis pass.
-- Existing human wiki reconciliation is not implemented yet.
-- GitHub Wiki publishing is a placeholder.

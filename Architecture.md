@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.193Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.514Z"
 kind: "architecture"
 claim_status: "grounded"
 source_paths: [".devloops",".env.example",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml",".gitignore","bin/repo-wiki.ts","LICENSE","package-lock.json","package.json","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","src/cli.ts","src/compiler.ts","src/config.ts","src/context-assembler.ts","src/data-model-signals.ts","src/docs-ingestor.ts","src/docs-linter.ts","src/docs-validation.ts","src/extension-install.ts","src/extension.ts","src/extractors.ts","src/frontmatter.ts","src/index.ts","src/init.ts","src/language.ts","src/linter.ts","src/llm-provider.ts","src/page-ownership.ts","src/planner.ts","src/prompts.ts","src/publisher.ts","src/repository-analysis.ts","src/review-context.ts","src/scanner.ts","src/search.ts","src/secret-patterns.ts","src/utils/fs.ts","src/utils/git.ts","src/wiki-graph.ts","src/wiki-patch.ts","src/wiki-query.ts","test/accuracy.test.ts"]
@@ -10,13 +10,11 @@ page_state: "generated"
 ---
 # Architecture
 
-This page is a first-pass architecture summary based on repository structure. The production compiler should replace this with an LLM-reviewed synthesis that uses source cards and targeted code excerpts.
-
 ## Structural map
 
 ```mermaid
 flowchart TD
-  Repo[Repository at 08952924]
+  Repo[Repository at a73e54c6]
   Repo --> M0[Folder test]
   Repo --> M1[CI and Automation]
   Repo --> M2[Documentation]
@@ -317,7 +315,7 @@ flowchart TD
 ## Architecture signals
 
 - Module groups: 40
-- Dependency edges: 167
+- Dependency edges: 168
 - Route-bearing files: 0
 - Config-bearing files: 21
 - Data-model files: 2

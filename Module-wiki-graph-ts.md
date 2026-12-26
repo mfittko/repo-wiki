@@ -1,35 +1,35 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.202Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.525Z"
 kind: "module"
 module: "Module wiki-graph.ts"
 claim_status: "grounded"
-confidence: "high"
 source_paths: ["src/wiki-graph.ts"]
+confidence: "medium"
 page_state: "generated"
 ---
 # Module wiki-graph.ts
 
 ## Purpose
 
-Generated first-pass page for files grouped under Module wiki-graph.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
+Files grouped under Module wiki-graph.ts.
 
 ## Signals
 
 - Files: 1
 - Categories: source
 - Languages: TypeScript
-- Runtime hints: none
+- Runtime hints: none detected
 - Reasons: source
 
 ## Source files
 
-- [src/wiki-graph.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/src/wiki-graph.ts)
+- [src/wiki-graph.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/src/wiki-graph.ts)
 
 ## Related tests
 
-- [test/wiki-graph.test.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/test/wiki-graph.test.ts)
+- [test/wiki-graph.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/wiki-graph.test.ts)
 
 ## Related pages
 

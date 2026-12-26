@@ -1,19 +1,19 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.202Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.524Z"
 kind: "module"
 module: "Documentation"
 claim_status: "grounded"
-confidence: "high"
 source_paths: ["docs/PLAN.md","docs/WHY.md","docs/plans/agent-integration.md","docs/plans/ci-publishing.md","docs/plans/doc-validation.md","docs/plans/github-action.md","docs/plans/incremental-mode.md","docs/plans/karpathy-llm-wiki-alignment.md","docs/plans/llm-compiler.md","docs/plans/production-scanner.md","docs/plans/query-and-file-back.md","docs/plans/search-index.md","docs/plans/trust-hardening.md","docs/plans/wiki-graph.md","docs/plans/wiki-health.md"]
+confidence: "medium"
 page_state: "generated"
 ---
 # Documentation
 
 ## Purpose
 
-Generated first-pass page for files grouped under Documentation. This should be refined by the LLM compiler using source cards and targeted source excerpts.
+Files grouped under Documentation.
 
 ## Signals
 
@@ -25,21 +25,21 @@ Generated first-pass page for files grouped under Documentation. This should be 
 
 ## Source files
 
-- [docs/PLAN.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/PLAN.md)
-- [docs/WHY.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/WHY.md)
-- [docs/plans/agent-integration.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/agent-integration.md)
-- [docs/plans/ci-publishing.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/ci-publishing.md)
-- [docs/plans/doc-validation.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/doc-validation.md)
-- [docs/plans/github-action.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/github-action.md)
-- [docs/plans/incremental-mode.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/incremental-mode.md)
-- [docs/plans/karpathy-llm-wiki-alignment.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/karpathy-llm-wiki-alignment.md)
-- [docs/plans/llm-compiler.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/llm-compiler.md)
-- [docs/plans/production-scanner.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/production-scanner.md)
-- [docs/plans/query-and-file-back.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/query-and-file-back.md)
-- [docs/plans/search-index.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/search-index.md)
-- [docs/plans/trust-hardening.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/trust-hardening.md)
-- [docs/plans/wiki-graph.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/wiki-graph.md)
-- [docs/plans/wiki-health.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/docs/plans/wiki-health.md)
+- [docs/PLAN.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/PLAN.md)
+- [docs/WHY.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/WHY.md)
+- [docs/plans/agent-integration.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/agent-integration.md)
+- [docs/plans/ci-publishing.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/ci-publishing.md)
+- [docs/plans/doc-validation.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/doc-validation.md)
+- [docs/plans/github-action.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/github-action.md)
+- [docs/plans/incremental-mode.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/incremental-mode.md)
+- [docs/plans/karpathy-llm-wiki-alignment.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/karpathy-llm-wiki-alignment.md)
+- [docs/plans/llm-compiler.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/llm-compiler.md)
+- [docs/plans/production-scanner.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/production-scanner.md)
+- [docs/plans/query-and-file-back.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/query-and-file-back.md)
+- [docs/plans/search-index.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/search-index.md)
+- [docs/plans/trust-hardening.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/trust-hardening.md)
+- [docs/plans/wiki-graph.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/wiki-graph.md)
+- [docs/plans/wiki-health.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/docs/plans/wiki-health.md)
 
 ## Related pages
 

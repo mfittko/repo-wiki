@@ -1,19 +1,19 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.202Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.525Z"
 kind: "module"
 module: "Module publisher.ts"
 claim_status: "grounded"
-confidence: "high"
 source_paths: ["src/publisher.ts"]
+confidence: "medium"
 page_state: "generated"
 ---
 # Module publisher.ts
 
 ## Purpose
 
-Generated first-pass page for files grouped under Module publisher.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
+Files grouped under Module publisher.ts.
 
 ## Signals
 
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module publisher.ts. This shou
 
 ## Source files
 
-- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/src/publisher.ts)
+- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/src/publisher.ts)
 
 ## Related tests
 
-- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/test/publisher.test.ts)
+- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/publisher.test.ts)
 
 ## Related pages
 

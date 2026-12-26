@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.187Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.508Z"
 kind: "index"
 confidence: "medium"
 page_state: "generated"
@@ -18,7 +18,7 @@ page_state: "generated"
 - [Repository Overview](Repository-Overview.html) - Repository purpose, languages, and structure.
 - [Architecture](Architecture.html) - Architecture summary inferred from source layout.
 - [Build Test and Run](Build-Test-and-Run.html) - Detected build, test, and run commands.
-- [Open Questions](Open-Questions.html) - Known gaps and uncertain inferences.
+- [Open Questions](Open-Questions.html) - Documentation that needs review.
 - [Documentation Debt Report](Documentation-Debt-Report.html) - Markdown documentation validation, staleness, and claim-confidence report.
 
 ## Modules
@@ -69,7 +69,7 @@ page_state: "generated"
 - [Dependency Map](Dependency-Map.html) - Internal and external dependency overview.
 - [Testing Strategy](Testing-Strategy.html) - Detected tests and verification strategy.
 - [Configuration and Environment](Configuration-and-Environment.html) - Environment variables and configuration surfaces.
-- [Security and Secrets](Security-and-Secrets.html) - Security-sensitive areas and secret-handling policy.
+- [Security and Secrets](Security-and-Secrets.html) - Security-sensitive areas.
 - [Operational Runbook](Operational-Runbook.html) - Operational commands, deployment, and troubleshooting notes.
 - [Data Model and Migrations](Data-Model-and-Migrations.html) - Data models, migrations, and schema-related files.
 

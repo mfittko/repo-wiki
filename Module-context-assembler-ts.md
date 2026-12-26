@@ -1,35 +1,35 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.202Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.524Z"
 kind: "module"
 module: "Module context-assembler.ts"
 claim_status: "grounded"
-confidence: "high"
 source_paths: ["src/context-assembler.ts"]
+confidence: "medium"
 page_state: "generated"
 ---
 # Module context-assembler.ts
 
 ## Purpose
 
-Generated first-pass page for files grouped under Module context-assembler.ts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
+Files grouped under Module context-assembler.ts.
 
 ## Signals
 
 - Files: 1
 - Categories: source
 - Languages: TypeScript
-- Runtime hints: none
+- Runtime hints: none detected
 - Reasons: source
 
 ## Source files
 
-- [src/context-assembler.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/src/context-assembler.ts)
+- [src/context-assembler.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/src/context-assembler.ts)
 
 ## Related tests
 
-- [test/context-assembler.test.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/test/context-assembler.test.ts)
+- [test/context-assembler.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/context-assembler.test.ts)
 
 ## Related pages
 

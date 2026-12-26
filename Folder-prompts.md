@@ -1,33 +1,33 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
-compiled_at: "2026-12-26T04:57:49.202Z"
+source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
+compiled_at: "2026-12-26T05:03:24.524Z"
 kind: "module"
 module: "Folder prompts"
 claim_status: "grounded"
-confidence: "high"
 source_paths: ["prompts/compiler.md","prompts/lint.md","prompts/page-templates.md"]
+confidence: "medium"
 page_state: "generated"
 ---
 # Folder prompts
 
 ## Purpose
 
-Generated first-pass page for files grouped under Folder prompts. This should be refined by the LLM compiler using source cards and targeted source excerpts.
+Files grouped under Folder prompts.
 
 ## Signals
 
 - Files: 3
 - Categories: docs
 - Languages: Markdown
-- Runtime hints: none
+- Runtime hints: none detected
 - Reasons: docs
 
 ## Source files
 
-- [prompts/compiler.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/prompts/compiler.md)
-- [prompts/lint.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/prompts/lint.md)
-- [prompts/page-templates.md](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/prompts/page-templates.md)
+- [prompts/compiler.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/prompts/compiler.md)
+- [prompts/lint.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/prompts/lint.md)
+- [prompts/page-templates.md](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/prompts/page-templates.md)
 
 ## Related pages
 
