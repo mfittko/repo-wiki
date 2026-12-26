@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { hasDataModelSignals } from './data-model-signals.js';
 import { promises as fs } from 'node:fs';
 import { loadWikiGraph, selectAffectedPagePaths } from './wiki-graph.js';
@@ -235,9 +236,20 @@ function groupIntoModules(files) {
     groups.set(groupName, existing);
   }
 
+  const slugCounts = new Map<string, number>();
+  for (const { slug } of groups.values()) {
+    const key = slug.toLowerCase();
+    slugCounts.set(key, (slugCounts.get(key) || 0) + 1);
+  }
+
   return [...groups.values()]
     .map((group) => ({
       ...group,
+      // Page names that differ only in case are one file on a file system that ignores case.
+      // shortcut: a folder that is named like a suffixed page can still share it, use a longer hash if that occurs.
+      slug: slugCounts.get(group.slug.toLowerCase())! > 1
+        ? `${group.slug}-${createHash('sha256').update(group.name).digest('hex').slice(0, 6)}`
+        : group.slug,
       important_reasons: [...group.important_reasons].sort(),
       files: group.files.sort()
     }))
@@ -256,7 +268,7 @@ function inferGroupName(filePath) {
   if (parts[0] === 'docs') return 'Documentation';
   if (parts[0] === '.github') return 'CI and Automation';
 
-  return 'Repository Root';
+  return parts.length > 1 ? `Folder ${parts[0]}` : 'Repository Root';
 }
 
 function createPagePlan(manifest, modules) {
@@ -275,7 +287,6 @@ function createPagePlan(manifest, modules) {
 
   const modulePages = modules
     .filter((module) => module.files.length >= 1)
-    .slice(0, 50)
     .map((module) => page(`${module.slug}.md`, 'modules', `Compiled page for ${module.name}.`, module.name));
 
   const crossCutting = [

@@ -160,6 +160,21 @@ The manifest and each page name the checked-out commit. `--head` verifies this c
 
 If a tracked file that is not excluded has uncommitted changes, the manifest gets `dirty: true` and each page gets `source_dirty: true` in its frontmatter. The visible provenance block of a published page, or the page metadata list on GitHub Pages, then has a line for uncommitted changes. Clean output has none of these marks. The scan checks for changes before and after it reads the files. A change that is made and restored between both checks does not set the mark. If submodules are scanned, any change to a tracked file in a submodule sets the mark, also when the file is excluded. Git does not report changes in files with the `skip-worktree` or `assume-unchanged` flag, so these changes do not set the mark.
 
+### Module pages and old pages
+
+The plan has one page for each module. A module is a folder or file in `src`, `lib`, `apps`, `services` or `packages`, or one of the folders `infra`, `docs` and `.github`. Each other top-level folder is a module with the name `Folder <name>`. All other files at the root are in the module `Repository Root`.
+
+If two modules have the same page name without regard to case, each of these page names gets a suffix from the hash of the module name. For example, `src/a-b` and `src/a_b` have two pages. When such a conflict starts or ends, the page names change.
+
+`compile` deletes each generated page at the top level of the wiki folder that is not in the plan, for example the page of a deleted module. The field `removed_pages` of the summary lists the deleted pages. If you scan a commit that contains the module, `compile` writes the page again. `compile` does not delete:
+
+- pages with text in the `HUMAN_NOTES` block, human-owned pages and unmanaged pages
+- symbolic links, files in subfolders and files that are not markdown
+
+`lint` reports a kept page as the warning `page-not-in-graph` when the page has `source_commit` and is not in `.llmwiki/graph.json`. The warning does not stop a publish. Move the text that you need to another page, then delete the page.
+
+### Local search
+
 Search is fully local and page-first:
 
 ```bash

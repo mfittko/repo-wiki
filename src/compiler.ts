@@ -249,6 +249,12 @@ export async function compileWiki({
     throw new Error(`LLM compilation failed for ${llmErrors.length} page(s): ${llmErrors.map(formatLLMError).join('; ')}`);
   }
 
+  // The removal runs before the writes. On a file system that ignores case, the old page can be the file of a new page.
+  const removedPages = await removeOldPages(wikiDir, new Set([
+    ...pages.keys(),
+    ...(plan.pages || []).map((page: any) => String(page?.path || ''))
+  ]));
+
   for (const [file, initialContent] of pages) {
     let newContent = initialContent;
     const filePath = path.join(wikiDir, file);
@@ -343,12 +349,30 @@ export async function compileWiki({
       llm_pages: llmGeneratedPages.size,
       skipped,
       skipped_by_state: skippedByState,
+      removed_pages: removedPages,
       commit: manifest.commit,
       contexts: pageContexts.length,
       architecture_decision: archDecision ?? 'full-regenerated',
       search: search.summary
     }
   };
+}
+
+/** Deletes each generated page at the top level of the wiki folder that is not a current page. Returns the file names. */
+async function removeOldPages(wikiDir: string, currentPages: Set<string>): Promise<string[]> {
+  const removed: string[] = [];
+  for (const entry of await fs.readdir(wikiDir, { withFileTypes: true })) {
+    // isFile() is false for a symbolic link, so a linked page stays.
+    if (!entry.isFile() || !entry.name.endsWith('.md') || currentPages.has(entry.name)) {
+      continue;
+    }
+    const filePath = path.join(wikiDir, entry.name);
+    if (detectPageState(await fs.readFile(filePath, 'utf8')) === 'generated') {
+      await fs.unlink(filePath);
+      removed.push(entry.name);
+    }
+  }
+  return removed.sort();
 }
 
 type WikiGraphNodeKind = 'page' | 'source' | 'documentation' | 'module';

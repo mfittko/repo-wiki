@@ -1,9 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFile } from 'node:child_process';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { promisify } from 'node:util';
 import { lintWiki } from '../src/linter.js';
+
+const cliPath = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../bin/repo-wiki.js');
 
 async function writeWikiFixture(pages: Record<string, string>, graph: any = null) {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-linter-test-'));
@@ -486,6 +491,54 @@ test('lintWiki rejects malformed graph contracts deterministically', async () =>
   }
 });
 
+
+/** A wiki with two kept pages of deleted modules, a page without source_commit and a nested page. The graph has none of them. */
+async function writeKeptPagesFixture(schemaVersion: number | null) {
+  return writeWikiFixture({
+    ...requiredPages,
+    'Module-Notes.md': generatedPage('Notes', '<!-- HUMAN_NOTES_START -->\nKeep this.\n<!-- HUMAN_NOTES_END -->').replace('"generated"', '"mixed"'),
+    'Module-Owned.md': generatedPage('Owned').replace('"generated"', '"human-owned"'),
+    'Hand-Written.md': '# Hand-written',
+    'archive/Module-Nested.md': generatedPage('Nested')
+  }, schemaVersion === null ? null : {
+    schema_version: schemaVersion,
+    nodes: Object.keys(requiredPages).map((page) => ({ id: `page:${page}`, kind: 'page', path: page, page_state: 'generated' })),
+    edges: []
+  });
+}
+
+test('CLI lint warns about a mixed and a human-owned page that are not in the graph and exits with zero', async () => {
+  const { dir, wikiDir, scanDir } = await writeKeptPagesFixture(1);
+
+  try {
+    // execFile rejects when the exit code is not zero.
+    const { stdout } = await promisify(execFile)(process.execPath, [cliPath, 'lint', '--wiki', wikiDir, '--scan', scanDir], { cwd: dir });
+    const summary = JSON.parse(stdout);
+    const reported = summary.issues.filter((issue: any) => issue.code === 'page-not-in-graph');
+
+    assert.deepEqual(reported.map((issue: any) => [issue.level, issue.message.split(' ')[0]]), [
+      ['warning', 'Module-Notes.md'],
+      ['warning', 'Module-Owned.md']
+    ]);
+    assert.equal(summary.errors, 0);
+    assert.equal(summary.graph_health.findings.some((finding: any) => finding.code === 'page-not-in-graph'), false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+for (const [title, schemaVersion] of [['does not exist', null], ['has an unsupported schema', 2]] as const) {
+  test(`lintWiki does not report pages outside the graph when graph.json ${title}`, async () => {
+    const { dir, wikiDir, scanDir } = await writeKeptPagesFixture(schemaVersion);
+
+    try {
+      const { issues } = await lintWiki({ wikiDir, scanDir });
+      assert.deepEqual(issues.map((issue) => issue.code), ['missing-source-commit']);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+}
 
 test('lintWiki skips graph-health findings for unsupported graph schema versions', async () => {
   const graph = {

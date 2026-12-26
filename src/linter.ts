@@ -2,7 +2,7 @@ import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { extractFrontmatterBlock, stripFrontmatter } from './frontmatter.js';
 import { containsSecretLikeContent } from './secret-patterns.js';
-import { loadWikiGraph, getEdgesByType, getIncomingEdges, getNodeById, getNodesByKind, getOutgoingEdges, isManagedPageState, isSupportedWikiGraphSchema } from './wiki-graph.js';
+import { loadWikiGraph, getEdgesByType, getIncomingEdges, getNodeById, getNodesByKind, getOutgoingEdges, isManagedPageState, isSupportedWikiGraphSchema, type WikiGraphIndex } from './wiki-graph.js';
 
 const REQUIRED_PAGES = [
   'Home.md',
@@ -71,6 +71,8 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
   const files = await listMarkdown(wikiDir);
   const topLevelPages = await listTopLevelMarkdown(wikiDir);
   const topLevelExisting = new Set(topLevelPages.map((file) => path.basename(file)));
+  const graph = await loadSupportedGraph(scanDir);
+  const graphPages = graph && new Set(getNodesByKind(graph, 'page').map((node) => node.path));
 
   for (const required of REQUIRED_PAGES) {
     if (!topLevelExisting.has(required)) {
@@ -86,6 +88,8 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
 
     if (!hasSourceCommitFrontmatter(frontmatter)) {
       issues.push(warning('missing-source-commit', `${relativePath} does not include source_commit frontmatter.`));
+    } else if (graphPages && topLevelExisting.has(relativePath) && !graphPages.has(relativePath)) {
+      issues.push(warning('page-not-in-graph', `${relativePath} is not a page of the current plan. Its module was possibly deleted or renamed. Move the text that you need to another page, then delete the page.`));
     }
 
     if (containsSecretLikeContent(content)) {
@@ -110,7 +114,7 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
     }
   }
 
-  const graphHealthFindings = await collectGraphHealthFindings(scanDir);
+  const graphHealthFindings = graph ? collectGraphHealthFindings(graph) : [];
   for (const finding of graphHealthFindings) {
     issues.push({
       level: finding.severity,
@@ -367,22 +371,20 @@ function warning(code: string, message: string): LintIssue {
   return { level: 'warning', code, message };
 }
 
-async function collectGraphHealthFindings(scanDir: string): Promise<GraphHealthFinding[]> {
-  const graphPath = path.join(path.dirname(scanDir), 'graph.json');
-  let graph;
+/** Returns null when graph.json does not exist or has an unsupported schema. */
+async function loadSupportedGraph(scanDir: string): Promise<WikiGraphIndex | null> {
   try {
-    graph = await loadWikiGraph(graphPath);
+    const graph = await loadWikiGraph(path.join(path.dirname(scanDir), 'graph.json'));
+    return isSupportedWikiGraphSchema(graph) ? graph : null;
   } catch (error: unknown) {
     if (isNodeError(error) && error.code === 'ENOENT') {
-      return [];
+      return null;
     }
     throw error;
   }
+}
 
-  if (!isSupportedWikiGraphSchema(graph)) {
-    return [];
-  }
-
+function collectGraphHealthFindings(graph: WikiGraphIndex): GraphHealthFinding[] {
   const graphLabel = graph.graphLabel;
   const pageNodes = getNodesByKind(graph, 'page')
     .map((node) => ({
