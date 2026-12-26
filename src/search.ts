@@ -5,8 +5,11 @@ import { extractFrontmatterBlock, parseSimpleYamlObject } from './frontmatter.js
 export const SEARCH_INDEX_VERSION = 1;
 const DEFAULT_LIMIT = 10;
 const MIN_MATCHED_WEIGHT = 0.3;
+// The last two lines hold the parts of short forms such as "doesn't". `d` and `re` stay words, because they are also names.
 const STOP_WORDS = new Set(('a an and are as at be by can do does for from how i in is it of on or that the this '
-  + 'to what when where which who why with').split(' '));
+  + 'to what when where which who why with '
+  + 'aren couldn didn doesn don hadn hasn haven isn ll m mustn s shouldn t ve wasn weren '
+  + 'won wouldn').split(' '));
 // The alternatives in each group start with different characters, so backtracking stays bounded.
 const LINK_TEXT_CHAR = String.raw`[^\[\]\\]|\\[\s\S]`;
 // shortcut: link text holds one level of brackets, use a parser when a wiki page needs more.
@@ -426,7 +429,7 @@ function normalizePageReference(value: string) {
 function scoreEntries(entries: SearchIndexEntry[], tokens: string[]) {
   const pages = entries.map((entry) => {
     const words = splitWords(entry.searchText);
-    return { entry, length: words.length, counts: tokens.map((token) => words.filter((word) => word === token).length) };
+    return { entry, length: words.length, counts: tokens.map((token) => countWord(words, token)) };
   });
   const averageLength = sum(pages.map((page) => page.length)) / pages.length;
   const weights = tokens.map((_token, position) => {
@@ -442,6 +445,17 @@ function scoreEntries(entries: SearchIndexEntry[], tokens: string[]) {
       score: sum(weights.map((weight, position) =>
         weight * counts[position] / (counts[position] + 0.3 + 0.9 * length / averageLength)))
     }));
+}
+
+// Counts each place where one word, or neighbouring words together, give the token: `type script` gives `typescript`.
+function countWord(words: string[], token: string) {
+  return words.filter((_word, start) => {
+    let length = 0;
+    for (let next = start; length < token.length && next < words.length && token.startsWith(words[next], length); next += 1) {
+      length += words[next].length;
+    }
+    return length === token.length;
+  }).length;
 }
 
 function sum(values: number[]) {
