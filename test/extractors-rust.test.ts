@@ -287,7 +287,7 @@ for (const literal of [`'"'`, `b'"'`, String.raw`'\"'`, String.raw`'\''`, String
   test(`Rust extractor reads the code after the character literal ${literal}`, () => {
     // The second literal opens a string if the extractor misses the end of the first literal.
     const source = `
-fn first<'a>(value: &'a str) -> bool { [${literal},'"'].contains(value) }
+fn first(value: &'static str) -> bool { [${literal},'"'].contains(value) }
     use log::info;
 mod between;
 struct Pair<'a, 'b>(&'a str, &'b str);
