@@ -310,7 +310,7 @@ function createPagePlan(manifest, modules) {
     page('Dependency-Map.md', 'cross-cutting', 'Internal and external dependency overview.'),
     page('Testing-Strategy.md', 'cross-cutting', 'Detected tests and verification strategy.'),
     page('Configuration-and-Environment.md', 'cross-cutting', 'Environment variables and configuration surfaces.'),
-    page('Security-and-Secrets.md', 'cross-cutting', 'Security-sensitive areas and secret-handling policy.'),
+    page('Security-and-Secrets.md', 'cross-cutting', 'Security-sensitive areas.'),
     page('Operational-Runbook.md', 'cross-cutting', 'Operational commands, deployment, and troubleshooting notes.')
   ];
 

@@ -1607,7 +1607,7 @@ function renderIndex(manifest, plan) {
 }
 
 function renderLog(manifest, plan) {
-  return `${frontmatter(manifest, { kind: 'log' })}# Wiki Compilation Log\n\n## ${new Date().toISOString().slice(0, 10)} | ${manifest.mode} | ${manifest.commit}\n\nGenerated initial wiki scaffold.\n\n- Files scanned: ${manifest.files.length}\n- Planned pages: ${plan.pages.length}\n- Module groups: ${plan.modules.length}\n\n`;
+  return `${frontmatter(manifest, { kind: 'log' })}# Wiki Compilation Log\n\n## ${new Date().toISOString().slice(0, 10)} | ${manifest.mode} | ${manifest.commit}\n\n- Files scanned: ${manifest.files.length}\n- Planned pages: ${plan.pages.length}\n- Module groups: ${plan.modules.length}\n\n`;
 }
 
 function renderAgentContextPack(manifest, plan) {
@@ -1641,8 +1641,6 @@ function renderArchitecture(manifest, plan) {
     claim_status: 'grounded',
     source_paths: collectPrimarySourcePaths(manifest).slice(0, 50)
   })}# Architecture
-
-This page is a first-pass architecture summary based on repository structure. The production compiler should replace this with an LLM-reviewed synthesis that uses source cards and targeted code excerpts.
 
 ## Structural map
 
@@ -1697,6 +1695,7 @@ function renderBuildTestAndRun(manifest) {
   return `${frontmatter(manifest, {
     kind: 'build_test_run',
     claim_status: 'grounded',
+    confidence: scriptRows.length || ciCommandSources.length || manifest.analysis?.ci_workflow_commands?.length ? 'high' : 'medium',
     source_paths: uniqueSorted([...packageFiles.map((file) => file.path), ...ciFiles.map((file) => file.path)]).slice(0, 50)
   })}# Build, Test, and Run\n\n## Detected package manifests\n\n${packageFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No package manifests detected.'}\n\n## Detected CI files\n\n${ciFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No CI files detected.'}\n\n${scriptsSection}\n${ciCommandsSection}\n## Manual verification guidance\n\nTreat extracted scripts as a starting point. Verify the canonical build, test, and run paths against CI workflows, container entrypoints, and deployment configs when they exist.\n`;
 }
@@ -1710,7 +1709,7 @@ function renderOpenQuestions(manifest, plan) {
     claim_status: 'review-needed',
     confidence: 'low',
     source_paths: uniqueSorted(reviewQueue.map((entry) => entry.path)).slice(0, 50)
-  })}# Open Questions\n\n- What pages should be human-owned versus generated?\n- Which source paths should be excluded from wiki compilation?\n- Which modules require deeper AST-level extraction?\n- Which package manager and CI commands should be treated as canonical?\n- How should large files and generated files be summarized?\n- What confidence threshold should block publishing?\n\n## Documentation review queue\n\nDocumentation cards listed below are secondary evidence and require review. Do not promote these items as authoritative wiki claims until validated against source, tests, CI, config, or generated schemas.\n\n${reviewRows.join('\n') || '- No stale, contradicted, or unvalidated documentation findings detected.'}\n\n## Bootstrap gaps\n\n- This first-pass compiler uses repository structure, not an LLM synthesis pass.\n- Existing human wiki reconciliation is not implemented yet.\n- GitHub Wiki publishing is a placeholder.\n`;
+  })}# Open Questions\n\n## Documentation review queue\n\nDocumentation cards listed below are secondary evidence and require review. Do not promote these items as authoritative wiki claims until validated against source, tests, CI, config, or generated schemas.\n\n${reviewRows.join('\n') || '- No stale, contradicted, or unvalidated documentation findings detected.'}\n`;
 }
 
 function renderDocumentationDebtReport(manifest) {
@@ -1937,14 +1936,6 @@ ${brokenReferenceFindings.join('\n') || '- None detected.'}
 ### ADR-specific
 
 ${adrFindings.join('\n') || '- None detected.'}
-
-## Compiler policy
-
-- Do not suppress documentation by default.
-- Never treat docs as more authoritative than code at the pinned commit.
-- Promote documentation-derived claims only when validated or clearly labeled.
-- Include unvalidated operational claims in this report and in ${wikiLink('Open-Questions.md')}.
-- Fail publishing when project policy marks stale or contradicted docs as error-level.
 `;
 }
 
@@ -1964,6 +1955,7 @@ function renderDependencyMap(manifest) {
     return `${frontmatter(manifest, {
       kind: 'dependency_map',
       claim_status: 'grounded',
+      confidence: 'high',
       source_paths: uniqueSorted(dependencyEdges.flatMap((edge) => [edge.from, edge.to]).filter((value) => !isPackage(value))).slice(0, 50)
     })}${intro}## Resolved internal dependency edges\n\n- Edges detected: ${summary.edges ?? dependencyEdges.length}\n- Importing files: ${summary.importers ?? uniqueCount(dependencyEdges.map((edge) => edge.from))}\n- Imported files: ${summary.imported_files ?? uniqueCount(dependencyEdges.map((edge) => edge.to))}\n\n${markdownTable(['From', 'To', 'Specifier'], rows)}\n`;
   }
@@ -1976,6 +1968,7 @@ function renderDependencyMap(manifest) {
   return `${frontmatter(manifest, {
     kind: 'dependency_map',
     claim_status: 'grounded',
+    confidence: importRows.length ? 'high' : 'medium',
     source_paths: uniqueSorted(manifest.files.filter((file) => file.imports?.length).map((file) => file.path)).slice(0, 50)
   })}${intro}| Source file | Imports |\n|---|---|\n${importRows.join('\n') || '| None detected | |'}\n`;
 }
@@ -1984,14 +1977,15 @@ function renderTestingStrategy(manifest) {
   const tests = manifest.files.filter((file) => file.category === 'test');
   const mappings = manifest.analysis?.test_to_source?.mappings || [];
   const mappingSection = mappings.length
-    ? `## Test-to-source mappings\n\n- Mapped tests: ${manifest.analysis?.test_to_source?.summary?.mapped_tests ?? mappings.length}\n- Source files covered: ${manifest.analysis?.test_to_source?.summary?.source_files ?? uniqueCount(mappings.flatMap((mapping) => mapping.sources))}\n\n${markdownTable(['Test', 'Source files', 'Heuristics'], mappings.map((mapping) => [sourcePathLink(manifest, mapping.test), formatSourcePathList(manifest, mapping.sources), mapping.heuristics.join(', ') || 'unknown']))}\n`
-    : `## Next refinement\n\nThe compiler will add direct test-to-source mappings when manifest analysis includes them.\n`;
+    ? `\n## Test-to-source mappings\n\n- Mapped tests: ${manifest.analysis?.test_to_source?.summary?.mapped_tests ?? mappings.length}\n- Source files covered: ${manifest.analysis?.test_to_source?.summary?.source_files ?? uniqueCount(mappings.flatMap((mapping) => mapping.sources))}\n\n${markdownTable(['Test', 'Source files', 'Heuristics'], mappings.map((mapping) => [sourcePathLink(manifest, mapping.test), formatSourcePathList(manifest, mapping.sources), mapping.heuristics.join(', ') || 'unknown']))}\n`
+    : '';
 
   return `${frontmatter(manifest, {
     kind: 'testing_strategy',
     claim_status: 'grounded',
+    confidence: mappings.length ? 'high' : 'medium',
     source_paths: uniqueSorted([...tests.map((file) => file.path), ...mappings.flatMap((mapping) => [mapping.test, ...mapping.sources])]).slice(0, 50)
-  })}# Testing Strategy\n\n## Detected test files\n\n${tests.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No tests detected by the sketch scanner.'}\n\n${mappingSection}`;
+  })}# Testing Strategy\n\n## Detected test files\n\n${tests.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No test files detected.'}\n${mappingSection}`;
 }
 
 function renderConfiguration(manifest) {
@@ -2000,13 +1994,14 @@ function renderConfiguration(manifest) {
   const envNames = uniqueSorted(envRows.flatMap((row) => row.variables));
   const envSection = envRows.length
     ? `## Explicit environment variables\n\n- Unique variable names detected: ${envNames.length}\n- Variable names: ${formatCodeList(envNames)}\n\n${markdownTable(['Source file', 'Variables'], envRows.map((row) => [sourcePathLink(manifest, row.path), formatCodeList(row.variables)]))}\n`
-    : `## Explicit environment variables\n\nNo explicit environment variable names were extracted from source cards.\n`;
+    : `## Explicit environment variables\n\nNo environment variable names detected.\n`;
 
   return `${frontmatter(manifest, {
     kind: 'configuration',
     claim_status: 'grounded',
+    confidence: envRows.length ? 'high' : 'medium',
     source_paths: sourcePathsOrPrimary(manifest, uniqueSorted([...configFiles.map((file) => file.path), ...envRows.map((row) => row.path)])).slice(0, 50)
-  })}# Configuration and Environment\n\n## Detected configuration-related files\n\n${configFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No configuration surfaces detected by the sketch scanner.'}\n\n${envSection}\n## Secret handling\n\nGenerated wiki pages must describe variable names and configuration concepts, not copy secret values.\n`;
+  })}# Configuration and Environment\n\n## Detected configuration-related files\n\n${configFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No configuration surfaces detected.'}\n\n${envSection}`;
 }
 
 function renderSecurity(manifest) {
@@ -2015,7 +2010,7 @@ function renderSecurity(manifest) {
     kind: 'security',
     claim_status: 'grounded',
     source_paths: sourcePathsOrPrimary(manifest, uniqueSorted(securityFiles.map((file) => file.path))).slice(0, 50)
-  })}# Security and Secrets\n\n## Security-sensitive source areas\n\n${securityFiles.map((file) => `- ${sourcePathLink(manifest, file.path)} - ${file.reasons.join(', ')}`).join('\n') || '- No obvious security-sensitive areas detected by the sketch scanner.'}\n\n## Policy\n\n- Do not copy secrets or private tokens into wiki pages.\n- Cite source paths instead of embedding sensitive source content.\n- Require human review before publishing changes to authentication, authorization, billing, or deployment documentation.\n`;
+  })}# Security and Secrets\n\n## Security-sensitive source areas\n\n${securityFiles.map((file) => `- ${sourcePathLink(manifest, file.path)} - ${file.reasons.join(', ')}`).join('\n') || '- No obvious security-sensitive areas detected.'}\n`;
 }
 
 function renderRunbook(manifest) {
@@ -2024,7 +2019,7 @@ function renderRunbook(manifest) {
     kind: 'runbook',
     claim_status: 'grounded',
     source_paths: sourcePathsOrPrimary(manifest, uniqueSorted(infra.map((file) => file.path))).slice(0, 50)
-  })}# Operational Runbook\n\n## Deployment and operations files\n\n${infra.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No deployment or operations files detected by the sketch scanner.'}\n\n## Next refinement\n\nThe production compiler should extract deployment commands, rollback notes, service dependencies, queue names, cron jobs, and operational dashboards when those are represented in source.\n`;
+  })}# Operational Runbook\n\n## Deployment and operations files\n\n${infra.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No deployment or operations files detected.'}\n`;
 }
 
 function renderHttpRoutes(manifest) {
@@ -2032,13 +2027,14 @@ function renderHttpRoutes(manifest) {
   const routes = collectRoutes(manifest.files);
   const routeSection = routes.length
     ? `## Detected routes\n\n- Route surfaces detected: ${routes.length}\n\n${markdownTable(['Source file', 'Framework', 'Target', 'Methods', 'Path', 'Handler'], routes.map((route) => [sourcePathLink(manifest, route.file), route.framework, code(route.target), route.methods.join(', ') || 'ANY', code(route.path), code(route.handler)]))}\n`
-    : `## Detected route-related files\n\n${routeFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No HTTP routes detected.'}\n`;
+    : `No route definitions detected.\n\n## Detected route-related files\n\n${routeFiles.map((file) => `- ${sourcePathLink(manifest, file.path)}`).join('\n') || '- No HTTP routes detected.'}\n`;
 
   return `${frontmatter(manifest, {
     kind: 'api_http_routes',
     claim_status: 'grounded',
+    confidence: routes.length ? 'high' : 'medium',
     source_paths: uniqueSorted([...routeFiles.map((file) => file.path), ...routes.map((route) => route.file)]).slice(0, 50)
-  })}# API: HTTP Routes\n\n${routeSection}\n## Next refinement\n\nAdd framework-specific extractors for Express, Fastify, NestJS, Next.js route handlers, Hono, Koa, tRPC, OpenAPI, and GraphQL.\n`;
+  })}# API: HTTP Routes\n\n${routeSection}`;
 }
 
 function renderDataModel(manifest) {
@@ -2060,9 +2056,8 @@ function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<
     kind: 'module',
     module: module.name,
     claim_status: 'grounded',
-    confidence: 'high',
     source_paths: module.files.slice(0, 20)
-  })}# ${module.name}\n\n## Purpose\n\nGenerated first-pass page for files grouped under ${module.name}. This should be refined by the LLM compiler using source cards and targeted source excerpts.\n\n## Signals\n\n- Files: ${module.files.length}\n- Categories: ${Object.keys(module.categories).join(', ') || 'unknown'}\n- Languages: ${Object.keys(module.languages).join(', ') || 'unknown'}\n- Runtime hints: ${Object.keys(module.runtime_hints).join(', ') || 'none'}\n- Reasons: ${module.important_reasons.join(', ') || 'none'}\n\n## Source files\n\n${sampleFiles || '- None'}\n\n${relatedTestsSection}## Related pages\n\n- ${wikiLink('Dependency-Map.md')}\n- ${wikiLink('Testing-Strategy.md')}\n- ${wikiLink('Open-Questions.md')}\n\n<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n`;
+  })}# ${module.name}\n\n## Purpose\n\nFiles grouped under ${module.name}.\n\n## Signals\n\n- Files: ${module.files.length}\n- Categories: ${Object.keys(module.categories).join(', ') || 'unknown'}\n- Languages: ${Object.keys(module.languages).join(', ') || 'unknown'}\n- Runtime hints: ${Object.keys(module.runtime_hints).join(', ') || 'none detected'}\n- Reasons: ${module.important_reasons.join(', ') || 'none detected'}\n\n## Source files\n\n${sampleFiles || '- None'}\n\n${relatedTestsSection}## Related pages\n\n- ${wikiLink('Dependency-Map.md')}\n- ${wikiLink('Testing-Strategy.md')}\n- ${wikiLink('Open-Questions.md')}\n\n<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n`;
 }
 
 function buildSourceToTestsIndex(manifest: any): Map<string, Set<string>> {
@@ -2271,16 +2266,9 @@ function uniqueCount(values: Array<string | number>) {
   return new Set(values || []).size;
 }
 
-function confidenceForKind(pageKind: string | undefined): 'high' | 'medium' | 'low' {
+/** The default confidence of a page. A page with extracted facts sets `high` itself. */
+function confidenceForKind(pageKind: string | undefined): 'medium' | 'low' {
   switch (pageKind) {
-    case 'module':
-    case 'build_test_run':
-    case 'testing_strategy':
-    case 'dependency_map':
-    case 'configuration':
-    case 'api_http_routes':
-    case 'data_model':
-      return 'high';
     case 'documentation_debt_report':
     case 'open_questions':
     case 'log':
