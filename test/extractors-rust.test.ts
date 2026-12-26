@@ -341,6 +341,10 @@ pub fn last() {}
   }
 });
 
+test('Rust extractor lists an item directly after a byte order mark', () => {
+  assert.deepEqual(extractImports('\uFEFFuse foo::Bar;', 'Rust'), ['foo::Bar']);
+});
+
 test('Rust extractor accepts qualifiers and complete identifiers in item declarations', () => {
   const source = `
 pub const fn constant() {}

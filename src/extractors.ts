@@ -2281,7 +2281,7 @@ function getRustDeclarations(content: string): RustDeclarations {
 }
 
 function computeRustDeclarations(content: string): RustDeclarations {
-  const code = stripRustCommentsAndLiterals(content);
+  const code = stripRustCommentsAndLiterals(content.replace(/^\uFEFF/, ''));
   const imports = new Set<string>();
   const symbols = new Set<string>();
   const exported: Array<{ name: string; kind: string }> = [];
