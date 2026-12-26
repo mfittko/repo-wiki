@@ -1868,7 +1868,7 @@ ${JSON.stringify(manifest.config?.documentation || {}, null, 2)}
 
 | File | Status | Authority | Age days | Claims | Commands | Env vars |
 |---|---|---:|---:|---:|---:|---:|
-${rows.join('\n') || '| No documentation files scanned | | | | | | |'}
+${rows.join('\n') || '| No documentation files scanned | | | | | | |'}${docs.length > rows.length ? `\n\n_Showing first ${rows.length} of ${docs.length} documentation files._` : ''}
 
 ## Command validation
 
@@ -1959,11 +1959,11 @@ function renderDependencyMap(manifest) {
       claim_status: 'grounded',
       confidence: 'high',
       source_paths: uniqueSorted(dependencyEdges.flatMap((edge) => [edge.from, edge.to]).filter((value) => !isPackage(value))).slice(0, 50)
-    })}${intro}## Resolved internal dependency edges\n\n- Edges detected: ${summary.edges ?? dependencyEdges.length}\n- Importing files: ${summary.importers ?? uniqueCount(dependencyEdges.map((edge) => edge.from))}\n- Imported files: ${summary.imported_files ?? uniqueCount(dependencyEdges.map((edge) => edge.to))}\n\n${markdownTable(['From', 'To', 'Specifier'], rows)}\n`;
+    })}${intro}## Resolved internal dependency edges\n\n- Edges detected: ${summary.edges ?? dependencyEdges.length}\n- Importing files: ${summary.importers ?? uniqueCount(dependencyEdges.map((edge) => edge.from))}\n- Imported files: ${summary.imported_files ?? uniqueCount(dependencyEdges.map((edge) => edge.to))}\n\n${markdownTable(['From', 'To', 'Specifier'], rows)}${dependencyEdges.length > rows.length ? `\n\n_Showing first ${rows.length} of ${dependencyEdges.length} dependency edges._` : ''}\n`;
   }
 
-  const importRows = manifest.files
-    .filter((file) => file.imports?.length)
+  const filesWithImports = manifest.files.filter((file) => file.imports?.length);
+  const importRows = filesWithImports
     .slice(0, 100)
     .map((file) => `| ${sourcePathLink(manifest, file.path)} | ${file.imports.map((imp) => `\`${imp}\``).join(', ')} |`);
 
@@ -1971,8 +1971,8 @@ function renderDependencyMap(manifest) {
     kind: 'dependency_map',
     claim_status: 'grounded',
     confidence: importRows.length ? 'high' : 'medium',
-    source_paths: uniqueSorted(manifest.files.filter((file) => file.imports?.length).map((file) => file.path)).slice(0, 50)
-  })}${intro}| Source file | Imports |\n|---|---|\n${importRows.join('\n') || '| None detected | |'}\n`;
+    source_paths: uniqueSorted(filesWithImports.map((file) => file.path)).slice(0, 50)
+  })}${intro}| Source file | Imports |\n|---|---|\n${importRows.join('\n') || '| None detected | |'}${filesWithImports.length > importRows.length ? `\n\n_Showing first ${importRows.length} of ${filesWithImports.length} source files with imports._` : ''}\n`;
 }
 
 function renderTestingStrategy(manifest) {
