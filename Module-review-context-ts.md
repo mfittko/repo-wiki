@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
-compiled_at: "2026-12-26T05:03:24.525Z"
+source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
+compiled_at: "2026-12-26T05:09:54.606Z"
 kind: "module"
 module: "Module review-context.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Files grouped under Module review-context.ts.
 
 ## Source files
 
-- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/src/review-context.ts)
+- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/review-context.ts)
 
 ## Related tests
 
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/review-context.test.ts)
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/review-context.test.ts)
 
 ## Related pages
 

@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
-compiled_at: "2026-12-26T05:03:24.524Z"
+source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
+compiled_at: "2026-12-26T05:09:54.605Z"
 kind: "module"
 module: "Module compiler.ts"
 claim_status: "grounded"
@@ -25,15 +25,15 @@ Files grouped under Module compiler.ts.
 
 ## Source files
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/src/compiler.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/compiler.ts)
 
 ## Related tests
 
-- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/accuracy.test.ts)
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/compiler-eval.test.ts)
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/compiler.test.ts)
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/docs-linter.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/scanner.test.ts)
+- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/accuracy.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/compiler-eval.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/compiler.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/docs-linter.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/scanner.test.ts)
 
 ## Related pages
 

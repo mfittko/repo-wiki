@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
-compiled_at: "2026-12-26T05:03:24.525Z"
+source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
+compiled_at: "2026-12-26T05:09:54.606Z"
 kind: "module"
 module: "Module llm-provider.ts"
 claim_status: "grounded"
@@ -25,14 +25,14 @@ Files grouped under Module llm-provider.ts.
 
 ## Source files
 
-- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/src/llm-provider.ts)
+- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/llm-provider.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/compiler-eval.test.ts)
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/compiler.test.ts)
-- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/llm-provider.test.ts)
-- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118/test/wiki-patch.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/compiler-eval.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/compiler.test.ts)
+- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/llm-provider.test.ts)
+- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/wiki-patch.test.ts)
 
 ## Related pages
 

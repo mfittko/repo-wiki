@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "a73e54c6f9aa53d9c1b52b0e2cb6b9fc1a7bb118"
-compiled_at: "2026-12-26T05:03:24.521Z"
+source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
+compiled_at: "2026-12-26T05:09:54.600Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -31,12 +31,7 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
     "docs/old/**"
   ],
   "stale_after_days": 180,
-  "require_code_validation": true,
-  "allow_unvalidated_context": true,
-  "preserve_original_claims": false,
-  "validation_strictness": "standard",
-  "fail_on_stale_docs": false,
-  "fail_on_conflicting_docs": true
+  "validation_strictness": "standard"
 }
 ```
 
@@ -130,42 +125,42 @@ Repository file and directory references extracted from markdown links and inlin
 | `docs/PLAN.md:20` | `Log.md` | ❌ missing | not found |
 | `docs/PLAN.md:39` | `Index.md` | ❌ missing | not found |
 | `docs/PLAN.md:39` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:227` | `package.json` | ✅ valid | `package.json` |
-| `docs/PLAN.md:299` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:299` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:332` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:337` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:491` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:499` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:612` | `docs/plans/` | ✅ valid | `docs/plans` |
-| `docs/PLAN.md:664` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:664` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:697` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:720` | `src/extractors.ts` | ✅ valid | `src/extractors.ts` |
-| `docs/PLAN.md:723` | `src/repository-analysis.ts` | ✅ valid | `src/repository-analysis.ts` |
-| `docs/PLAN.md:775` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:775` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:781` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:887` | `docs/plans/` | ✅ valid | `docs/plans` |
-| `docs/PLAN.md:891` | `docs/plans/production-scanner.md` | ✅ valid | `docs/plans/production-scanner.md` |
-| `docs/PLAN.md:892` | `docs/plans/doc-validation.md` | ✅ valid | `docs/plans/doc-validation.md` |
-| `docs/PLAN.md:893` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
-| `docs/PLAN.md:894` | `docs/plans/llm-compiler.md` | ✅ valid | `docs/plans/llm-compiler.md` |
-| `docs/PLAN.md:895` | `docs/plans/incremental-mode.md` | ✅ valid | `docs/plans/incremental-mode.md` |
-| `docs/PLAN.md:896` | `docs/plans/ci-publishing.md` | ✅ valid | `docs/plans/ci-publishing.md` |
-| `docs/PLAN.md:897` | `docs/plans/agent-integration.md` | ✅ valid | `docs/plans/agent-integration.md` |
-| `docs/PLAN.md:898` | `docs/plans/karpathy-llm-wiki-alignment.md` | ✅ valid | `docs/plans/karpathy-llm-wiki-alignment.md` |
-| `docs/PLAN.md:899` | `docs/plans/wiki-health.md` | ✅ valid | `docs/plans/wiki-health.md` |
-| `docs/PLAN.md:900` | `docs/plans/query-and-file-back.md` | ✅ valid | `docs/plans/query-and-file-back.md` |
-| `docs/PLAN.md:901` | `docs/plans/search-index.md` | ✅ valid | `docs/plans/search-index.md` |
-| `docs/PLAN.md:902` | `docs/plans/trust-hardening.md` | ✅ valid | `docs/plans/trust-hardening.md` |
-| `docs/PLAN.md:903` | `docs/plans/github-action.md` | ✅ valid | `docs/plans/github-action.md` |
-| `docs/PLAN.md:928` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:928` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:957` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:974` | `AGENTS.md` | ✅ valid | `AGENTS.md` |
-| `docs/PLAN.md:974` | `AGENTS.repo-wiki.md` | ❌ missing | not found |
-| `docs/PLAN.md:975` | `Agent-Context-Pack.md` | ❌ missing | not found |
+| `docs/PLAN.md:218` | `package.json` | ✅ valid | `package.json` |
+| `docs/PLAN.md:290` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:290` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:323` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:328` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:482` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:490` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:603` | `docs/plans/` | ✅ valid | `docs/plans` |
+| `docs/PLAN.md:655` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:655` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:688` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:711` | `src/extractors.ts` | ✅ valid | `src/extractors.ts` |
+| `docs/PLAN.md:714` | `src/repository-analysis.ts` | ✅ valid | `src/repository-analysis.ts` |
+| `docs/PLAN.md:766` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:766` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:772` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:878` | `docs/plans/` | ✅ valid | `docs/plans` |
+| `docs/PLAN.md:882` | `docs/plans/production-scanner.md` | ✅ valid | `docs/plans/production-scanner.md` |
+| `docs/PLAN.md:883` | `docs/plans/doc-validation.md` | ✅ valid | `docs/plans/doc-validation.md` |
+| `docs/PLAN.md:884` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
+| `docs/PLAN.md:885` | `docs/plans/llm-compiler.md` | ✅ valid | `docs/plans/llm-compiler.md` |
+| `docs/PLAN.md:886` | `docs/plans/incremental-mode.md` | ✅ valid | `docs/plans/incremental-mode.md` |
+| `docs/PLAN.md:887` | `docs/plans/ci-publishing.md` | ✅ valid | `docs/plans/ci-publishing.md` |
+| `docs/PLAN.md:888` | `docs/plans/agent-integration.md` | ✅ valid | `docs/plans/agent-integration.md` |
+| `docs/PLAN.md:889` | `docs/plans/karpathy-llm-wiki-alignment.md` | ✅ valid | `docs/plans/karpathy-llm-wiki-alignment.md` |
+| `docs/PLAN.md:890` | `docs/plans/wiki-health.md` | ✅ valid | `docs/plans/wiki-health.md` |
+| `docs/PLAN.md:891` | `docs/plans/query-and-file-back.md` | ✅ valid | `docs/plans/query-and-file-back.md` |
+| `docs/PLAN.md:892` | `docs/plans/search-index.md` | ✅ valid | `docs/plans/search-index.md` |
+| `docs/PLAN.md:893` | `docs/plans/trust-hardening.md` | ✅ valid | `docs/plans/trust-hardening.md` |
+| `docs/PLAN.md:894` | `docs/plans/github-action.md` | ✅ valid | `docs/plans/github-action.md` |
+| `docs/PLAN.md:919` | `Index.md` | ❌ missing | not found |
+| `docs/PLAN.md:919` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:948` | `Log.md` | ❌ missing | not found |
+| `docs/PLAN.md:965` | `AGENTS.md` | ✅ valid | `AGENTS.md` |
+| `docs/PLAN.md:965` | `AGENTS.repo-wiki.md` | ❌ missing | not found |
+| `docs/PLAN.md:966` | `Agent-Context-Pack.md` | ❌ missing | not found |
 | `docs/plans/agent-integration.md:62` | `AGENTS.md` | ✅ valid | `AGENTS.md` |
 | `docs/plans/agent-integration.md:62` | `AGENTS.repo-wiki.md` | ❌ missing | not found |
 | `docs/plans/agent-integration.md:63` | `Agent-Context-Pack.md` | ❌ missing | not found |
@@ -337,23 +332,23 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 - `docs/PLAN.md:20` references `Log.md` (missing).
 - `docs/PLAN.md:39` references `Index.md` (missing).
 - `docs/PLAN.md:39` references `Log.md` (missing).
-- `docs/PLAN.md:299` references `Index.md` (missing).
-- `docs/PLAN.md:299` references `Log.md` (missing).
-- `docs/PLAN.md:332` references `Index.md` (missing).
-- `docs/PLAN.md:337` references `Log.md` (missing).
-- `docs/PLAN.md:491` references `Index.md` (missing).
-- `docs/PLAN.md:499` references `Log.md` (missing).
-- `docs/PLAN.md:664` references `Index.md` (missing).
-- `docs/PLAN.md:664` references `Log.md` (missing).
-- `docs/PLAN.md:697` references `Log.md` (missing).
-- `docs/PLAN.md:775` references `Index.md` (missing).
-- `docs/PLAN.md:775` references `Log.md` (missing).
-- `docs/PLAN.md:781` references `Index.md` (missing).
-- `docs/PLAN.md:928` references `Index.md` (missing).
-- `docs/PLAN.md:928` references `Log.md` (missing).
-- `docs/PLAN.md:957` references `Log.md` (missing).
-- `docs/PLAN.md:974` references `AGENTS.repo-wiki.md` (missing).
-- `docs/PLAN.md:975` references `Agent-Context-Pack.md` (missing).
+- `docs/PLAN.md:290` references `Index.md` (missing).
+- `docs/PLAN.md:290` references `Log.md` (missing).
+- `docs/PLAN.md:323` references `Index.md` (missing).
+- `docs/PLAN.md:328` references `Log.md` (missing).
+- `docs/PLAN.md:482` references `Index.md` (missing).
+- `docs/PLAN.md:490` references `Log.md` (missing).
+- `docs/PLAN.md:655` references `Index.md` (missing).
+- `docs/PLAN.md:655` references `Log.md` (missing).
+- `docs/PLAN.md:688` references `Log.md` (missing).
+- `docs/PLAN.md:766` references `Index.md` (missing).
+- `docs/PLAN.md:766` references `Log.md` (missing).
+- `docs/PLAN.md:772` references `Index.md` (missing).
+- `docs/PLAN.md:919` references `Index.md` (missing).
+- `docs/PLAN.md:919` references `Log.md` (missing).
+- `docs/PLAN.md:948` references `Log.md` (missing).
+- `docs/PLAN.md:965` references `AGENTS.repo-wiki.md` (missing).
+- `docs/PLAN.md:966` references `Agent-Context-Pack.md` (missing).
 - `docs/plans/agent-integration.md:62` references `AGENTS.repo-wiki.md` (missing).
 - `docs/plans/agent-integration.md:63` references `Agent-Context-Pack.md` (missing).
 - `docs/plans/karpathy-llm-wiki-alignment.md:51` references `Index.md` (missing).
