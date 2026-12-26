@@ -24,7 +24,7 @@ The index and the question use the same word rule:
 
 A word matches only the same whole word. `port` does not find `import`, and `published` does not find `publish`.
 
-`searchText` holds the words of the page body and of the source paths, each once. It leaves out the targets of markdown links, because they repeat the repository name and the commit on every line.
+`searchText` holds the page body once and the source paths once, as words. Repeated words stay, because the score counts them. It leaves out the targets of markdown links, because they repeat the repository name and the commit on every line.
 
 The search drops common English stop words from the question. For each remaining word:
 

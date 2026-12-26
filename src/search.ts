@@ -7,6 +7,12 @@ const DEFAULT_LIMIT = 10;
 const MIN_MATCHED_WEIGHT = 0.3;
 const STOP_WORDS = new Set(('a an and are as at be by can do does for from how i in is it of on or that the this '
   + 'to what when where which who why with').split(' '));
+// The alternatives in each group start with different characters, so backtracking stays bounded.
+const LINK_TEXT_PART = String.raw`(?:[^\]\\]|\\[\s\S])`;
+// shortcut: a target is on one line with one level of parentheses, use a parser when a wiki page needs more.
+const LINK_TARGET = String.raw`\((?:[^()\n]|\([^()\n]*\))+\)`;
+const MARKDOWN_IMAGE = new RegExp(String.raw`!\[(${LINK_TEXT_PART}*)\]${LINK_TARGET}`, 'g');
+const MARKDOWN_LINK = new RegExp(String.raw`\[(${LINK_TEXT_PART}+)\]${LINK_TARGET}`, 'g');
 
 type ParsedFrontmatter = {
   kind: string | null;
@@ -232,7 +238,7 @@ export function formatSearchResults(query: string, results: SearchResult[]) {
   for (const result of results) {
     lines.push(`${result.rank}. ${result.title} (${result.kind || 'page'})`);
     lines.push(`   page: ${result.pagePath}`);
-    lines.push(`   score: ${result.score}`);
+    lines.push(`   score: ${result.score.toFixed(2)}`);
     lines.push(`   ${result.summary || result.snippet}`);
     if (result.sourcePaths.length > 0) {
       lines.push(`   source_paths: ${formatSourcePaths(result.sourcePaths)}`);
@@ -455,8 +461,8 @@ function markdownToText(body: string) {
     // Remove tags before code spans are unwrapped: `<` in a code span is literal text.
     .replace(/(`[^`]+`)|<[^>]+>/g, (_match, codeSpan?: string) => codeSpan ?? ' ')
     .replace(/`([^`]+)`/g, '$1')
-    .replace(/!\[([^\]]*)\]\([^)]+\)/g, ' $1 ')
-    .replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
+    .replace(MARKDOWN_IMAGE, ' $1 ')
+    .replace(MARKDOWN_LINK, '$1')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')

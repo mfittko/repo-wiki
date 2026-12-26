@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { buildSearchIndex, defaultSearchDirForWiki, searchIndex, type SearchIndex } from '../src/search.js';
+import { buildSearchIndex, defaultSearchDirForWiki, formatSearchResults, searchIndex, type SearchIndex } from '../src/search.js';
 
 async function seedWikiFixture(rootDir: string) {
   const wikiDir = path.join(rootDir, 'wiki');
@@ -137,6 +137,26 @@ source_paths:
   });
 
   assert.equal(index.entries[0].searchText, 'guide links load2 files logo größe src scan cards ts');
+});
+
+test('buildSearchIndex leaves out link targets after escaped brackets and with parentheses', async () => {
+  const index = await indexPages({
+    'Routes.md': String.raw`# Routes
+
+- [app/blog/\[slug\]/page.tsx](https://example.com/blob/abc1234/app/blog/%5Bslug%5D/page.tsx#L1) first
+- [app/(shop)/page.tsx](https://example.com/blob/abc1234/app/(shop)/page.tsx#L2) second
+- ![logo \[big\]](images/(shop)/logo.png) third
+`
+  });
+
+  assert.equal(index.entries[0].searchText, 'routes app blog slug page tsx first app shop page tsx second logo big third');
+});
+
+test('formatSearchResults prints the score with two decimals and keeps the full number in the result', async () => {
+  const results = searchIndex(await indexPages({ 'A.md': 'word one\n', 'B.md': 'other\n' }), 'word');
+
+  assert.notEqual(results[0].score, Number(results[0].score.toFixed(2)));
+  assert.match(formatSearchResults('word', results), /^ {3}score: \d+\.\d{2}$/m);
 });
 
 test('searchIndex matches only whole words', async () => {
