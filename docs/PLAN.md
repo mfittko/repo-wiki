@@ -184,23 +184,14 @@ Configuration lives in `.llmwiki/config.json`:
     "include": ["README.md", "docs/**/*.md", "ADR/**/*.md", ".github/**/*.md"],
     "exclude": ["CHANGELOG.md", "docs/archive/**", "docs/old/**"],
     "stale_after_days": 180,
-    "require_code_validation": true,
-    "allow_unvalidated_context": true,
-    "preserve_original_claims": false,
-    "fail_on_stale_docs": false,
-    "fail_on_conflicting_docs": true
+    "validation_strictness": "standard"
   }
 }
 ```
 
-Recommended modes:
+`documentation.ingest=false` stops the ingestion of markdown documents.
 
-| Mode | Behavior |
-|---|---|
-| `documentation.ingest=false` | Ignore markdown except schema and AGENTS guidance. |
-| `authority=secondary` | Use docs for context and intent, but validate claims before promoting them. |
-| `authority=weak` | Treat docs only as hints and debt signals. |
-| `authority=primary_for` future extension | Allow docs to be primary for product terminology or ADR rationale only. |
+`documentation.authority` is a label. The scan copies its value to the documentation cards, and the compiler shows it on the pages. The value does not change how documents are validated or used.
 
 ## Documentation ingestion and validation flow
 

@@ -55,20 +55,17 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
 
   for (const doc of docs) {
     if (doc.stale) {
-      pushIssue(issues, issue(config.lint?.stale_docs, strictness, 'standard', 'stale-documentation', `${doc.path} is ${doc.age_days} days old or contains stale-language markers.`));
-    }
-    if (doc.validation?.contradictions?.length) {
-      pushIssue(issues, issue(config.lint?.contradicted_docs, strictness, 'strict', 'contradicted-documentation', `${doc.path} contains ${doc.validation.contradictions.length} claims needing contradiction review.`));
+      pushIssue(issues, issue(config.lint?.stale_docs, strictness, 'stale-documentation', `${doc.path} is ${doc.age_days} days old or contains stale-language markers.`));
     }
     if (doc.claims?.length && doc.status === 'unvalidated') {
-      pushIssue(issues, issue(config.lint?.unvalidated_doc_claims, strictness, 'standard', 'unvalidated-documentation-claims', `${doc.path} has documentation claims with no validation signal.`));
+      pushIssue(issues, issue(config.lint?.unvalidated_doc_claims, strictness, 'unvalidated-documentation-claims', `${doc.path} has documentation claims with no validation signal.`));
     }
     if (doc.adr?.detected && doc.adr?.superseded) {
       const supersededBy = doc.adr?.superseded_by ? ` superseded by ${doc.adr.superseded_by}.` : ' marked superseded.';
-      pushIssue(issues, issue(undefined, strictness, 'standard', 'superseded-adr', `${doc.path} is a superseded ADR and should not be treated as current decision context.${supersededBy}`));
+      pushIssue(issues, issue(undefined, strictness, 'superseded-adr', `${doc.path} is a superseded ADR and should not be treated as current decision context.${supersededBy}`));
     }
     if (doc.adr?.detected && doc.stale && !doc.adr?.has_status_metadata) {
-      pushIssue(issues, issue(undefined, strictness, 'standard', 'adr-without-status-metadata', `${doc.path} appears to be an older ADR without explicit status metadata. Add Status/Superseded by/Replaces metadata for recency review.`));
+      pushIssue(issues, issue(undefined, strictness, 'adr-without-status-metadata', `${doc.path} appears to be an older ADR without explicit status metadata. Add Status/Superseded by/Replaces metadata for recency review.`));
     }
 
     // Validate documented commands against package scripts and CI workflows
@@ -83,7 +80,6 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
           pushIssue(issues, issue(
             config.lint?.missing_package_scripts,
             strictness,
-            'standard',
             'missing-package-script',
             `${doc.path} documents '${cls.command}' but script '${cls.script_name}' is not defined in package.json.`
           ));
@@ -92,7 +88,6 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
           pushIssue(issues, issue(
             undefined,
             strictness,
-            'standard',
             'missing-make-target',
             `${doc.path} documents '${cls.command}' but Makefile target '${cls.target_name}' is not defined.`
           ));
@@ -101,7 +96,6 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
           pushIssue(issues, issue(
             undefined,
             strictness,
-            'standard',
             'missing-task-runner-target',
             `${doc.path} documents '${cls.command}' but task-runner target '${cls.target_name}' is not defined.`
           ));
@@ -116,7 +110,6 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
       pushIssue(issues, issue(
         config.lint?.unvalidated_route_claims,
         strictness,
-        'standard',
         'unvalidated-route-claim',
         `${formatRouteClaimLocation(doc.path, result)} ${result.reason}`
       ));
@@ -132,7 +125,6 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
         pushIssue(issues, issue(
           config.lint?.broken_file_references,
           strictness,
-          'standard',
           'broken-documented-file-path',
           `${doc.path}:${reference.line} references missing repository path ${reference.path}.`
         ));
@@ -144,7 +136,6 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
         pushIssue(issues, issue(
           config.lint?.unvalidated_env_vars,
           strictness,
-          'standard',
           'unvalidated-env-var',
           `${doc.path} mentions ${envVar}, but scanner/config analysis did not find matching source usage.`
         ));
@@ -157,7 +148,7 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
       if (!target || validatedLinkTargets.has(target)) continue;
       const resolved = await resolveDocumentedPathOnDisk(target, doc.path, repoRoot, pathAccessCache);
       if (!resolved.valid) {
-        pushIssue(issues, issue(undefined, strictness, 'standard', 'broken-documentation-link', `${doc.path} links to missing relative target ${link}.`));
+        pushIssue(issues, issue(undefined, strictness, 'broken-documentation-link', `${doc.path} links to missing relative target ${link}.`));
       }
     }
   }
@@ -189,11 +180,10 @@ function formatRouteClaimLocation(docPath: string, result: any) {
 function issue(
   configuredLevel: string | undefined,
   strictness: 'strict' | 'standard' | 'lenient' | 'off',
-  defaultSeverity: 'strict' | 'standard',
   code: string,
   message: string
 ) {
-  const resolved = resolveIssueLevel(configuredLevel, strictness, defaultSeverity);
+  const resolved = resolveIssueLevel(configuredLevel, strictness);
   if (!resolved) return null;
   const normalized = resolved === 'error' ? 'error' : 'warning';
   return { level: normalized, code, message };
@@ -205,14 +195,11 @@ function pushIssue(issues, candidate) {
   }
 }
 
-function resolveIssueLevel(configuredLevel: string | undefined, strictness: 'strict' | 'standard' | 'lenient' | 'off', defaultSeverity: 'strict' | 'standard') {
+function resolveIssueLevel(configuredLevel: string | undefined, strictness: 'strict' | 'standard' | 'lenient' | 'off') {
   if (strictness === 'off') return null;
   if (strictness === 'strict') return 'error';
   if (strictness === 'lenient') return 'warning';
-  if (configuredLevel === 'error' || configuredLevel === 'warning') {
-    return configuredLevel;
-  }
-  return defaultSeverity === 'strict' ? 'error' : 'warning';
+  return configuredLevel === 'error' ? 'error' : 'warning';
 }
 
 function getDocumentationValidationStrictness(value: string | undefined): 'strict' | 'standard' | 'lenient' | 'off' {

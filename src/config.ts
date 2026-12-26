@@ -12,12 +12,7 @@ export const DEFAULT_CONFIG = {
     include: ['README.md', 'docs/**/*.md', 'ADR/**/*.md', '.github/**/*.md'],
     exclude: ['CHANGELOG.md', 'docs/archive/**', 'docs/old/**'],
     stale_after_days: 180,
-    require_code_validation: true,
-    allow_unvalidated_context: true,
-    preserve_original_claims: false,
-    validation_strictness: 'standard',
-    fail_on_stale_docs: false,
-    fail_on_conflicting_docs: true
+    validation_strictness: 'standard'
   },
   compiler: {
     mode: 'deterministic',
@@ -37,10 +32,6 @@ export const DEFAULT_CONFIG = {
       }
     }
   },
-  wiki: {
-    max_pages: 500,
-    preserve_human_sections: true
-  },
   publish: {
     target: 'github-wiki',
     wiki: {
@@ -54,10 +45,7 @@ export const DEFAULT_CONFIG = {
     }
   },
   lint: {
-    broken_links: 'error',
-    secret_like_content: 'error',
     stale_docs: 'warning',
-    contradicted_docs: 'error',
     unvalidated_doc_claims: 'warning',
     unvalidated_route_claims: 'warning',
     broken_file_references: 'warning',

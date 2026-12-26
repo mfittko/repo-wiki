@@ -4,9 +4,16 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
+import { DEFAULT_CONFIG } from '../src/config.js';
 import { initProject } from '../src/init.js';
 import { createBootstrapPlan } from '../src/planner.js';
 import { promises as fs } from 'node:fs';
+
+function leafKeys(value: object, prefix = ''): string[] {
+  return Object.entries(value).flatMap(([key, entry]) => entry && typeof entry === 'object' && !Array.isArray(entry) && Object.keys(entry).length > 0
+    ? leafKeys(entry, `${prefix}${key}.`)
+    : [`${prefix}${key}`]);
+}
 
 async function exists(filePath: string) {
   try {
@@ -44,6 +51,52 @@ test('initProject writes defaults, agent pointer, skip behavior, and force overw
   } finally {
     await rm(repoDir, { recursive: true, force: true });
   }
+});
+
+test('initProject writes exactly DEFAULT_CONFIG', async () => {
+  const repoDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-init-config-'));
+
+  try {
+    await initProject({ repoPath: repoDir });
+    assert.deepEqual(JSON.parse(await readFile(path.join(repoDir, '.llmwiki', 'config.json'), 'utf8')), DEFAULT_CONFIG);
+  } finally {
+    await rm(repoDir, { recursive: true, force: true });
+  }
+});
+
+test('DEFAULT_CONFIG holds exactly the kept keys', () => {
+  assert.deepEqual(leafKeys(DEFAULT_CONFIG).sort(), [
+    'source.suppress_nested_repositories',
+    'documentation.ingest',
+    'documentation.authority',
+    'documentation.include',
+    'documentation.exclude',
+    'documentation.stale_after_days',
+    'documentation.validation_strictness',
+    'compiler.mode',
+    'compiler.llm.provider',
+    'compiler.llm.base_url',
+    'compiler.llm.model',
+    'compiler.llm.api_key_env',
+    'compiler.llm.system_prompt',
+    'compiler.llm.temperature',
+    'compiler.llm.max_output_tokens',
+    'compiler.llm.timeout_ms',
+    'compiler.llm.retries',
+    'compiler.llm.validation_retries',
+    'compiler.llm.page_budgets.architecture',
+    'publish.target',
+    'publish.wiki.branch',
+    'publish.wiki.frontmatter',
+    'publish.pages.branch',
+    'publish.pages.path',
+    'publish.pages.frontmatter',
+    'lint.stale_docs',
+    'lint.unvalidated_doc_claims',
+    'lint.unvalidated_route_claims',
+    'lint.broken_file_references',
+    'lint.unvalidated_env_vars'
+  ].sort());
 });
 
 test('createBootstrapPlan groups modules and emits cross-cutting pages from manifest signals', async () => {
