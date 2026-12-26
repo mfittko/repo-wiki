@@ -1041,6 +1041,7 @@ test('publishWiki layout contains navigation sidebar, breadcrumbs, and page meta
     assert.match(layout, /class="page-metadata"/);
     assert.match(layout, /Page metadata/);
     assert.match(layout, /page\.page_state/);
+    assert.match(layout, /\{% if page\.source_dirty %\}<dt>Uncommitted changes<\/dt>/);
     assert.match(layout, /page\.kind/);
     assert.match(layout, /page\.confidence/);
     assert.match(layout, /page\.claim_status/);

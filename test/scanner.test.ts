@@ -936,15 +936,75 @@ test('scanRepository stops when Git cannot read the repository', async () => {
   }
 });
 
-test('scanRepository walks the folder when the git program is missing', async () => {
-  const { parent, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+test('scanRepository stops when the .git folder of the repository or of a parent folder has no HEAD', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ '.gitignore': 'ignored.ts\n', 'src/a.ts': 'export {};\n' });
+  const link = path.join(parent, 'link');
+
+  try {
+    await writeFiles(repo, { 'ignored.ts': 'export {};\n' });
+    await fs.symlink(path.join(repo, 'src'), link);
+    await fs.rm(path.join(repo, '.git', 'HEAD'));
+
+    for (const repoPath of [repo, path.join(repo, 'src'), link]) {
+      await assert.rejects(scan({ repoPath }), /not a git repository/);
+    }
+    await assert.rejects(fs.access(path.join(parent, 'scan')));
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository uses the repository of the scanned folder when Git variables name another repository', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'README.md': '# Text\n', 'src/a.ts': 'export {};\n' });
+  const other = path.join(parent, 'other');
+  const variables = { GIT_DIR: path.join(other, '.git'), GIT_INDEX_FILE: path.join(other, '.git', 'index') };
+  const original = Object.keys(variables).map((name) => [name, process.env[name]] as const);
+
+  try {
+    await git(repo, 'remote', 'add', 'origin', 'https://github.com/owner/scanned.git');
+    await writeFiles(other, { 'other.ts': 'export {};\n' });
+    await git(other, 'init', '--quiet');
+    await commitAll(other);
+    const commit = await git(repo, 'rev-parse', 'HEAD');
+    const commitTime = Number(await git(repo, 'log', '-1', '--format=%ct')) * 1000;
+    await fs.utimes(path.join(repo, 'README.md'), 0, 0);
+
+    Object.assign(process.env, variables);
+    const manifest = await scan();
+
+    assert.deepEqual(scannedPaths(manifest).sort(), ['README.md', 'src/a.ts']);
+    assert.equal(manifest.commit, commit);
+    assert.equal(manifest.remote, 'https://github.com/owner/scanned.git');
+    assert.equal('dirty' in manifest, false);
+    assert.equal(manifest.documentation.files[0].modified_at, new Date(commitTime).toISOString());
+  } finally {
+    for (const [name, value] of original) {
+      if (value === undefined) {
+        delete process.env[name];
+      } else {
+        process.env[name] = value;
+      }
+    }
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository without the git program stops in a repository and walks a folder without Git', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+  const withoutGit = path.join(parent, 'without-git');
   const originalPath = process.env.PATH;
 
   try {
+    await writeFiles(withoutGit, { 'b.ts': 'export {};\n' });
     process.env.PATH = parent;
-    const manifest = await scan();
 
-    assert.deepEqual(scannedPaths(manifest), ['src/a.ts']);
+    for (const repoPath of [repo, path.join(repo, 'src')]) {
+      await assert.rejects(scan({ repoPath }), /the git program is missing\. Install Git/);
+    }
+    await assert.rejects(fs.access(path.join(parent, 'scan')));
+
+    const manifest = await scan({ repoPath: withoutGit });
+    assert.deepEqual(scannedPaths(manifest), ['b.ts']);
     assert.equal(manifest.commit, 'unknown');
   } finally {
     process.env.PATH = originalPath;

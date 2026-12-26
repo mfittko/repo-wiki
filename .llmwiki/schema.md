@@ -57,7 +57,7 @@ source_paths:
 ---
 ```
 
-`source_dirty: true` follows `source_commit` when a tracked file that is not excluded has uncommitted changes. The manifest then has `dirty: true`. Pages from a clean checkout do not have the field.
+`source_dirty: true` follows `source_commit` when a tracked file that is not excluded has uncommitted changes. The manifest then has `dirty: true`. Pages from a clean checkout do not have the field. If submodules are scanned, any change to a tracked file in a submodule sets the mark, also when the file is excluded. Git does not report changes in files with the `skip-worktree` or `assume-unchanged` flag, so these changes do not set the mark.
 
 `page_state` is emitted for generated pages, including `_Sidebar.md`, and may be `generated`, `mixed`, or `human-owned`. Pages marked `human-owned` or `owned_by: "human"` are skipped by the compiler; generated pages with non-empty preserved HUMAN_NOTES are rewritten as `mixed`. Existing pages without repo-wiki ownership metadata are treated as unmanaged and are not overwritten or adopted by default; adoption must be explicit by adding generated frontmatter/ownership metadata.
 

@@ -1,7 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { cleanDocumentedPathTarget, hasParentDirectorySegment, isGeneratedOutputReference, normalizeRoutePath } from './docs-validation.js';
-import { runGit } from './utils/git.js';
+import { isolatedGitEnv, runGit } from './utils/git.js';
 
 const DOC_EXTENSIONS = ['.md', '.mdx', '.markdown'];
 const ROUTE_PATH_PART_PATTERN = "[A-Za-z0-9._~:@!$&'()*+,;=%\\-[\\]{}]+";
@@ -315,7 +315,7 @@ export function isDocumentationFile(filePath, config) {
 
 async function getLastCommitDate(repoPath: string, filePath: string): Promise<Date | null> {
   try {
-    const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--no-show-signature', '--format=%ct', '--', filePath], { cwd: repoPath });
+    const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--no-show-signature', '--format=%ct', '--', filePath], { cwd: repoPath, env: isolatedGitEnv() });
     const date = new Date(Number(stdout) * 1000);
     return stdout && !Number.isNaN(date.getTime()) ? date : null;
   } catch {
