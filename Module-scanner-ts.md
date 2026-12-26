@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6"
-compiled_at: "2026-12-26T00:55:28.565Z"
+source_commit: "8f96d19f82ff87803decbae183efb02b27d87496"
+compiled_at: "2026-12-26T01:03:14.956Z"
 kind: "module"
 module: "Module scanner.ts"
 claim_status: "grounded"
@@ -25,16 +25,16 @@ Generated first-pass page for files grouped under Module scanner.ts. This should
 
 ## Source files
 
-- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/src/scanner.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/src/scanner.ts)
 
 ## Related tests
 
-- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/test/accuracy.test.ts)
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/test/compiler-eval.test.ts)
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/test/docs-linter.test.ts)
-- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/test/extractors-go.test.ts)
-- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/test/extractors-rust.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/dcf0f05b5e97d3d5d77acb22749e9f3ec5cab6c6/test/scanner.test.ts)
+- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/accuracy.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/compiler-eval.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/docs-linter.test.ts)
+- [test/extractors-go.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/extractors-go.test.ts)
+- [test/extractors-rust.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/extractors-rust.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/8f96d19f82ff87803decbae183efb02b27d87496/test/scanner.test.ts)
 
 ## Related pages
 
