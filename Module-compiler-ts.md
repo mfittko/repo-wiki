@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "0576e696531d61f07c3ed57dc9369883aa34d4da"
-compiled_at: "2026-12-26T01:40:43.054Z"
+source_commit: "0928571259ba2345d5e8e2e6e687c0a237f9454a"
+compiled_at: "2026-12-26T02:19:05.361Z"
 kind: "module"
 module: "Module compiler.ts"
 claim_status: "grounded"
@@ -25,15 +25,15 @@ Generated first-pass page for files grouped under Module compiler.ts. This shoul
 
 ## Source files
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/src/compiler.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/src/compiler.ts)
 
 ## Related tests
 
-- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/test/accuracy.test.ts)
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/test/compiler-eval.test.ts)
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/test/compiler.test.ts)
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/test/docs-linter.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/0576e696531d61f07c3ed57dc9369883aa34d4da/test/scanner.test.ts)
+- [test/accuracy.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/accuracy.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/compiler-eval.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/compiler.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/docs-linter.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/0928571259ba2345d5e8e2e6e687c0a237f9454a/test/scanner.test.ts)
 
 ## Related pages
 

@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "0576e696531d61f07c3ed57dc9369883aa34d4da"
-compiled_at: "2026-12-26T01:40:43.033Z"
+source_commit: "0928571259ba2345d5e8e2e6e687c0a237f9454a"
+compiled_at: "2026-12-26T02:19:05.346Z"
 kind: "home"
 confidence: "medium"
 page_state: "generated"

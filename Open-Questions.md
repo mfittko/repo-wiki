@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "0576e696531d61f07c3ed57dc9369883aa34d4da"
-compiled_at: "2026-12-26T01:40:43.043Z"
+source_commit: "0928571259ba2345d5e8e2e6e687c0a237f9454a"
+compiled_at: "2026-12-26T02:19:05.354Z"
 kind: "open_questions"
 claim_status: "review-needed"
 confidence: "low"
@@ -21,29 +21,29 @@ page_state: "generated"
 
 Documentation cards listed below are secondary evidence and require review. Do not promote these items as authoritative wiki claims until validated against source, tests, CI, config, or generated schemas.
 
-- `.github/agents/coordinator.agent.md` - unvalidated status.
-- `.github/agents/developer.agent.md` - unvalidated status.
-- `.github/agents/docs.agent.md` - unvalidated status.
-- `.github/agents/fixer.agent.md` - unvalidated status.
-- `.github/agents/quality.agent.md` - unvalidated status.
-- `.github/agents/review.agent.md` - unvalidated status.
-- `.github/copilot-review-instructions.md` - unvalidated status.
-- `.github/pull_request_template.md` - unvalidated status.
+- `.github/agents/coordinator.agent.md` - stale (225 days old).
+- `.github/agents/developer.agent.md` - stale (231 days old).
+- `.github/agents/docs.agent.md` - stale (231 days old).
+- `.github/agents/fixer.agent.md` - stale (229 days old).
+- `.github/agents/quality.agent.md` - stale (231 days old).
+- `.github/agents/review.agent.md` - stale (226 days old).
+- `.github/copilot-review-instructions.md` - stale (232 days old).
+- `.github/pull_request_template.md` - stale (232 days old).
 - `docs/PLAN.md` - claims need validation.
-- `docs/plans/agent-integration.md` - unvalidated status.
-- `docs/plans/ci-publishing.md` - claims need validation.
-- `docs/plans/doc-validation.md` - unvalidated status.
-- `docs/plans/github-action.md` - claims need validation.
-- `docs/plans/incremental-mode.md` - claims need validation, stale (0 days old).
-- `docs/plans/karpathy-llm-wiki-alignment.md` - unvalidated status.
-- `docs/plans/llm-compiler.md` - claims need validation.
-- `docs/plans/production-scanner.md` - unvalidated status.
-- `docs/plans/query-and-file-back.md` - unvalidated status.
-- `docs/plans/search-index.md` - unvalidated status.
+- `docs/plans/agent-integration.md` - stale (232 days old).
+- `docs/plans/ci-publishing.md` - claims need validation, stale (232 days old).
+- `docs/plans/doc-validation.md` - stale (232 days old).
+- `docs/plans/github-action.md` - claims need validation, stale (229 days old).
+- `docs/plans/incremental-mode.md` - claims need validation, stale (230 days old).
+- `docs/plans/karpathy-llm-wiki-alignment.md` - stale (229 days old).
+- `docs/plans/llm-compiler.md` - claims need validation, stale (230 days old).
+- `docs/plans/production-scanner.md` - stale (231 days old).
+- `docs/plans/query-and-file-back.md` - stale (196 days old).
+- `docs/plans/search-index.md` - claims need validation, stale (223 days old).
 - `docs/plans/trust-hardening.md` - unvalidated status.
-- `docs/plans/wiki-graph.md` - unvalidated status.
-- `docs/plans/wiki-health.md` - unvalidated status.
-- `docs/WHY.md` - claims need validation.
+- `docs/plans/wiki-graph.md` - claims need validation, stale (196 days old).
+- `docs/plans/wiki-health.md` - stale (229 days old).
+- `docs/WHY.md` - claims need validation, stale (230 days old).
 - `README.md` - claims need validation.
 
 ## Bootstrap gaps
