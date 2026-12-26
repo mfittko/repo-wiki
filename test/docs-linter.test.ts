@@ -749,18 +749,19 @@ test('scanRepository takes the document age from the last commit and uses the fi
     await runGit(['config', 'user.email', 'repo-wiki@example.com'], { cwd: dir });
     await runGit(['add', '.'], { cwd: dir });
     await runGit(['commit', '-m', 'docs'], { cwd: dir, env: { ...process.env, GIT_COMMITTER_DATE: commitDate.toISOString() } });
-    await writeFile(path.join(dir, 'docs', 'untracked.md'), '# Untracked\n', 'utf8');
-    await utimes(path.join(dir, 'docs', 'untracked.md'), fileDate, fileDate);
+    await writeFile(path.join(dir, 'docs', 'staged.md'), '# Staged\n', 'utf8');
+    await utimes(path.join(dir, 'docs', 'staged.md'), fileDate, fileDate);
+    await runGit(['add', '.'], { cwd: dir });
 
     const scan = await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: path.join(dir, '.llmwiki', 'run') });
     const docs = scan.manifest.documentation.files;
     const committed = docs.find((doc) => doc.path === 'docs/committed.md');
-    const untracked = docs.find((doc) => doc.path === 'docs/untracked.md');
+    const staged = docs.find((doc) => doc.path === 'docs/staged.md');
     assert.equal(committed.modified_at, commitDate.toISOString());
     assert.equal(committed.age_days, 400);
     assert.equal(committed.stale, true);
-    assert.equal(untracked.age_days, 10);
-    assert.equal(untracked.stale, false);
+    assert.equal(staged.age_days, 10);
+    assert.equal(staged.stale, false);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

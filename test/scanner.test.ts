@@ -701,7 +701,7 @@ test('scanRepository does not scan ignored and untracked files in a Git reposito
   const { parent, repo, scan } = await makeGitRepo({ '.gitignore': 'ignored.ts\n', ' first.ts': 'export {};\n', 'src/a.ts': 'export {};\n' });
 
   try {
-    await writeFiles(repo, { 'ignored.ts': 'export {};\n', 'untracked.ts': 'export {};\n', 'nested/.git': 'gitdir: elsewhere\n', 'nested/b.ts': 'export {};\n' });
+    await writeFiles(repo, { HEAD: 'text\n', 'ignored.ts': 'export {};\n', 'untracked.ts': 'export {};\n', 'nested/.git': 'gitdir: elsewhere\n', 'nested/b.ts': 'export {};\n' });
 
     const manifest = await scan();
 
@@ -924,6 +924,12 @@ test('scanRepository stops when Git cannot read the repository', async () => {
     await fs.writeFile(path.join(repo, '.git', 'index'), 'not an index');
 
     await assert.rejects(scan(), /index file/);
+
+    await fs.rm(path.join(repo, '.git'), { recursive: true });
+    await fs.writeFile(path.join(repo, '.git'), 'gitdir: missing\n');
+    // The message for the missing folder differs between Git versions.
+    await assert.rejects(scan(), /Command failed: git ls-files/);
+
     await assert.rejects(fs.access(path.join(parent, 'scan')));
   } finally {
     await fs.rm(parent, { recursive: true, force: true });

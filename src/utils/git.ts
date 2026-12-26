@@ -16,7 +16,7 @@ export async function runGit(args: string[], options: RunGitOptions = {}) {
 
 export async function getGitCommit(repoPath: string, fallback = 'unknown', ref = 'HEAD') {
   try {
-    const { stdout } = await runGit(['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], { cwd: repoPath });
+    const { stdout } = await runGit(['rev-parse', '--verify', `${ref}^{commit}`], { cwd: repoPath });
     return stdout || fallback;
   } catch {
     return fallback;
@@ -28,7 +28,7 @@ export async function listTrackedPaths(repoPath: string, includeSubmodules: bool
   try {
     return await listGitPaths(repoPath, ['ls-files', '-z', ...(includeSubmodules ? ['--recurse-submodules'] : [])]);
   } catch (error: any) {
-    if (error?.code === 'ENOENT' || /not a git repository/.test(error?.stderr)) {
+    if (error?.code === 'ENOENT' || /not a git repository \(or any/.test(error?.stderr)) {
       return [];
     }
     // A repository that Git cannot read must not fall back to a folder walk, which also finds ignored files.
@@ -40,7 +40,7 @@ export async function listTrackedPaths(repoPath: string, includeSubmodules: bool
 export async function listChangedPaths(repoPath: string, includeSubmodules: boolean): Promise<string[]> {
   // Untracked files in a submodule are not scanned. Without --no-renames, a move lists only the new path.
   const ignoredSubmoduleChanges = includeSubmodules ? 'untracked' : 'all';
-  return listGitPaths(repoPath, ['diff', '--name-only', '--no-renames', '--relative', '-z', `--ignore-submodules=${ignoredSubmoduleChanges}`, 'HEAD']);
+  return listGitPaths(repoPath, ['diff', '--name-only', '--no-renames', '--relative', '-z', `--ignore-submodules=${ignoredSubmoduleChanges}`, 'HEAD', '--']);
 }
 
 async function listGitPaths(repoPath: string, args: string[]): Promise<string[]> {

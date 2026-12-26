@@ -188,9 +188,8 @@ export async function compileWiki({
       const storedFingerprint = existingArchContent ? extractArchFingerprint(existingArchContent) : null;
 
       const existingSourceCommit = existingArchContent ? extractFrontmatterString(existingArchContent, 'source_commit') : null;
-      const existingDirty = /^source_dirty: true$/m.test(splitFrontmatterAndBody(existingArchContent ?? '').frontmatter);
 
-      if (storedFingerprint !== null && storedFingerprint === currentFingerprint && existingSourceCommit === manifest.commit && existingDirty === Boolean(manifest.dirty)) {
+      if (storedFingerprint !== null && storedFingerprint === currentFingerprint && existingSourceCommit === manifest.commit) {
         // Architecture inputs unchanged – skip LLM call, keep existing file byte-stable.
         pages.delete('Architecture.md');
         archDecision = 'skipped';
@@ -1391,7 +1390,8 @@ function computeArchInputsFingerprint(manifest: any, plan: any): string {
     .map((file: any) => ({ path: file.path, category: file.category || null, runtime_hints: [...(file.runtime_hints || [])].sort() }))
     .sort((a: any, b: any) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
 
-  const payload = { modules, dependencyEdges, routeSignals, envSignals, dataSignals, securitySignals, infrastructureSignals };
+  // JSON.stringify leaves out an undefined dirty value, so a clean manifest keeps its earlier fingerprint.
+  const payload = { modules, dependencyEdges, routeSignals, envSignals, dataSignals, securitySignals, infrastructureSignals, dirty: manifest?.dirty };
   return createHash('sha256').update(JSON.stringify(payload)).digest('hex').slice(0, 16);
 }
 

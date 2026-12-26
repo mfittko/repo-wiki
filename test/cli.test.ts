@@ -240,12 +240,13 @@ test('CLI scan and run stop on an unknown head, a head that is not checked out a
     const cases: Array<[string, string, RegExp, RegExp]> = [
       [repoDir, 'nonsense', /Unknown --head "nonsense"/, checkOutOrOmit],
       [repoDir, '', /Unknown --head ""/, checkOutOrOmit],
+      [repoDir, '--all', /Unknown --head "--all"/, checkOutOrOmit],
       [repoDir, 'HEAD~1', /--head "HEAD~1" is not the checked-out commit/, checkOutOrOmit],
       [plainDir, 'HEAD', /Git cannot verify --head "HEAD"/, /Omit --head\./]
     ];
     for (const command of ['scan', 'run']) {
       for (const [cwd, head, problem, recovery] of cases) {
-        const { stderr, exitCode } = await captureCliResult([command, '--head', head], cwd);
+        const { stderr, exitCode } = await captureCliResult([command, `--head=${head}`], cwd);
         assert.equal(exitCode, 1);
         assert.match(stderr, problem);
         assert.match(stderr, recovery);
