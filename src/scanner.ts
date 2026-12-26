@@ -52,12 +52,12 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
   const absoluteRepo = path.resolve(repoPath);
   const absoluteOut = path.resolve(outDir);
 
+  // Read the commit before the configuration and the file list, so a commit after this call counts as a change.
+  const headCommit = await getGitCommit(absoluteRepo);
   const config = await loadConfig(absoluteRepo);
   const sourceExclude = Array.isArray(config?.source?.exclude) ? config.source.exclude : [];
   const effectiveExclude = [...new Set<string>([...DEFAULT_WALK_EXCLUDES, ...sourceExclude])];
   const suppressNestedRepositories = config?.source?.suppress_nested_repositories !== false;
-  // Read the commit before the file list, so a commit between both calls counts as a change.
-  const headCommit = await getGitCommit(absoluteRepo);
   const trackedPaths = await listTrackedPaths(absoluteRepo, !suppressNestedRepositories);
   // A folder without a tracked file counts as a folder without Git, also inside another repository.
   const usesGit = trackedPaths.length > 0;

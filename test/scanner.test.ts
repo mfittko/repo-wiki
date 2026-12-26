@@ -846,6 +846,38 @@ test('scanRepository marks a change, a new commit or a restored change during th
   }
 });
 
+test('scanRepository applies the excludes of the commit that the manifest names', async () => {
+  const originalPath = process.env.PATH;
+  const realGit = (await execFileAsync('which', ['git'])).stdout.trim();
+  const configWithExclude = (exclude: string[]) => JSON.stringify({ source: { exclude } });
+  const { parent, repo, scan } = await makeGitRepo({
+    '.llmwiki/config.json': configWithExclude([]),
+    'src/a.ts': 'export {};\n',
+    'src/b.ts': 'export {};\n'
+  });
+
+  try {
+    const commitConfig = `mv -f ../config.json .llmwiki/config.json; "${realGit}" -c user.name=Test -c user.email=test@example.com -c commit.gpgsign=false commit --quiet --all --message Exclude`;
+    await writeFiles(parent, {
+      'config.json': configWithExclude(['src/b.ts']),
+      'bin/git': `#!/bin/sh\nif [ "$1" = rev-parse ] && [ -e ../config.json ]; then ${commitConfig}; fi\nexec "${realGit}" "$@"\n`
+    });
+    await fs.chmod(path.join(parent, 'bin', 'git'), 0o755);
+    const oldCommit = await git(repo, 'rev-parse', 'HEAD');
+    process.env.PATH = `${path.join(parent, 'bin')}${path.delimiter}${originalPath}`;
+    const manifest = await scan();
+    process.env.PATH = originalPath;
+
+    assert.notEqual(manifest.commit, oldCommit);
+    assert.equal(manifest.commit, await git(repo, 'rev-parse', 'HEAD'));
+    assert.deepEqual(scannedPaths(manifest), ['.llmwiki/config.json', 'src/a.ts']);
+    assert.equal('dirty' in manifest, false);
+  } finally {
+    process.env.PATH = originalPath;
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
 test('scanRepository marks a staged move into an excluded folder as dirty', async () => {
   const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n', 'dist/out.js': 'export const out = 1;\n' });
 
