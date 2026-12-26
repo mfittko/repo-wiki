@@ -277,6 +277,45 @@ test('searchIndex gives the same results for scanRepository and scan repository'
   assert.deepEqual(results, searchIndex(index, 'scan repository'));
 });
 
+test('searchIndex counts neighbouring words that together give a word of the question', async () => {
+  const index = await indexPages({
+    'A.md': 'A TypeScript guide.\n',
+    'B.md': 'More TypeScript, TypeScript.\n',
+    'C.md': 'A GitHub page.\n',
+    'D.md': 'Calls `scan_repository` first.\n',
+    'E.md': 'Runs GitHubActions and builds the review-context\n',
+    'F.md': 'The type of a script. A script type.\n',
+    'G.md': 'An import. The last word is type\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'typescript'), ['B.md', 'A.md']);
+  assert.deepEqual(foundPages(index, 'github').sort(), ['C.md', 'E.md']);
+  assert.deepEqual(foundPages(index, 'githubactions'), ['E.md']);
+  assert.deepEqual(foundPages(index, 'scanrepository'), ['D.md']);
+  assert.deepEqual(foundPages(index, 'reviewcontext'), ['E.md']);
+  for (const partOfWords of ['port', 'typescrip', 'ypescript', 'typescripts']) {
+    assert.deepEqual(foundPages(index, partOfWords), []);
+  }
+});
+
+test('searchIndex ignores English short forms in the question and keeps d and re as words', async () => {
+  const index = await indexPages({
+    'A.md': 'Scan each file.\n',
+    'B.md': 'Scan types in extension.d.ts\n',
+    'C.md': 'Scan with the module re\n'
+  });
+  const expected = searchIndex(index, 'Where is the scan?');
+  assert.equal(expected.length, 3);
+
+  const shortForms = ("aren't can't couldn't didn't doesn't don't hadn't hasn't haven't I'll I'm I've isn't mustn't "
+    + "shouldn't wasn't weren't what's won't wouldn't").split(' ');
+  for (const shortForm of shortForms.flatMap((word) => [word, word.replace("'", '\u2019')])) {
+    assert.deepEqual(searchIndex(index, `Where ${shortForm} is the scan?`), expected, shortForm);
+  }
+  assert.deepEqual(foundPages(index, 'd'), ['B.md']);
+  assert.deepEqual(foundPages(index, 're'), ['C.md']);
+});
+
 test('searchIndex returns no result for only stop words, no words or an empty page', async () => {
   const index = await indexPages({ 'A.md': 'How is this done, and where?\n', 'B.md': '' });
 

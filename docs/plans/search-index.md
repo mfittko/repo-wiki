@@ -22,14 +22,16 @@ The index and the question use the same word rule:
 - Use lower case.
 - Split at each character that is not a letter or a digit.
 
-A word matches only the same whole word. `port` does not find `import`, and `published` does not find `publish`.
+A word of the question matches the same whole word on a page. It also matches neighbouring words on the page that give exactly this word together. `typescript` finds `TypeScript`, which the index holds as `type script`, and `reviewcontext` finds `review-context`. Part of a word does not match: `port` does not find `import`, and `published` does not find `publish`. The rule applies in one direction: `TypeScript` in a question becomes `type` and `script`, and does not find a page that holds only `typescript`.
 
 `searchText` holds the page body once and the source paths once, as words. Repeated words stay, because the score counts them. It leaves out the targets of markdown links, because they repeat the repository name and the commit on every line.
 
-The search drops common English stop words from the question. For each remaining word:
+The search drops common English stop words from the question. The stop words include the parts of short forms with a straight or a curly apostrophe, such as `doesn` and `t` from "doesn't", `s` from "what's" and `ve` from "I've". The parts `d` and `re` stay words, because they are also names, for example in `extension.d.ts` and in the Python module `re`. Short forms such as "you're" therefore still add a word to the question.
+
+For each remaining word:
 
 - The weight is `ln(1 + pages / pages with the word)`. A word that no page holds counts as half a page.
-- The page gets `weight * count / (count + 0.3 + 0.9 * page length / average length)`. `count` is the number of times the word is on the page.
+- The page gets `weight * count / (count + 0.3 + 0.9 * page length / average length)`. `count` is the number of places on the page that match the word.
 
 The score of a page is the sum over all words.
 
