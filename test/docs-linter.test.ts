@@ -12,6 +12,7 @@ import {
   extractDocumentedFilePaths,
   extractJustfileTargetSources,
   extractRouteClaims,
+  extractSkippedCiCommands,
   extractTaskfileTargetSources
 } from '../src/docs-ingestor.js';
 import { compileWiki } from '../src/compiler.js';
@@ -763,6 +764,72 @@ test('scanRepository takes the document age from the last commit and uses the fi
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
+});
+
+test('scanRepository completes when the last commit of a document has a malformed committer date', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-doc-bad-date-'));
+  try {
+    const fileDate = new Date('2024-01-02T03:04:05.000Z');
+    await writeFile(path.join(dir, 'README.md'), '# Demo\n', 'utf8');
+    await utimes(path.join(dir, 'README.md'), fileDate, fileDate);
+    await runGit(['init'], { cwd: dir });
+    await runGit(['add', 'README.md'], { cwd: dir });
+    const { stdout: tree } = await runGit(['write-tree'], { cwd: dir });
+    const cases = [
+      { committed: '1700000000 +051800', expected: '2023-11-14T22:13:20.000Z' },
+      // This commit time is outside the JavaScript date range, so the file time applies.
+      { committed: '9999999999999 +0000', expected: fileDate.toISOString() }
+    ];
+    for (const { committed, expected } of cases) {
+      const commitFile = path.join(dir, '.git', 'malformed-commit');
+      await writeFile(commitFile, `tree ${tree}\nauthor A <a@example.com> 1700000000 +0000\ncommitter A <a@example.com> ${committed}\n\ndocs\n`, 'utf8');
+      const { stdout: commit } = await runGit(['hash-object', '-t', 'commit', '-w', '--literally', commitFile], { cwd: dir });
+      await runGit(['update-ref', 'HEAD', commit], { cwd: dir });
+
+      const scan = await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: path.join(dir, '.llmwiki', 'run') });
+      assert.equal(scan.manifest.documentation.files[0].modified_at, expected, committed);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('extractSkippedCiCommands returns a line only when one of its commands has a workflow expression', () => {
+  const skipped = (line: string) => extractSkippedCiCommands(['steps:', '  - run: |', `      ${line}`, ''].join('\n'));
+
+  for (const line of [
+    '${{ matrix.task.command }}',
+    'if [ "$CI" = true ]; then npm run ${{ matrix.task }}; fi',
+    'if npm run ${{ matrix.task }}; then',
+    'for dir in a b; do npm run ${{ matrix.task }}; done',
+    'npm run ${{ matrix.task || \'a; b\' }}',
+    'if ! npm run ${{ matrix.task }}; then',
+    '[[ -n "$CI" && -n "$TASK" ]] && npm run ${{ matrix.task }}',
+    'case "$TASK" in all) npm run ${{ matrix.task }};; esac',
+    'done | tee ${{ matrix.log }}'
+  ]) {
+    assert.deepEqual(skipped(line), [{ command: line, line: 3 }], line);
+  }
+
+  for (const line of [
+    '# The command comes from ${{ matrix.task.name }}',
+    '# First npm ci; npm run ${{ matrix.task }}',
+    'if [ "${{ github.ref }}" = "refs/heads/main" ]; then',
+    'if [ "${{ github.ref }}" = "refs/heads/main" ]; then npm ci; fi',
+    'if [ "${{ github.ref == \'a\' || github.ref == \'b\' }}" = true ]; then',
+    'if ! test -n "${{ matrix.task }}"; then',
+    'if [[ -n "$CI" && "${{ github.ref }}" = "refs/heads/main" ]]; then',
+    'if (( ${{ matrix.count }} > 1 )); then',
+    'for task in ${{ matrix.tasks }}; do',
+    'select task in ${{ matrix.tasks }}; do',
+    'case "${{ matrix.task }}" in',
+    'done <<< "${{ matrix.tasks }}"'
+  ]) {
+    assert.deepEqual(skipped(line), [], line);
+  }
+
+  const inline = 'if [ "$CI" = true ]; then npm run ${{ matrix.task }}; fi';
+  assert.deepEqual(extractSkippedCiCommands(`steps:\n  - run: ${inline}\n`), [{ command: inline, line: 2 }]);
 });
 
 test('lintDocs warns about a CI command with a workflow expression at every strictness except off', async () => {

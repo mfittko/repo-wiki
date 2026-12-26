@@ -315,8 +315,9 @@ export function isDocumentationFile(filePath, config) {
 
 async function getLastCommitDate(repoPath: string, filePath: string): Promise<Date | null> {
   try {
-    const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--no-show-signature', '--format=%cI', '--', filePath], { cwd: repoPath });
-    return stdout ? new Date(stdout) : null;
+    const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--no-show-signature', '--format=%ct', '--', filePath], { cwd: repoPath });
+    const date = new Date(Number(stdout) * 1000);
+    return stdout && !Number.isNaN(date.getTime()) ? date : null;
   } catch {
     // No git binary, no Git repository, a repository that git cannot read, or a repository without commits.
     return null;
@@ -600,8 +601,7 @@ function extractWorkflowCommandValue(value: string, lines: string[], lineIndex: 
 function extractWorkflowCommandParts(command: string, line: number, endLine?: number): CiWorkflowCommandSource[] {
   const unquoted = command.trim().replace(/^["']|["']$/g, '');
   if (!unquoted) return [];
-  // An expression can contain `||` or `&&`, so the command stays in one part. A shell comment or control line is no command.
-  if (hasWorkflowExpression(unquoted)) return unquoted.startsWith('#') || isShellReservedCommand(unquoted) ? [] : [{ command: unquoted, line }];
+  if (hasWorkflowExpression(unquoted)) return hasCommandWithWorkflowExpression(unquoted) ? [{ command: unquoted, line }] : [];
   return splitShellCommand(unquoted, false)
     .filter((part) => !isShellReservedCommand(part))
     .map((part) => ({
@@ -609,6 +609,27 @@ function extractWorkflowCommandParts(command: string, line: number, endLine?: nu
       line,
       ...(typeof endLine === 'number' && endLine > line ? { end_line: endLine } : {})
     }));
+}
+
+function hasCommandWithWorkflowExpression(line: string): boolean {
+  // An expression can contain `||`, `&&` or `;`, so empty each expression before the split.
+  const masked = line.replace(/\$\{\{(?:'[^']*'|[^'])*?\}\}/g, () => '${{}}');
+  let inCondition = false;
+  for (const part of splitShellCommand(masked, false)) {
+    const command = part
+      .replace(/^(?:(?:if|then|else|elif|fi|while|until|do|done|esac|[!{}])(?:\s+|$))+/, '')
+      .replace(/^case\s.*?\sin(?:\s+[^)]*\)\s*|\s*$)/, '');
+    if (command.startsWith('#')) return false;
+    // The split also cuts a `[[ a && b ]]` or `(( a && b ))` condition, so skip parts until it closes.
+    inCondition ||= /^(?:\[\[|\(\()/.test(command);
+    if (inCondition) {
+      inCondition = !/\]\]|\)\)/.test(command);
+      continue;
+    }
+    // A `[` or `test` condition, a loop header and a redirect after `done` or `fi` are not commands.
+    if (hasWorkflowExpression(command) && !/^(?:\[\s|(?:test|for|select)\s|\d*[<>])/.test(command)) return true;
+  }
+  return false;
 }
 
 function isShellReservedCommand(command: string): boolean {
