@@ -23,7 +23,6 @@
     "prompts/",
     "skills/",
     ".llmwiki/schema.md",
-    ".llmwiki/config.json",
     "CHANGELOG.md",
     "README.md",
     "AGENTS.md",
