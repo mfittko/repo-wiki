@@ -601,7 +601,7 @@ function extractWorkflowCommandValue(value: string, lines: string[], lineIndex: 
 
   if (hasWorkflowExpression(value)) {
     // Only a value in YAML quotes loses its quotes. Other quotes belong to the command.
-    const script = value.trim().replace(/^(["'])(.*)\1$/, '$2');
+    const script = value.trim().replace(/^(["'])(.*)\1$/, (_, quote: string, text: string) => quote === '"' ? text.replace(/\\(["\\])/g, '$1') : text);
     return { parts: extractCommandsWithWorkflowExpression(script, lineIndex + 1, { inCondition: false }), lastLineIndex: lineIndex };
   }
   return { parts: extractWorkflowCommandParts(value, lineIndex + 1), lastLineIndex: lineIndex };
@@ -624,7 +624,10 @@ function extractCommandsWithWorkflowExpression(script: string, line: number, she
   // Hide each `||`, `&&` or `;` that ends no command. The length stays equal, so a position in `masked` is valid in `script`.
   const masked = script
     .replace(/\$\{\{(?:'[^']*'|[^'])*?\}\}/g, (expression) => '${{' + '_'.repeat(expression.length - 5) + '}}')
-    .replace(/"[^"]*"|'[^']*'|(?<![^\s;])#.*/g, (text) => text.startsWith('#') ? ' '.repeat(text.length) : text)
+    .replace(/\\[\s\S]|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|(?<![^\s;])#.*/g, (text) => {
+      if (text.startsWith('#')) return ' '.repeat(text.length);
+      return text.startsWith("'") ? text : text.replace(/\\["'\\&|;]/g, '__');
+    })
     .replace(/\[\[\s.*?\s\]\]|\(\(.*?\)\)/gs, (condition) => condition.replace(/[&|;]/g, '_'));
   const commands: CiWorkflowCommandSource[] = [];
   let end = 0;

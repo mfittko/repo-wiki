@@ -819,6 +819,12 @@ test('extractSkippedCiCommands returns one entry for each command with a workflo
     ['"${{ matrix.tool }}" lint && "${{ matrix.tool }}" test', '"${{ matrix.tool }}" lint', '"${{ matrix.tool }}" test'],
     ['npm run ${{ matrix.a }} # see "a"; not ${{ matrix.b }}', 'npm run ${{ matrix.a }}'],
     ['echo "# ${{ matrix.a }}" && npm ci', 'echo "# ${{ matrix.a }}"'],
+    // An escaped quote opens and closes no string. A backslash in single quotes escapes nothing.
+    ['echo "say \\" # ${{ matrix.task }}"', 'echo "say \\" # ${{ matrix.task }}"'],
+    ['echo "a \\"; b ${{ matrix.a }}" && npm ci', 'echo "a \\"; b ${{ matrix.a }}"'],
+    ['echo \\" && npm run ${{ matrix.a }} # "${{ matrix.b }}', 'npm run ${{ matrix.a }}'],
+    ['echo "a\\\\" # ${{ matrix.a }}"'],
+    ['echo \'a\\\' && npm run ${{ matrix.a }}', 'npm run ${{ matrix.a }}'],
     // A predicate outside a control-flow condition is a command.
     ['test -f "${{ matrix.artifact }}"', 'test -f "${{ matrix.artifact }}"'],
     ['[ -f "${{ matrix.artifact }}" ]', '[ -f "${{ matrix.artifact }}" ]'],
@@ -868,6 +874,7 @@ test('extractSkippedCiCommands returns one entry for each command with a workflo
     ['if [ "$CI" = true ]; then npm run ${{ matrix.task }}; fi', 'npm run ${{ matrix.task }}'],
     ['npm run ${{ matrix.build }} && npm run ${{ matrix.test }}', 'npm run ${{ matrix.build }}', 'npm run ${{ matrix.test }}'],
     ['"npm run ${{ matrix.build }} && npm run ${{ matrix.test }}"', 'npm run ${{ matrix.build }}', 'npm run ${{ matrix.test }}'],
+    ['"echo \\"say # ${{ matrix.a }}\\" && npm ci"', 'echo "say # ${{ matrix.a }}"'],
     ['test -f "${{ matrix.artifact }}"', 'test -f "${{ matrix.artifact }}"']
   ]) {
     assert.deepEqual(extractSkippedCiCommands(`steps:\n  - run: ${inline}\n`), commands.map((command) => ({ command, line: 2 })), inline);
