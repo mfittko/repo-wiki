@@ -2081,7 +2081,7 @@ function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<
 
 /** Writes the characters that Markdown, Liquid on GitHub Pages or the wiki link patterns can read as markup inside a code span as `\uXXXX`. */
 function escapeSymbolName(name: string): string {
-  return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>|\{(?=[{%])|\](?=\()/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
+  return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>|\{(?=[{%])|\](?=[(\]])/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 /** Maps each imported file to the files that import it, without test files. */
