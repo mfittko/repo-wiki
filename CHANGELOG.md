@@ -23,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - report HTTP routes only for known router targets.
 - recognise .mts and .cts files as TypeScript.
 - keep every page that repo-wiki did not generate.
+- show the complete import path for Go packages.
 
 ## [0.2.6] - 2026-06-14
 
