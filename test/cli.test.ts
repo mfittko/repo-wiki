@@ -54,6 +54,25 @@ test('CLI help describes GitHub Wiki and GitHub Pages publish targets', async ()
   }
 });
 
+test('CLI --version prints only the version of repo-wiki, and the help names --version', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+
+  try {
+    const { version } = JSON.parse(await readFile(path.resolve(path.dirname(cliPath), '../../package.json'), 'utf8'));
+    await writeFile(path.join(tempDir, 'package.json'), JSON.stringify({ version: `${version}-other` }), 'utf8');
+
+    // execFileAsync rejects on a nonzero exit code. The helpers trim the output, so they cannot show extra whitespace.
+    const { stdout, stderr } = await execFileAsync(process.execPath, [cliPath, '--version'], { cwd: tempDir });
+    assert.equal(stdout, `${version}\n`);
+    assert.equal(stderr, '');
+
+    const help = await captureCli(['--help'], tempDir);
+    assert.match(help.stdout, /^  --version\s+Print the version of repo-wiki\.$/m);
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
 test('CLI publish wires github-pages target, pages path, and target-specific defaults', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
   const wikiDir = path.join(tempDir, 'wiki');
