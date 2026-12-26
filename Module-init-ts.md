@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "cf23e37055a0244f88d80decd8cdb9ce8b36777e"
-compiled_at: "2026-12-26T02:22:54.720Z"
+source_commit: "469431f15e65f59ccd0967134b18601859087515"
+compiled_at: "2026-12-26T02:41:43.500Z"
 kind: "module"
 module: "Module init.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module init.ts. This should be
 
 ## Source files
 
-- [src/init.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/src/init.ts)
+- [src/init.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/src/init.ts)
 
 ## Related tests
 
-- [test/init-planner.test.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/test/init-planner.test.ts)
+- [test/init-planner.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/init-planner.test.ts)
 
 ## Related pages
 

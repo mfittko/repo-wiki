@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "cf23e37055a0244f88d80decd8cdb9ce8b36777e"
-compiled_at: "2026-12-26T02:22:54.720Z"
+source_commit: "469431f15e65f59ccd0967134b18601859087515"
+compiled_at: "2026-12-26T02:41:43.501Z"
 kind: "module"
 module: "Module publisher.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module publisher.ts. This shou
 
 ## Source files
 
-- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/src/publisher.ts)
+- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/src/publisher.ts)
 
 ## Related tests
 
-- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/cf23e37055a0244f88d80decd8cdb9ce8b36777e/test/publisher.test.ts)
+- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/publisher.test.ts)
 
 ## Related pages
 
