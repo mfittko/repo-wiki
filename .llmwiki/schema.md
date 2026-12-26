@@ -63,8 +63,10 @@ source_paths:
 
 ## Old pages
 
-- `repo-wiki compile` deletes each markdown file at the top level of the wiki folder that has the state `generated` and is not a page of the plan. The summary field `removed_pages` lists these files.
-- Pages with the state `mixed`, `human-owned` or `unmanaged` stay. Symbolic links and files in subfolders also stay.
+- `repo-wiki compile` and `repo-wiki run` delete each markdown file at the top level of the wiki folder that has the state `generated` and is not a page of the plan. Text outside the `HUMAN_NOTES` block is deleted with the page. The summary field `removed_pages` lists these files.
+- A page with `source_commit` counts as generated. The author of a hand-written page with `source_commit` must set `page_state: "human-owned"` to keep it.
+- Pages with the state `mixed`, `human-owned` or `unmanaged` stay. Pages with a damaged `HUMAN_NOTES` block (only one marker, or a second block), symbolic links and files in subfolders also stay.
+- Each repository needs its own wiki folder. A compile deletes the generated pages of another repository in the same folder.
 - `repo-wiki lint` reports the warning `page-not-in-graph` for each top-level page that has `source_commit` and is not a page of the graph artifact. Without a graph artifact of a supported schema, lint does not report this warning.
 
 ## Graph artifact contract

@@ -6,7 +6,7 @@ import { assembleAllPageContexts, assemblePageContext } from './context-assemble
 import { buildRouteSurfaceIndex, cleanDocumentedPathTarget, collectKnownEnvironmentVariables, collectManifestDirectories, dedupeRouteValidationFindings, normalizeRepoPath, resolveDocumentedPathFromManifest, validateRouteClaims } from './docs-validation.js';
 import { classifyDocumentedCommands, extractRouteClaims, mergePackageScripts } from './docs-ingestor.js';
 import { extractFrontmatterBlock } from './frontmatter.js';
-import { detectPageState, extractHumanNotes, preserveHumanNotes } from './page-ownership.js';
+import { detectPageState, extractHumanNotes, hasStrayNotesMarker, preserveHumanNotes } from './page-ownership.js';
 import { buildRequest, createProvider, createProviderFromResolvedConfig, LLMProviderError, resolveArchitectureOverrides, resolveProviderConfig } from './llm-provider.js';
 import type { LLMProvider } from './llm-provider.js';
 import { synthesizeWikiPage, WikiPatchError } from './wiki-patch.js';
@@ -251,6 +251,7 @@ export async function compileWiki({
 
   // The removal runs before the writes. On a file system that ignores case, the old page can be the file of a new page.
   const removedPages = await removeOldPages(wikiDir, new Set([
+    'Architecture.md', // LLM mode takes an unchanged page out of `pages`.
     ...pages.keys(),
     ...(plan.pages || []).map((page: any) => String(page?.path || ''))
   ]));
@@ -358,7 +359,10 @@ export async function compileWiki({
   };
 }
 
-/** Deletes each generated page at the top level of the wiki folder that is not a current page. Returns the file names. */
+/**
+ * Deletes each generated page at the top level of the wiki folder that is not a current page. Returns the file names.
+ * A page with a damaged notes block stays, because it can hold human notes.
+ */
 async function removeOldPages(wikiDir: string, currentPages: Set<string>): Promise<string[]> {
   const removed: string[] = [];
   for (const entry of await fs.readdir(wikiDir, { withFileTypes: true })) {
@@ -367,7 +371,8 @@ async function removeOldPages(wikiDir: string, currentPages: Set<string>): Promi
       continue;
     }
     const filePath = path.join(wikiDir, entry.name);
-    if (detectPageState(await fs.readFile(filePath, 'utf8')) === 'generated') {
+    const content = await fs.readFile(filePath, 'utf8');
+    if (detectPageState(content) === 'generated' && !hasStrayNotesMarker(content)) {
       await fs.unlink(filePath);
       removed.push(entry.name);
     }

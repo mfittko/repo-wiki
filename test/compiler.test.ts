@@ -934,12 +934,15 @@ test('compileWiki removes the page and the search entries of a deleted module an
   }
 });
 
-for (const [state, edit] of [
-  ['mixed', (page: string) => page.replace('<!-- HUMAN_NOTES_START -->', '<!-- HUMAN_NOTES_START -->\nKeep this.')],
-  ['human-owned', (page: string) => page.replace('page_state: "generated"', 'page_state: "human-owned"')],
-  ['unmanaged', (page: string) => page.replace(/^source_commit:.*\n/m, '')]
+for (const [state, name, edit] of [
+  ['mixed', 'mixed page', (page: string) => page.replace('<!-- HUMAN_NOTES_START -->', '<!-- HUMAN_NOTES_START -->\nKeep this.')],
+  ['human-owned', 'human-owned page', (page: string) => page.replace('page_state: "generated"', 'page_state: "human-owned"')],
+  ['unmanaged', 'unmanaged page', (page: string) => page.replace(/^source_commit:.*\n/m, '')],
+  ['generated', 'page with notes and no end marker', (page: string) => page.replace('<!-- HUMAN_NOTES_END -->', 'Keep this.')],
+  ['generated', 'page with notes and no start marker', (page: string) => page.replace('<!-- HUMAN_NOTES_START -->', 'Keep this.')],
+  ['generated', 'page with notes in a second block', (page: string) => `${page}\n<!-- HUMAN_NOTES_START -->\nKeep this.\n<!-- HUMAN_NOTES_END -->\n`]
 ] as const) {
-  test(`compileWiki keeps the ${state} page of a deleted module`, async () => {
+  test(`compileWiki keeps the ${name} of a deleted module`, async () => {
     const { dir, repo, wikiDir, compile } = await makeSourceRepo(['keep', 'old']);
 
     try {
@@ -2438,10 +2441,14 @@ test('compileWiki in LLM mode skips Architecture.md LLM call when fingerprint un
     const archAfter1 = await fs.readFile(path.join(wikiDir, 'Architecture.md'), 'utf8');
     assert.match(archAfter1, /arch_inputs_fingerprint: "[a-f0-9]{16}"/);
 
-    // Second compile – same manifest/plan: fingerprint matches, LLM call should be skipped
+    // Second compile – same manifest/modules: fingerprint matches, LLM call should be skipped.
+    // The plan does not list the page, so only the compiler protects it from the removal of old pages.
+    const plan = createLLMPlan();
+    await fs.writeFile(planFile, JSON.stringify({ ...plan, pages: plan.pages.filter((page) => page.path !== 'Architecture.md') }), 'utf8');
     const result2 = await compileWiki({ scanDir, planFile, wikiDir, config, _provider: countingProvider });
     assert.equal(archCallCount, 1, 'Architecture LLM call must NOT be made when fingerprint matches');
     assert.equal(result2.summary.architecture_decision, 'skipped');
+    assert.deepEqual(result2.summary.removed_pages, []);
 
     // Existing LLM-generated Architecture.md must remain unchanged (byte-stable)
     const archAfter2 = await fs.readFile(path.join(wikiDir, 'Architecture.md'), 'utf8');

@@ -162,13 +162,18 @@ If a tracked file that is not excluded has uncommitted changes, the manifest get
 
 ### Module pages and old pages
 
-The plan has one page for each module. A module is a folder or file in `src`, `lib`, `apps`, `services` or `packages`, or one of the folders `infra`, `docs` and `.github`. Each other top-level folder is a module with the name `Folder <name>`. All other files at the root are in the module `Repository Root`.
+The plan has one page for each module. A module is a folder or file in `src`, `lib`, `apps`, `services` or `packages`, or one of the folders `infra`, `docs` and `.github`. Each other top-level folder is a module with the name `Folder <name>`. All other files at the root are in the module `Repository Root`. Equal names below `src` and `lib`, or below `apps` and `services`, are one module.
 
 If two modules have the same page name without regard to case, each of these page names gets a suffix from the hash of the module name. For example, `src/a-b` and `src/a_b` have two pages. When such a conflict starts or ends, the page names change.
 
-`compile` deletes each generated page at the top level of the wiki folder that is not in the plan, for example the page of a deleted module. The field `removed_pages` of the summary lists the deleted pages. If you scan a commit that contains the module, `compile` writes the page again. `compile` does not delete:
+`compile` and `run` delete each generated page at the top level of the wiki folder that is not in the plan, for example the page of a deleted module. Text outside the `HUMAN_NOTES` block is deleted with the page. The field `removed_pages` of the summary lists the deleted pages. If you scan a commit that contains the module, `compile` writes the page again. Use a separate wiki folder for each repository, because the pages of another repository are not in the plan.
+
+A page with `source_commit` counts as generated. If a hand-written page has `source_commit`, set `page_state: "human-owned"` in its frontmatter to keep it.
+
+`compile` and `run` do not delete:
 
 - pages with text in the `HUMAN_NOTES` block, human-owned pages and unmanaged pages
+- pages with a damaged `HUMAN_NOTES` block, for example with only one marker or with a second block
 - symbolic links, files in subfolders and files that are not markdown
 
 `lint` reports a kept page as the warning `page-not-in-graph` when the page has `source_commit` and is not in `.llmwiki/graph.json`. The warning does not stop a publish. Move the text that you need to another page, then delete the page.
