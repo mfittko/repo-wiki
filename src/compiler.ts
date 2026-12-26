@@ -2055,7 +2055,7 @@ function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<
   let hasNames = false;
   const fileEntries = module.files.map((file, index) => {
     const card = cardsByPath.get(file);
-    const names = !card || card.category === 'test' ? [] : [...new Set<string>(sourceSymbolNames(card))].map(code);
+    const names = !card || card.category === 'test' ? [] : [...new Set<string>(sourceSymbolNames(card))].map((name) => code(escapeSymbolName(name)));
     hasNames ||= names.length > 0 && index < MODULE_FILE_LIMIT;
     return `${sourcePathLink(manifest, file)}${names.length ? `: ${limitList(names, MODULE_SYMBOL_LIMIT).join(', ')}` : ''}`;
   });
@@ -2077,6 +2077,11 @@ function renderModulePage(manifest, module, sourceToTestsIndex: Map<string, Set<
     claim_status: 'grounded',
     source_paths: module.files.slice(0, 20)
   })}# ${module.name}\n\n## Purpose\n\nFiles grouped under ${module.name}.\n\n## Signals\n\n- Files: ${module.files.length}\n- Categories: ${Object.keys(module.categories).join(', ') || 'unknown'}\n- Languages: ${Object.keys(module.languages).join(', ') || 'unknown'}\n- Runtime hints: ${Object.keys(module.runtime_hints).join(', ') || 'none detected'}\n- Reasons: ${module.important_reasons.join(', ') || 'none detected'}\n\n## Source files\n\n${symbolNote}${sourceFiles || '- None'}\n\n${importedBySection}${relatedTestsSection}## Related pages\n\n- ${wikiLink('Dependency-Map.md')}\n- ${wikiLink('Testing-Strategy.md')}\n- ${wikiLink('Open-Questions.md')}\n\n<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n`;
+}
+
+/** Writes the characters that Markdown can read as markup inside a code span as `\uXXXX`. */
+function escapeSymbolName(name: string): string {
+  return name.replace(/[`\p{Cc}\u2028\u2029]|<(?=!--)|(?<=--)>/gu, (character) => `\\u${character.charCodeAt(0).toString(16).padStart(4, '0')}`);
 }
 
 /** Files outside the module that import one of its files, without test files. */

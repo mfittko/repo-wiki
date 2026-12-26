@@ -1053,6 +1053,7 @@ async function compileRepo(files: Record<string, string>) {
     const pages = await readPages(wikiDir);
     return {
       link: (file: string) => `[${file}](https://github.com/example/shop/blob/${stdout.trim()}/${file})`,
+      page: (page: string) => pages.get(page)!,
       section: (page: string, heading: string) => {
         const [, rest] = pages.get(page)!.split(`## ${heading}\n\n`);
         return rest === undefined ? null : rest.split('\n\n## ')[0];
@@ -1088,6 +1089,20 @@ test('a module page lists the top-level names of a Python file and of a file wit
   });
 
   assert.equal(section('Module-shop.md', 'Source files'), `${SYMBOL_NOTE}- ${link('src/shop/cart.py')}: \`LIMIT\`, \`add_item\`\n- ${link('src/shop/order.js')}: \`placeOrder\``);
+});
+
+test('a module page keeps names with special characters inside their code spans', async () => {
+  const { link, page, section } = await compileRepo({
+    'src/shop/cart.ts': "const value = 1;\nexport { value as 'back`tick', value as 'line\\nbreak', value as '<!-- note -->', value as 'a<b>c', value as plain };\n",
+    'src/shop/shell.rb': 'def `\nend\n\ndef <=>\nend\n'
+  });
+
+  assert.equal(section('Module-shop.md', 'Source files'), [
+    `${SYMBOL_NOTE}- ${link('src/shop/cart.ts')}: \`\\u003c!-- note --\\u003e\`, \`a<b>c\`, \`back\\u0060tick\`, \`line\\u000abreak\`, \`plain\``,
+    `- ${link('src/shop/shell.rb')}: \`<=>\`, \`\\u0060\``
+  ].join('\n'));
+  assert.equal(page('Module-shop.md').match(/<!--/g)!.length, 2);
+  assert.ok(page('Module-shop.md').endsWith('<!-- HUMAN_NOTES_START -->\n<!-- HUMAN_NOTES_END -->\n'));
 });
 
 test('a module page without names and importers has only file links and no "Imported by" section', async () => {

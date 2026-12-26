@@ -159,7 +159,7 @@ export function extractExportedSymbols(content: string, language: string): Array
   const ast = extractJavaScriptAstMetadata(content, language);
   if (ast) {
     return [...ast.exported]
-      .sort((left, right) => left.name.localeCompare(right.name) || left.kind.localeCompare(right.kind));
+      .sort((left, right) => compareStrings(left.name, right.name) || compareStrings(left.kind, right.kind));
   }
 
   /* c8 ignore start: retained for unexpected TypeScript parser failures */
@@ -198,7 +198,7 @@ export function extractExportedSymbols(content: string, language: string): Array
   }
 
   return exported
-    .sort((left, right) => left.name.localeCompare(right.name) || left.kind.localeCompare(right.kind));
+    .sort((left, right) => compareStrings(left.name, right.name) || compareStrings(left.kind, right.kind));
   /* c8 ignore stop */
 }
 
@@ -2237,7 +2237,7 @@ function computeGoDeclarations(content: string): GoDeclarations {
   return {
     allSymbols: [...symbols].sort(),
     exported: exported
-      .sort((a, b) => a.name.localeCompare(b.name) || a.kind.localeCompare(b.kind))
+      .sort((a, b) => compareStrings(a.name, b.name) || compareStrings(a.kind, b.kind))
   };
 }
 
