@@ -303,6 +303,44 @@ use fake::Item;
   });
 }
 
+test('Rust extractor lists only top-level code for each combination of empty lines and line endings', () => {
+  const compact = `
+use std::fmt;
+  pub use crate::api::Handler;
+struct Cart;
+impl Cart {
+    pub fn add(&self) {
+\t\tfn nested() {}
+    }
+}
+  pub fn run() {}
+  impl Clone for Cart {
+    fn clone(&self) -> Self { Cart }
+  }
+mod tests {
+    use proptest::prelude;
+    pub use proptest::strategy;
+    struct Fixture;
+    impl Fixture {
+        fn check() {}
+    }
+}
+pub fn last() {}
+`;
+  const spaced = compact.replaceAll('\n', '\n\n');
+
+  for (const source of [compact, spaced, compact.replaceAll('\n', '\r\n'), spaced.replaceAll('\n', '\r\n')]) {
+    const form = JSON.stringify(source);
+    assert.deepEqual(extractImports(source, 'Rust'), ['crate::api::Handler', 'std::fmt'], form);
+    assert.deepEqual(extractSymbols(source, 'Rust'), ['Cart', 'Handler', 'impl Cart', 'impl Clone for Cart', 'last', 'run', 'tests'], form);
+    assert.deepEqual(extractExportedSymbols(source, 'Rust'), [
+      { name: 'Handler', kind: 're-export' },
+      { name: 'last', kind: 'fn' },
+      { name: 'run', kind: 'fn' }
+    ], form);
+  }
+});
+
 test('Rust extractor accepts qualifiers and complete identifiers in item declarations', () => {
   const source = `
 pub const fn constant() {}

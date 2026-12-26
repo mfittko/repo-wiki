@@ -2297,24 +2297,24 @@ function computeRustDeclarations(content: string): RustDeclarations {
   // Includes nested declarations, because macro blocks can declare modules of the file.
   // Rust compares identifiers in NFC form.
   const moduleNames = new Set([...code.matchAll(/\bmod\s+(?:r#)?([\p{XID_Start}_]\p{XID_Continue}*)/gu)].map((match) => match[1].normalize('NFC')));
-  for (const match of topLevelRustMatches(code, /^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+([\s\S]*?);/mg)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*(?:pub(?:\([^)]*\))?\s+)?use\s+([\s\S]*?);/mg)) {
     for (const specifier of expandRustUseSpec(match[1])) {
       imports.add(moduleNames.has(specifier.split('::')[0].replace(/^r#/, '').normalize('NFC')) ? `self::${specifier}` : specifier);
     }
   }
 
-  for (const match of topLevelRustMatches(code, /^\s*pub(?:\([^)]*\))?\s+use\s+([\s\S]*?);/mg)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*pub(?:\([^)]*\))?\s+use\s+([\s\S]*?);/mg)) {
     for (const name of extractRustPublicUseNames(match[1])) {
       addSymbol(name, 're-export', true);
     }
   }
 
   // The ABI string of `extern "C"` is already blank here.
-  for (const match of topLevelRustMatches(code, /^\s*(pub(?:\([^)]*\))?\s+)?(?:(?:async|const|extern|unsafe)\s+)*(fn|struct|enum|trait|mod|const|static)\s+(?:mut\s+)?((?:r#)?(?:\p{XID_Start}|_\p{XID_Continue})\p{XID_Continue}*)/gmu)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*(pub(?:\([^)]*\))?\s+)?(?:(?:async|const|extern|unsafe)\s+)*(fn|struct|enum|trait|mod|const|static)\s+(?:mut\s+)?((?:r#)?(?:\p{XID_Start}|_\p{XID_Continue})\p{XID_Continue}*)/gmu)) {
     addSymbol(match[3], match[2], Boolean(match[1]));
   }
 
-  for (const match of topLevelRustMatches(code, /^\s*(?:unsafe\s+)?impl(?:\s*<[^>{;]*>)?\s+([\s\S]*?)\{/mg)) {
+  for (const match of topLevelRustMatches(code, /^[ \t]*(?:unsafe\s+)?impl(?:\s*<[^>{;]*>)?\s+([\s\S]*?)\{/mg)) {
     const implName = normalizeRustImplName(match[1]);
     if (implName) {
       addSymbol(implName, 'impl');
@@ -2332,7 +2332,7 @@ function computeRustDeclarations(content: string): RustDeclarations {
 
 function* topLevelRustMatches(code: string, pattern: RegExp): IterableIterator<RegExpExecArray> {
   for (const match of code.matchAll(pattern)) {
-    if (rustBraceDepthAt(code, match.index) === 0 || rustMatchHasNoLeadingWhitespace(code, match.index)) {
+    if (rustMatchHasNoLeadingWhitespace(code, match.index) || rustBraceDepthAt(code, match.index) === 0) {
       yield match;
     }
   }
