@@ -102,7 +102,7 @@ function hasWorkflowExpression(command: string) {
 function parseCiCommands(content: string): CiWorkflowCommandSource[] {
   const commands: CiWorkflowCommandSource[] = [];
   const seen = new Set<string>();
-  const lines = content.split('\n');
+  const lines = content.split(/\r?\n/);
   for (let index = 0; index < lines.length; index += 1) {
     const line = lines[index];
     // Match both `- run: <cmd>` (list item) and `  run: <cmd>` (property)

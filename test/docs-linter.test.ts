@@ -794,6 +794,12 @@ test('scanRepository completes when the last commit of a document has a malforme
   }
 });
 
+test('CI commands are found in a workflow file with CRLF line endings', () => {
+  const yaml = ['steps:', '  - run: npm test', '  - run: |', '      npm run build', '      npm run ${{ matrix.task }}', ''].join('\r\n');
+  assert.deepEqual(extractCiCommands(yaml), ['npm test', 'npm run build']);
+  assert.deepEqual(extractSkippedCiCommands(yaml), [{ command: 'npm run ${{ matrix.task }}', line: 5 }]);
+});
+
 test('extractSkippedCiCommands returns a line only when one of its commands has a workflow expression', () => {
   const skipped = (line: string) => extractSkippedCiCommands(['steps:', '  - run: |', `      ${line}`, ''].join('\n'));
 
