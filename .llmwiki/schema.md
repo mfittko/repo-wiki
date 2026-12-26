@@ -6,6 +6,13 @@ This file defines how repository source code is compiled into wiki pages.
 
 The source repository at the pinned commit is authoritative. Generated wiki pages are derived artifacts.
 
+## Scanned files
+
+- In a Git repository, the scan reads the tracked files from the working folder. It leaves out excluded files, symbolic links, deleted files and, by default, submodules.
+- `source.suppress_nested_repositories=false` includes the tracked files of submodules.
+- If Git tracks no file in the folder, the scan walks the folder and the commit is `unknown`.
+- `--head` must name the checked-out commit. Any other value stops the scan before a write. The manifest stores the full commit hash.
+
 ## Required pages
 
 ```text
@@ -49,6 +56,8 @@ source_paths:
   - "src/example.ts"
 ---
 ```
+
+`source_dirty: true` follows `source_commit` when a scanned tracked file had uncommitted changes. The manifest then has `dirty: true`. Pages from a clean checkout do not have the field.
 
 `page_state` is emitted for generated pages, including `_Sidebar.md`, and may be `generated`, `mixed`, or `human-owned`. Pages marked `human-owned` or `owned_by: "human"` are skipped by the compiler; generated pages with non-empty preserved HUMAN_NOTES are rewritten as `mixed`. Existing pages without repo-wiki ownership metadata are treated as unmanaged and are not overwritten or adopted by default; adoption must be explicit by adding generated frontmatter/ownership metadata.
 

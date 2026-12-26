@@ -153,6 +153,14 @@ test('applyFrontmatterPolicy provenance renders a visible provenance block with 
   assert.match(result, /\n\n# Page\n\nBody\.$/);
 });
 
+test('applyFrontmatterPolicy provenance shows a line for uncommitted changes only when source_dirty is true', () => {
+  const render = (line: string) => applyFrontmatterPolicy(`---\nsource_commit: "abc1234"\n${line}---\n# Page\n`, 'provenance');
+
+  assert.match(render('source_dirty: true\n'), /^> \*\*Source commit:\*\* `abc1234` {2}\n> \*\*Uncommitted changes:\*\* the scanned source has changes that are not in this commit\n/);
+  assert.doesNotMatch(render('source_dirty: false\n'), /Uncommitted changes/);
+  assert.doesNotMatch(render(''), /Uncommitted changes/);
+});
+
 test('applyFrontmatterPolicy provenance falls back to code spans when GitHub link metadata is incomplete', () => {
   const input = [
     '---',

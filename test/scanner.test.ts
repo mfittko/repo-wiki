@@ -4,10 +4,51 @@ import { promises as fs } from 'node:fs';
 import crypto from 'node:crypto';
 import os from 'node:os';
 import path from 'node:path';
+import { execFile } from 'node:child_process';
+import { promisify } from 'node:util';
 import { scanRepository } from '../src/scanner.js';
-import { walkFiles } from '../src/utils/fs.js';
+import { selectFiles, walkFiles } from '../src/utils/fs.js';
 import { createBootstrapPlan } from '../src/planner.js';
 import { compileWiki } from '../src/compiler.js';
+import { applyFrontmatterPolicy } from '../src/frontmatter.js';
+
+const execFileAsync = promisify(execFile);
+
+async function git(cwd: string, ...args: string[]) {
+  const config = ['user.name=Test User', 'user.email=test@example.com', 'commit.gpgsign=false', 'protocol.file.allow=always'];
+  const { stdout } = await execFileAsync('git', [...config.flatMap((entry) => ['-c', entry]), ...args], { cwd });
+  return stdout.trim();
+}
+
+async function writeFiles(dir: string, files: Record<string, string>) {
+  for (const [file, content] of Object.entries(files)) {
+    await fs.mkdir(path.dirname(path.join(dir, file)), { recursive: true });
+    await fs.writeFile(path.join(dir, file), content, 'utf8');
+  }
+}
+
+async function commitAll(repo: string) {
+  await git(repo, 'add', '--all', '--force');
+  await git(repo, 'commit', '--quiet', '--message', 'Change files');
+}
+
+/** Creates a parent folder with a committed repository in `repo` and a scan folder outside of it. */
+async function makeGitRepo(files: Record<string, string>) {
+  const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-git-scan-test-'));
+  const repo = path.join(parent, 'repo');
+  await writeFiles(repo, files);
+  await git(repo, 'init', '--quiet');
+  await commitAll(repo);
+  const scan = async (options: { headRef?: string; repoPath?: string } = {}) => (await scanRepository({
+    mode: 'bootstrap',
+    repoPath: repo,
+    outDir: path.join(parent, 'scan'),
+    ...options
+  })).manifest;
+  return { parent, repo, scan };
+}
+
+const scannedPaths = (manifest: { files: Array<{ path: string }> }) => manifest.files.map((file) => file.path);
 
 async function makeTempRepo() {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-test-'));
@@ -653,5 +694,270 @@ test('scanRepository can include nested repository content when configured', asy
     assert.deepEqual(result.manifest.config.source.suppressed_nested_repositories, []);
   } finally {
     await fs.rm(repo, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository does not scan ignored and untracked files in a Git repository', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ '.gitignore': 'ignored.ts\n', ' first.ts': 'export {};\n', 'src/a.ts': 'export {};\n' });
+
+  try {
+    await writeFiles(repo, { 'ignored.ts': 'export {};\n', 'untracked.ts': 'export {};\n', 'nested/.git': 'gitdir: elsewhere\n', 'nested/b.ts': 'export {};\n' });
+
+    const manifest = await scan();
+
+    assert.deepEqual(scannedPaths(manifest).sort(), [' first.ts', '.gitignore', 'src/a.ts']);
+    assert.equal('dirty' in manifest, false);
+    assert.deepEqual(manifest.config.source.suppressed_nested_repositories, []);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository skips tracked files that are excluded, linked or deleted', async () => {
+  const { parent, repo, scan } = await makeGitRepo({
+    'src/a.ts': 'export {};\n',
+    'dist/out.js': 'export {};\n',
+    'packages/app/node_modules/dep/index.js': 'export {};\n',
+    'custom/b.ts': 'export {};\n',
+    '.llmwiki/config.json': JSON.stringify({ source: { exclude: ['.llmwiki/config.json', 'custom/**'] } }),
+    'deleted.ts': 'export {};\n',
+    'linked-folder/sub/c.ts': 'export {};\n',
+    'now-a-file/d.ts': 'export {};\n'
+  });
+
+  try {
+    await fs.symlink('src/a.ts', path.join(repo, 'link.ts'));
+    await commitAll(repo);
+    await fs.rm(path.join(repo, 'deleted.ts'));
+    await fs.rename(path.join(repo, 'linked-folder'), path.join(parent, 'outside'));
+    await fs.symlink(path.join(parent, 'outside'), path.join(repo, 'linked-folder'));
+    await fs.rm(path.join(repo, 'now-a-file'), { recursive: true });
+    await fs.writeFile(path.join(repo, 'now-a-file'), 'text\n');
+
+    assert.deepEqual(scannedPaths(await scan()), ['src/a.ts']);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('selectFiles reports a path that it cannot check', async () => {
+  await assert.rejects(selectFiles(os.tmpdir(), ['a'.repeat(5000)], []), { code: 'ENAMETOOLONG' });
+});
+
+test('scanRepository scans a file with a merge conflict once and marks the output as dirty', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export const a = 0;\n' });
+
+  try {
+    await git(repo, 'checkout', '--quiet', '-b', 'other');
+    await writeFiles(repo, { 'src/a.ts': 'export const a = 1;\n' });
+    await commitAll(repo);
+    await git(repo, 'checkout', '--quiet', '-');
+    await writeFiles(repo, { 'src/a.ts': 'export const a = 2;\n' });
+    await commitAll(repo);
+    await assert.rejects(git(repo, 'merge', 'other'));
+
+    const manifest = await scan();
+
+    assert.deepEqual(scannedPaths(manifest), ['src/a.ts']);
+    assert.equal(manifest.dirty, true);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository marks a tracked file with uncommitted changes in the manifest, the pages and the provenance block', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export const a = 1;\n' });
+  const scanDir = path.join(parent, 'scan');
+  const planFile = path.join(parent, 'plan.json');
+  const wikiDir = path.join(parent, 'wiki');
+  const compilePages = async () => {
+    await createBootstrapPlan({ scanDir, outFile: planFile });
+    await compileWiki({ scanDir, planFile, wikiDir });
+    return Promise.all(['Home.md', 'Architecture.md'].map((page) => fs.readFile(path.join(wikiDir, page), 'utf8')));
+  };
+
+  try {
+    await writeFiles(repo, { 'src/a.ts': 'export const a = 2;\n' });
+    assert.equal((await scan()).dirty, true);
+    for (const page of await compilePages()) {
+      assert.match(page, /^source_dirty: true$/m);
+      assert.match(applyFrontmatterPolicy(page, 'provenance'), /^> \*\*Uncommitted changes:\*\* /m);
+    }
+
+    await git(repo, 'checkout', '--quiet', '--', 'src/a.ts');
+    assert.equal('dirty' in await scan(), false);
+    for (const page of await compilePages()) {
+      assert.doesNotMatch(page, /source_dirty/);
+      assert.doesNotMatch(applyFrontmatterPolicy(page, 'provenance'), /Uncommitted changes/);
+    }
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository does not mark a clean checkout or a change in an excluded tracked file as dirty', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n', 'dist/out.js': 'export {};\n', 'packages/app/b.ts': 'export {};\n' });
+
+  try {
+    assert.equal('dirty' in await scan(), false);
+
+    await writeFiles(repo, { 'dist/out.js': 'export const changed = 1;\n' });
+    assert.equal('dirty' in await scan(), false);
+
+    await writeFiles(repo, { 'src/a.ts': 'export const changed = 1;\n' });
+    assert.equal('dirty' in await scan({ repoPath: path.join(repo, 'packages', 'app') }), false);
+    assert.equal((await scan()).dirty, true);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository marks a staged move into an excluded folder as dirty', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n', 'dist/out.js': 'export const out = 1;\n' });
+
+  try {
+    await git(repo, 'mv', 'src/a.ts', 'dist/a.ts');
+
+    assert.equal((await scan()).dirty, true);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository scans and dirty-checks a submodule only with suppress_nested_repositories=false', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+  const library = path.join(parent, 'library');
+  const submoduleFile = path.join(repo, 'vendor', 'library', 'lib.ts');
+
+  try {
+    await writeFiles(library, { 'lib.ts': 'export {};\n' });
+    await git(library, 'init', '--quiet');
+    await commitAll(library);
+    await git(repo, 'submodule', '--quiet', 'add', library, 'vendor/library');
+    await commitAll(repo);
+
+    await fs.writeFile(submoduleFile, 'export const changed = 1;\n');
+    const suppressed = await scan();
+    assert.deepEqual(scannedPaths(suppressed), ['.gitmodules', 'src/a.ts']);
+    assert.equal('dirty' in suppressed, false);
+
+    await git(path.dirname(submoduleFile), 'checkout', '--quiet', '--', 'lib.ts');
+    await writeFiles(repo, { '.llmwiki/config.json': JSON.stringify({ source: { suppress_nested_repositories: false } }) });
+    await commitAll(repo);
+    await fs.writeFile(path.join(path.dirname(submoduleFile), 'untracked.ts'), 'export {};\n');
+    const included = await scan();
+    assert.deepEqual(scannedPaths(included), ['.gitmodules', '.llmwiki/config.json', 'src/a.ts', 'vendor/library/lib.ts']);
+    assert.equal('dirty' in included, false);
+
+    await fs.writeFile(submoduleFile, 'export const changed = 1;\n');
+    assert.equal((await scan()).dirty, true);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository stores the full commit hash for a head that names the checked-out commit', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+
+  try {
+    await git(repo, 'tag', '--annotate', '--message', 'Release', 'v1');
+    const commit = await git(repo, 'rev-parse', 'HEAD');
+    assert.match(commit, /^[0-9a-f]{40,}$/);
+
+    for (const headRef of ['HEAD', commit.slice(0, 10), 'v1']) {
+      const manifest = await scan({ headRef });
+      assert.equal(manifest.commit, commit);
+      assert.equal(manifest.head_ref, commit);
+    }
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository records the commit unknown and no dirty mark for a repository without a commit', async () => {
+  const parent = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-git-scan-test-'));
+  const repo = path.join(parent, 'repo');
+  const options = { mode: 'bootstrap', repoPath: repo, outDir: path.join(parent, 'scan') };
+
+  try {
+    await writeFiles(repo, { 'staged.ts': 'export {};\n', 'untracked.ts': 'export {};\n' });
+    await git(repo, 'init', '--quiet');
+    await git(repo, 'add', 'staged.ts');
+
+    const { manifest } = await scanRepository(options);
+
+    assert.deepEqual(scannedPaths(manifest), ['staged.ts']);
+    assert.equal(manifest.commit, 'unknown');
+    assert.equal('dirty' in manifest, false);
+    await assert.rejects(scanRepository({ ...options, headRef: 'HEAD' }), /Unknown --head "HEAD"/);
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository walks a folder without Git and an untracked folder inside another repository', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+  const untracked = path.join(repo, 'untracked');
+  const withoutGit = path.join(parent, 'without-git');
+
+  try {
+    await git(repo, 'remote', 'add', 'origin', 'https://github.com/owner/other.git');
+    for (const folder of [untracked, withoutGit]) {
+      await writeFiles(folder, { 'b.ts': 'export {};\n', 'dist/out.js': 'export {};\n' });
+
+      const manifest = await scan({ repoPath: folder });
+
+      assert.deepEqual(scannedPaths(manifest), ['b.ts']);
+      assert.equal(manifest.commit, 'unknown');
+      assert.equal(manifest.remote, 'unknown');
+      assert.equal('dirty' in manifest, false);
+    }
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository stops when Git cannot read the repository', async () => {
+  const { parent, repo, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+
+  try {
+    await fs.writeFile(path.join(repo, '.git', 'index'), 'not an index');
+
+    await assert.rejects(scan(), /index file/);
+    await assert.rejects(fs.access(path.join(parent, 'scan')));
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository walks the folder when the git program is missing', async () => {
+  const { parent, scan } = await makeGitRepo({ 'src/a.ts': 'export {};\n' });
+  const originalPath = process.env.PATH;
+
+  try {
+    process.env.PATH = parent;
+    const manifest = await scan();
+
+    assert.deepEqual(scannedPaths(manifest), ['src/a.ts']);
+    assert.equal(manifest.commit, 'unknown');
+  } finally {
+    process.env.PATH = originalPath;
+    await fs.rm(parent, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository writes separate card files for paths that differ only in replaced characters', async () => {
+  const { parent, scan } = await makeGitRepo({ 'docs/a.md': '# A\n', 'docs__a.md': '# B\n', 'src/a.ts': 'export {};\n', 'src__a.ts': 'export {};\n' });
+
+  try {
+    await scan();
+
+    const cardsDir = path.join(parent, 'scan', 'cards');
+    const cards = await Promise.all((await fs.readdir(cardsDir)).map(async (file) => JSON.parse(await fs.readFile(path.join(cardsDir, file), 'utf8'))));
+    assert.deepEqual(cards.map((card) => card.path).sort(), ['docs/a.md', 'docs__a.md', 'src/a.ts', 'src__a.ts']);
+    const hash = crypto.createHash('sha256').update('src/a.ts').digest('hex').slice(0, 8);
+    await fs.access(path.join(cardsDir, `src__a.ts-${hash}.json`));
+  } finally {
+    await fs.rm(parent, { recursive: true, force: true });
   }
 });

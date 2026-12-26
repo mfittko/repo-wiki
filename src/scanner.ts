@@ -3,8 +3,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { Writable } from 'node:stream';
 import { pipeline } from 'node:stream/promises';
-import { DEFAULT_WALK_EXCLUDES, walkFiles } from './utils/fs.js';
-import { getGitCommit, getGitRemote } from './utils/git.js';
+import { DEFAULT_WALK_EXCLUDES, selectFiles, shouldExclude, walkFiles } from './utils/fs.js';
+import { getGitCommit, getGitRemote, listChangedPaths, listTrackedPaths } from './utils/git.js';
 import { classifyPath, detectLanguage } from './language.js';
 import {
   detectRuntimeHints,
@@ -51,21 +51,33 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
   }
   const absoluteRepo = path.resolve(repoPath);
   const absoluteOut = path.resolve(outDir);
-  await fs.mkdir(absoluteOut, { recursive: true });
-  await fs.mkdir(path.join(absoluteOut, 'cards'), { recursive: true });
 
   const config = await loadConfig(absoluteRepo);
-  const commit = headRef || await getGitCommit(absoluteRepo);
-  const remote = await getGitRemote(absoluteRepo);
   const sourceExclude = Array.isArray(config?.source?.exclude) ? config.source.exclude : [];
+  const effectiveExclude = [...new Set<string>([...DEFAULT_WALK_EXCLUDES, ...sourceExclude])];
+  const suppressNestedRepositories = config?.source?.suppress_nested_repositories !== false;
+  const trackedPaths = await listTrackedPaths(absoluteRepo, !suppressNestedRepositories);
+  // A folder without a tracked file counts as a folder without Git, also inside another repository.
+  const usesGit = trackedPaths.length > 0;
+  const commit = usesGit ? await getGitCommit(absoluteRepo) : 'unknown';
+  if (headRef !== undefined) {
+    await assertHeadIsCheckedOut(absoluteRepo, usesGit, commit, headRef);
+  }
+  const remote = usesGit ? await getGitRemote(absoluteRepo) : 'unknown';
+  const dirty = commit !== 'unknown'
+    && (await listChangedPaths(absoluteRepo, !suppressNestedRepositories)).some((changed) => !shouldExclude(changed, effectiveExclude));
   const suppressedNestedRepositories: string[] = [];
-  const files = await walkFiles(absoluteRepo, {
-    additionalExclude: sourceExclude,
-    suppressNestedRepositories: config?.source?.suppress_nested_repositories !== false,
-    onSuppressNestedRepository(relativePath) {
-      suppressedNestedRepositories.push(relativePath);
-    }
-  });
+  const files = usesGit
+    ? await selectFiles(absoluteRepo, trackedPaths, effectiveExclude)
+    : await walkFiles(absoluteRepo, {
+      additionalExclude: sourceExclude,
+      suppressNestedRepositories,
+      onSuppressNestedRepository(relativePath) {
+        suppressedNestedRepositories.push(relativePath);
+      }
+    });
+
+  await fs.mkdir(path.join(absoluteOut, 'cards'), { recursive: true });
   const cards: any[] = [];
   const documentationCards: any[] = [];
 
@@ -147,7 +159,7 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     };
 
     cards.push(card);
-    const cardFileName = `${safeFileName(file.relative)}.json`;
+    const cardFileName = `${safeFileName(file.relative)}-${hashBuffer(Buffer.from(file.relative)).slice(0, 8)}.json`;
     await fs.writeFile(path.join(absoluteOut, 'cards', cardFileName), `${JSON.stringify(card, null, 2)}\n`, 'utf8');
 
     if (contentAvailable && isDocumentationFile(file.relative, config)) {
@@ -166,13 +178,14 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
     repo_path: absoluteRepo,
     remote,
     commit,
+    ...(dirty ? { dirty } : {}),
     base_ref: baseRef || null,
-    head_ref: headRef || commit,
+    head_ref: commit,
     generated_at: new Date().toISOString(),
     config: {
       source: {
         ...config.source,
-        effective_exclude: [...new Set([...DEFAULT_WALK_EXCLUDES, ...sourceExclude])],
+        effective_exclude: effectiveExclude,
         suppressed_nested_repositories: [...new Set(suppressedNestedRepositories)].sort()
       },
       documentation: config.documentation,
@@ -205,6 +218,18 @@ export async function scanRepository({ mode, repoPath, outDir, baseRef, headRef 
       outDir: absoluteOut
     }
   };
+}
+
+async function assertHeadIsCheckedOut(repoPath: string, usesGit: boolean, commit: string, headRef: string) {
+  const head = `--head ${JSON.stringify(headRef)}`;
+  if (!usesGit) {
+    throw new Error(`Git cannot verify ${head}, because it tracks no file in ${repoPath}. Omit --head.`);
+  }
+  const resolved = await getGitCommit(repoPath, '', headRef);
+  if (resolved !== commit) {
+    const problem = resolved ? `${head} is not the checked-out commit ${commit}` : `Unknown ${head}`;
+    throw new Error(`${problem}. The scan reads the checked-out files. Check out the commit that you want to scan, or omit --head.`);
+  }
 }
 
 function redactSecretConfig(value: any): any {

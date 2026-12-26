@@ -213,6 +213,72 @@ test('CLI scan and run stop on an unknown mode before a write', async () => {
   }
 });
 
+async function makeSourceRepo(repoDir: string) {
+  const git = async (...args: string[]) => (await execFileAsync('git', [
+    '-c', 'user.name=Test User', '-c', 'user.email=test@example.com', '-c', 'commit.gpgsign=false', ...args
+  ], { cwd: repoDir })).stdout.trim();
+  await mkdir(path.join(repoDir, 'src'), { recursive: true });
+  await writeFile(path.join(repoDir, 'src', 'auth.ts'), 'export function login() { return true; }\n', 'utf8');
+  await git('init', '--quiet');
+  await git('add', '--all');
+  await git('commit', '--quiet', '--message', 'Add source');
+  return git;
+}
+
+test('CLI scan and run stop on an unknown head, a head that is not checked out and any head without Git before a write', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+  const repoDir = path.join(tempDir, 'repo');
+  const plainDir = path.join(tempDir, 'plain');
+
+  try {
+    const git = await makeSourceRepo(repoDir);
+    await git('commit', '--quiet', '--allow-empty', '--message', 'Second commit');
+    await mkdir(plainDir);
+    await writeFile(path.join(plainDir, 'a.ts'), 'export {};\n', 'utf8');
+
+    const checkOutOrOmit = /Check out the commit that you want to scan, or omit --head\./;
+    const cases: Array<[string, string, RegExp, RegExp]> = [
+      [repoDir, 'nonsense', /Unknown --head "nonsense"/, checkOutOrOmit],
+      [repoDir, '', /Unknown --head ""/, checkOutOrOmit],
+      [repoDir, 'HEAD~1', /--head "HEAD~1" is not the checked-out commit/, checkOutOrOmit],
+      [plainDir, 'HEAD', /Git cannot verify --head "HEAD"/, /Omit --head\./]
+    ];
+    for (const command of ['scan', 'run']) {
+      for (const [cwd, head, problem, recovery] of cases) {
+        const { stderr, exitCode } = await captureCliResult([command, '--head', head], cwd);
+        assert.equal(exitCode, 1);
+        assert.match(stderr, problem);
+        assert.match(stderr, recovery);
+        await assert.rejects(access(path.join(cwd, '.llmwiki')));
+      }
+    }
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
+test('CLI run scans the same files twice in the default folders, with and without Git', async () => {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
+  const repoDir = path.join(tempDir, 'repo');
+  const plainDir = path.join(tempDir, 'plain');
+
+  try {
+    await makeSourceRepo(repoDir);
+    await mkdir(plainDir);
+    await writeFile(path.join(plainDir, 'auth.ts'), 'export function login() { return true; }\n', 'utf8');
+
+    for (const [cwd, expected] of [[repoDir, ['src/auth.ts']], [plainDir, ['auth.ts']]] as const) {
+      for (const mode of ['bootstrap', 'incremental', 'bootstrap']) {
+        await captureCli(['run', '--mode', mode], cwd);
+        const manifest = JSON.parse(await readFile(path.join(cwd, '.llmwiki', 'run', 'manifest.json'), 'utf8'));
+        assert.deepEqual(manifest.files.map((file: any) => file.path), expected);
+      }
+    }
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+});
+
 test('CLI publish works without a scan folder and stops on wiki lint errors, also with --dry-run', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-cli-test-'));
   const wikiDir = path.join(tempDir, 'wiki');

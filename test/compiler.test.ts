@@ -2361,6 +2361,37 @@ test('compileWiki in LLM mode does not skip architecture when commit changed but
   }
 });
 
+test('compileWiki in LLM mode sets source_dirty only from the manifest and reuses Architecture.md only with an equal dirty mark', async () => {
+  const { dir, scanDir, wikiDir, planFile } = await writeFixture({ manifest: defaultLLMManifest, plan: createLLMPlan() });
+  const config = { compiler: { mode: 'llm' } };
+  let archCallCount = 0;
+
+  const provider: LLMProvider = {
+    name: 'mock-with-dirty-field',
+    async complete(req: LLMRequest): Promise<LLMResponse> {
+      if (req.archetype === 'architecture') {
+        archCallCount++;
+      }
+      return { provider: 'mock-with-dirty-field', content: validLLMTestContent(req).replace('---\n', '---\nsource_dirty: "model value"\n') };
+    }
+  };
+
+  try {
+    const runs = [{ dirty: false, calls: 1 }, { dirty: true, calls: 2 }, { dirty: true, calls: 2 }, { dirty: false, calls: 3 }];
+    for (const { dirty, calls } of runs) {
+      await fs.writeFile(path.join(scanDir, 'manifest.json'), JSON.stringify({ ...defaultLLMManifest, ...(dirty ? { dirty } : {}) }));
+      await compileWiki({ scanDir, planFile, wikiDir, config, _provider: provider });
+      assert.equal(archCallCount, calls);
+      for (const page of ['Architecture.md', `${createLLMPlan().modules[0].slug}.md`]) {
+        const content = await fs.readFile(path.join(wikiDir, page), 'utf8');
+        assert.deepEqual(content.match(/^source_dirty:.*$/gm), dirty ? ['source_dirty: true'] : null);
+      }
+    }
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
 test('compileWiki in LLM mode reruns architecture when route details change without changing route-bearing file count', async () => {
   const manifest = {
     ...defaultLLMManifest,

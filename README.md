@@ -146,6 +146,20 @@ An unknown option stops the command with an error.
 
 `run` blocks compilation and publish when `lint-docs` reports error-level issues.
 
+### Scanned files and commit label
+
+In a Git repository, the scan reads the tracked files in the `--repo` folder from the working folder. It does not read ignored or untracked files. It also leaves out:
+
+- files that match the default excludes or `source.exclude` in `.llmwiki/config.json`. The list is in `config.source.effective_exclude` of the manifest
+- symbolic links and files that are deleted from the working folder
+- submodules, unless `source.suppress_nested_repositories` is `false`. The scan never reads untracked nested clones and worktrees
+
+If Git tracks no file in the folder, the scan reads all files in the folder except the excluded ones. The commit is then `unknown`. This applies to a folder without Git and to an untracked folder inside another repository. In this case, `source.suppress_nested_repositories` controls nested repositories, and the manifest lists the omitted ones in `suppressed_nested_repositories`. If Git cannot read an existing repository, the scan stops with the Git error.
+
+The manifest and each page name the checked-out commit. `--head` verifies this commit: it accepts any name of the checked-out commit, such as `HEAD`, a tag or a short hash, and the manifest stores the full hash. If the value is unknown or names another commit, the scan stops before it writes. Check out the commit that you want to scan, or omit `--head`. If Git tracks no file in the folder, `--head` always stops the scan. Omit it there.
+
+If a tracked file that is not excluded has uncommitted changes, the manifest gets `dirty: true` and each page gets `source_dirty: true` in its frontmatter. The visible provenance block of a published page then has a line for uncommitted changes. Clean output has none of these marks.
+
 Search is fully local and page-first:
 
 ```bash

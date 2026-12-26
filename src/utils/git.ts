@@ -14,13 +14,39 @@ export async function runGit(args: string[], options: RunGitOptions = {}) {
   return { stdout: stdout.trim(), stderr: stderr.trim() };
 }
 
-export async function getGitCommit(repoPath: string, fallback = 'unknown') {
+export async function getGitCommit(repoPath: string, fallback = 'unknown', ref = 'HEAD') {
   try {
-    const { stdout } = await runGit(['rev-parse', 'HEAD'], { cwd: repoPath });
+    const { stdout } = await runGit(['rev-parse', '--verify', '--end-of-options', `${ref}^{commit}`], { cwd: repoPath });
     return stdout || fallback;
   } catch {
     return fallback;
   }
+}
+
+/** Lists the tracked paths below repoPath. The list is empty in a folder without Git. */
+export async function listTrackedPaths(repoPath: string, includeSubmodules: boolean): Promise<string[]> {
+  try {
+    return await listGitPaths(repoPath, ['ls-files', '-z', ...(includeSubmodules ? ['--recurse-submodules'] : [])]);
+  } catch (error: any) {
+    if (error?.code === 'ENOENT' || /not a git repository/.test(error?.stderr)) {
+      return [];
+    }
+    // A repository that Git cannot read must not fall back to a folder walk, which also finds ignored files.
+    throw error;
+  }
+}
+
+/** Lists the tracked paths below repoPath that differ from the checked-out commit. */
+export async function listChangedPaths(repoPath: string, includeSubmodules: boolean): Promise<string[]> {
+  // Untracked files in a submodule are not scanned. Without --no-renames, a move lists only the new path.
+  const ignoredSubmoduleChanges = includeSubmodules ? 'untracked' : 'all';
+  return listGitPaths(repoPath, ['diff', '--name-only', '--no-renames', '--relative', '-z', `--ignore-submodules=${ignoredSubmoduleChanges}`, 'HEAD']);
+}
+
+async function listGitPaths(repoPath: string, args: string[]): Promise<string[]> {
+  // runGit removes white space at the start of the output, which can be a part of the first path.
+  const { stdout } = await execFileAsync('git', args, { cwd: repoPath, env: { ...process.env, LC_ALL: 'C' }, maxBuffer: Infinity });
+  return stdout.split('\0').filter(Boolean);
 }
 
 export async function getGitRemote(repoPath: string, fallback = 'unknown') {
