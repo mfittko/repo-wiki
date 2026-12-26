@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - show the complete import path for Go packages.
 - refuse unknown targets and modes, and lint before publish.
 - find all Go import forms and keep Python packages named like Node.js modules.
+- keep Rust crates and the npm packages test and sqlite in the graph.
 
 ## [0.2.6] - 2026-06-14
 
