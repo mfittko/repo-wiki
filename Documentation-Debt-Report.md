@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "33298a7e571b71ac8760422f6a42380b6c00b68f"
-compiled_at: "2026-12-26T07:44:07.421Z"
+source_commit: "42be636737e055ad42e9cd0e175cfc2eb482b6f9"
+compiled_at: "2026-12-26T08:08:45.541Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -43,7 +43,7 @@ Markdown documentation is ingested as secondary evidence. It is useful for inten
 - Stale documents: 19
 - Commands found in docs: 29
 - Environment variable mentions: 29
-- File path references: 105
+- File path references: 33
 
 ## Documentation status table
 
@@ -113,34 +113,17 @@ Commands extracted from documentation code blocks, validated against `package.js
 
 Repository file and directory references extracted from markdown links and inline code spans. Generated-output roots such as `dist/`, `coverage/`, and `.llmwiki/` are excluded from extraction.
 
-- Valid: 42
-- Missing: 63
+- Valid: 33
+- Missing: 0
 
 | Documentation location | Reference | Status | Resolved path |
 |---|---|---|---|
 | `.github/agents/coordinator.agent.md:13` | `docs/plans/` | ✅ valid | `docs/plans` |
 | `.github/agents/review.agent.md:20` | `docs/plans/` | ✅ valid | `docs/plans` |
 | `.github/copilot-review-instructions.md:5` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
-| `docs/PLAN.md:19` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:20` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:39` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:39` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:218` | `package.json` | ✅ valid | `package.json` |
-| `docs/PLAN.md:290` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:290` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:323` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:328` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:482` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:490` | `Log.md` | ❌ missing | not found |
 | `docs/PLAN.md:603` | `docs/plans/` | ✅ valid | `docs/plans` |
-| `docs/PLAN.md:655` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:655` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:688` | `Log.md` | ❌ missing | not found |
 | `docs/PLAN.md:711` | `src/extractors.ts` | ✅ valid | `src/extractors.ts` |
 | `docs/PLAN.md:714` | `src/repository-analysis.ts` | ✅ valid | `src/repository-analysis.ts` |
-| `docs/PLAN.md:766` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:766` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:772` | `Index.md` | ❌ missing | not found |
 | `docs/PLAN.md:878` | `docs/plans/` | ✅ valid | `docs/plans` |
 | `docs/PLAN.md:882` | `docs/plans/production-scanner.md` | ✅ valid | `docs/plans/production-scanner.md` |
 | `docs/PLAN.md:883` | `docs/plans/doc-validation.md` | ✅ valid | `docs/plans/doc-validation.md` |
@@ -155,71 +138,16 @@ Repository file and directory references extracted from markdown links and inlin
 | `docs/PLAN.md:892` | `docs/plans/search-index.md` | ✅ valid | `docs/plans/search-index.md` |
 | `docs/PLAN.md:893` | `docs/plans/trust-hardening.md` | ✅ valid | `docs/plans/trust-hardening.md` |
 | `docs/PLAN.md:894` | `docs/plans/github-action.md` | ✅ valid | `docs/plans/github-action.md` |
-| `docs/PLAN.md:919` | `Index.md` | ❌ missing | not found |
-| `docs/PLAN.md:919` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:948` | `Log.md` | ❌ missing | not found |
-| `docs/PLAN.md:965` | `AGENTS.md` | ✅ valid | `AGENTS.md` |
-| `docs/PLAN.md:965` | `AGENTS.repo-wiki.md` | ❌ missing | not found |
-| `docs/PLAN.md:966` | `Agent-Context-Pack.md` | ❌ missing | not found |
-| `docs/plans/agent-integration.md:62` | `AGENTS.md` | ✅ valid | `AGENTS.md` |
-| `docs/plans/agent-integration.md:62` | `AGENTS.repo-wiki.md` | ❌ missing | not found |
-| `docs/plans/agent-integration.md:63` | `Agent-Context-Pack.md` | ❌ missing | not found |
-| `docs/plans/doc-validation.md:65` | `package.json` | ✅ valid | `package.json` |
-| `docs/plans/karpathy-llm-wiki-alignment.md:51` | `Index.md` | ❌ missing | not found |
-| `docs/plans/karpathy-llm-wiki-alignment.md:51` | `Log.md` | ❌ missing | not found |
-| `docs/plans/karpathy-llm-wiki-alignment.md:52` | `Log.md` | ❌ missing | not found |
-| `docs/plans/karpathy-llm-wiki-alignment.md:69` | `Index.md` | ❌ missing | not found |
-| `docs/plans/query-and-file-back.md:57` | `Log.md` | ❌ missing | not found |
-| `docs/plans/query-and-file-back.md:69` | `Log.md` | ❌ missing | not found |
 | `docs/plans/search-index.md:40` | `../../test/search-questions.test.ts` | ✅ valid | `test/search-questions.test.ts` |
 | `docs/plans/search-index.md:40` | `test/search-questions.test.ts` | ✅ valid | `test/search-questions.test.ts` |
-| `docs/plans/trust-hardening.md:31` | `page-ownership.ts` | ❌ missing | not found |
 | `docs/plans/trust-hardening.md:72` | `src/secret-patterns.ts` | ✅ valid | `src/secret-patterns.ts` |
-| `docs/plans/wiki-graph.md:97` | `_Sidebar.md` | ❌ missing | not found |
-| `docs/plans/wiki-graph.md:124` | `_Sidebar.md` | ❌ missing | not found |
-| `docs/plans/wiki-graph.md:124` | `Index.md` | ❌ missing | not found |
-| `docs/WHY.md:18` | `Index.md` | ❌ missing | not found |
-| `docs/WHY.md:19` | `Log.md` | ❌ missing | not found |
 | `docs/WHY.md:61` | `./PLAN.md` | ✅ valid | `docs/PLAN.md` |
 | `README.md:5` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
-| `README.md:28` | `name.get("/x")` | ❌ missing | not found |
-| `README.md:31` | `Documentation-Debt-Report.md` | ❌ missing | not found |
-| `README.md:33` | `Architecture.md` | ❌ missing | not found |
-| `README.md:41` | `@mfittko/repo-wiki` | ❌ missing | not found |
-| `README.md:54` | `package.json` | ✅ valid | `package.json` |
-| `README.md:60` | `package.json` | ✅ valid | `package.json` |
-| `README.md:60` | `README.md` | ✅ valid | `README.md` |
-| `README.md:60` | `CHANGELOG.md` | ✅ valid | `CHANGELOG.md` |
 | `README.md:60` | `docs/` | ✅ valid | `docs` |
 | `README.md:60` | `prompts/` | ✅ valid | `prompts` |
 | `README.md:60` | `skills/` | ✅ valid | `skills` |
-| `README.md:64` | `@mfittko/repo-wiki` | ❌ missing | not found |
-| `README.md:64` | `@earendil-works/pi-coding-agent` | ❌ missing | not found |
-| `README.md:97` | `@mfittko/repo-wiki/extension` | ❌ missing | not found |
 | `README.md:97` | `skills/repo-wiki-cli/SKILL.md` | ✅ valid | `skills/repo-wiki-cli/SKILL.md` |
-| `README.md:169` | `src/a-b` | ❌ missing | not found |
-| `README.md:169` | `src/a_b` | ❌ missing | not found |
 | `README.md:215` | `src/config.ts` | ✅ valid | `src/config.ts` |
-| `README.md:219` | `README.md` | ✅ valid | `README.md` |
-| `README.md:237` | `Architecture.md` | ❌ missing | not found |
-| `README.md:302` | `Home.md` | ❌ missing | not found |
-| `README.md:302` | `_Sidebar.md` | ❌ missing | not found |
-| `README.md:302` | `Index.md` | ❌ missing | not found |
-| `README.md:302` | `Log.md` | ❌ missing | not found |
-| `README.md:302` | `Agent-Context-Pack.md` | ❌ missing | not found |
-| `README.md:302` | `Repository-Overview.md` | ❌ missing | not found |
-| `README.md:302` | `Architecture.md` | ❌ missing | not found |
-| `README.md:302` | `Build-Test-and-Run.md` | ❌ missing | not found |
-| `README.md:302` | `Open-Questions.md` | ❌ missing | not found |
-| `README.md:304` | `graph.json` | ❌ missing | not found |
-| `README.md:315` | `.repo-wiki-manifest.json` | ❌ missing | not found |
-| `README.md:322` | `_config.yml` | ❌ missing | not found |
-| `README.md:322` | `_layouts/repo-wiki.html` | ❌ missing | not found |
-| `README.md:322` | `_includes/wiki_nav.html` | ❌ missing | not found |
-| `README.md:322` | `index.md` | ❌ missing | not found |
-| `README.md:322` | `Home.md` | ❌ missing | not found |
-| `README.md:322` | `Navigation.md` | ❌ missing | not found |
-| `README.md:322` | `_Sidebar.md` | ❌ missing | not found |
 | `README.md:344` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
 | `README.md:389` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
 | `README.md:389` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
@@ -330,69 +258,7 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 
 ### Broken-reference
 
-- `docs/PLAN.md:19` references `Index.md` (missing).
-- `docs/PLAN.md:20` references `Log.md` (missing).
-- `docs/PLAN.md:39` references `Index.md` (missing).
-- `docs/PLAN.md:39` references `Log.md` (missing).
-- `docs/PLAN.md:290` references `Index.md` (missing).
-- `docs/PLAN.md:290` references `Log.md` (missing).
-- `docs/PLAN.md:323` references `Index.md` (missing).
-- `docs/PLAN.md:328` references `Log.md` (missing).
-- `docs/PLAN.md:482` references `Index.md` (missing).
-- `docs/PLAN.md:490` references `Log.md` (missing).
-- `docs/PLAN.md:655` references `Index.md` (missing).
-- `docs/PLAN.md:655` references `Log.md` (missing).
-- `docs/PLAN.md:688` references `Log.md` (missing).
-- `docs/PLAN.md:766` references `Index.md` (missing).
-- `docs/PLAN.md:766` references `Log.md` (missing).
-- `docs/PLAN.md:772` references `Index.md` (missing).
-- `docs/PLAN.md:919` references `Index.md` (missing).
-- `docs/PLAN.md:919` references `Log.md` (missing).
-- `docs/PLAN.md:948` references `Log.md` (missing).
-- `docs/PLAN.md:965` references `AGENTS.repo-wiki.md` (missing).
-- `docs/PLAN.md:966` references `Agent-Context-Pack.md` (missing).
-- `docs/plans/agent-integration.md:62` references `AGENTS.repo-wiki.md` (missing).
-- `docs/plans/agent-integration.md:63` references `Agent-Context-Pack.md` (missing).
-- `docs/plans/karpathy-llm-wiki-alignment.md:51` references `Index.md` (missing).
-- `docs/plans/karpathy-llm-wiki-alignment.md:51` references `Log.md` (missing).
-- `docs/plans/karpathy-llm-wiki-alignment.md:52` references `Log.md` (missing).
-- `docs/plans/karpathy-llm-wiki-alignment.md:69` references `Index.md` (missing).
-- `docs/plans/query-and-file-back.md:57` references `Log.md` (missing).
-- `docs/plans/query-and-file-back.md:69` references `Log.md` (missing).
-- `docs/plans/trust-hardening.md:31` references `page-ownership.ts` (missing).
-- `docs/plans/wiki-graph.md:97` references `_Sidebar.md` (missing).
-- `docs/plans/wiki-graph.md:124` references `_Sidebar.md` (missing).
-- `docs/plans/wiki-graph.md:124` references `Index.md` (missing).
-- `docs/WHY.md:18` references `Index.md` (missing).
-- `docs/WHY.md:19` references `Log.md` (missing).
-- `README.md:28` references `name.get("/x")` (missing).
-- `README.md:31` references `Documentation-Debt-Report.md` (missing).
-- `README.md:33` references `Architecture.md` (missing).
-- `README.md:41` references `@mfittko/repo-wiki` (missing).
-- `README.md:64` references `@mfittko/repo-wiki` (missing).
-- `README.md:64` references `@earendil-works/pi-coding-agent` (missing).
-- `README.md:97` references `@mfittko/repo-wiki/extension` (missing).
-- `README.md:169` references `src/a-b` (missing).
-- `README.md:169` references `src/a_b` (missing).
-- `README.md:237` references `Architecture.md` (missing).
-- `README.md:302` references `Home.md` (missing).
-- `README.md:302` references `_Sidebar.md` (missing).
-- `README.md:302` references `Index.md` (missing).
-- `README.md:302` references `Log.md` (missing).
-- `README.md:302` references `Agent-Context-Pack.md` (missing).
-- `README.md:302` references `Repository-Overview.md` (missing).
-- `README.md:302` references `Architecture.md` (missing).
-- `README.md:302` references `Build-Test-and-Run.md` (missing).
-- `README.md:302` references `Open-Questions.md` (missing).
-- `README.md:304` references `graph.json` (missing).
-- `README.md:315` references `.repo-wiki-manifest.json` (missing).
-- `README.md:322` references `_config.yml` (missing).
-- `README.md:322` references `_layouts/repo-wiki.html` (missing).
-- `README.md:322` references `_includes/wiki_nav.html` (missing).
-- `README.md:322` references `index.md` (missing).
-- `README.md:322` references `Home.md` (missing).
-- `README.md:322` references `Navigation.md` (missing).
-- `README.md:322` references `_Sidebar.md` (missing).
+- None detected.
 
 ### ADR-specific
 

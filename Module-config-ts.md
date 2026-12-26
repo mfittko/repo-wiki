@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "33298a7e571b71ac8760422f6a42380b6c00b68f"
-compiled_at: "2026-12-26T07:44:07.425Z"
+source_commit: "42be636737e055ad42e9cd0e175cfc2eb482b6f9"
+compiled_at: "2026-12-26T08:08:45.547Z"
 kind: "module"
 module: "Module config.ts"
 claim_status: "grounded"
@@ -27,20 +27,20 @@ Files grouped under Module config.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/config.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/config.ts): `DEFAULT_CONFIG`, `loadConfig`
+- [src/config.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/config.ts): `DEFAULT_CONFIG`, `loadConfig`
 
 ## Imported by
 
-- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/cli.ts)
-- [src/docs-linter.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/docs-linter.ts)
-- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/extension.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/index.ts)
-- [src/init.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/init.ts)
-- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/src/scanner.ts)
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/cli.ts)
+- [src/docs-linter.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/docs-linter.ts)
+- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/extension.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/index.ts)
+- [src/init.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/init.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/src/scanner.ts)
 
 ## Related tests
 
-- [test/init-planner.test.ts](https://github.com/mfittko/repo-wiki/blob/33298a7e571b71ac8760422f6a42380b6c00b68f/test/init-planner.test.ts)
+- [test/init-planner.test.ts](https://github.com/mfittko/repo-wiki/blob/42be636737e055ad42e9cd0e175cfc2eb482b6f9/test/init-planner.test.ts)
 
 ## Related pages
 
