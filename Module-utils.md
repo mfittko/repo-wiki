@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
-compiled_at: "2026-12-26T05:09:54.605Z"
+source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
+compiled_at: "2026-12-26T06:52:18.760Z"
 kind: "module"
 module: "Module utils"
 claim_status: "grounded"
@@ -25,16 +25,25 @@ Files grouped under Module utils.
 
 ## Source files
 
-- [src/utils/fs.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/utils/fs.ts)
-- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/utils/git.ts)
+The names after a file are its exports. If the scan found no export, they are the names that the file defines.
+
+- [src/utils/fs.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/utils/fs.ts): `DEFAULT_WALK_EXCLUDES`, `selectFiles`, `shouldExclude`, `walkFiles`
+- [src/utils/git.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/utils/git.ts): `getGitCommit`, `getGitRemote`, `getGitStatus`, `isolatedGitEnv`, `isRepositoryWithoutCommit`, `listChangedPaths`, `listTrackedPaths`, `runGit`
+
+## Imported by
+
+- [src/docs-ingestor.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/docs-ingestor.ts)
+- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/publisher.ts)
+- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/review-context.ts)
+- [src/scanner.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/scanner.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/compiler-eval.test.ts)
-- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/docs-linter.test.ts)
-- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/extractors-utils.test.ts)
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/review-context.test.ts)
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/scanner.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/compiler-eval.test.ts)
+- [test/docs-linter.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/docs-linter.test.ts)
+- [test/extractors-utils.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/extractors-utils.test.ts)
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/review-context.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/scanner.test.ts)
 
 ## Related pages
 

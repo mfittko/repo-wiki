@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
-compiled_at: "2026-12-26T05:09:54.605Z"
+source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
+compiled_at: "2026-12-26T06:52:18.760Z"
 kind: "module"
 module: "Folder bin"
 claim_status: "grounded"
@@ -25,7 +25,7 @@ Files grouped under Folder bin.
 
 ## Source files
 
-- [bin/repo-wiki.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/bin/repo-wiki.ts)
+- [bin/repo-wiki.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/bin/repo-wiki.ts)
 
 ## Related pages
 

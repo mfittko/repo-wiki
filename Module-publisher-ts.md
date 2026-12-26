@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
-compiled_at: "2026-12-26T05:09:54.606Z"
+source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
+compiled_at: "2026-12-26T06:52:18.761Z"
 kind: "module"
 module: "Module publisher.ts"
 claim_status: "grounded"
@@ -25,11 +25,20 @@ Files grouped under Module publisher.ts.
 
 ## Source files
 
-- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/publisher.ts)
+The names after a file are its exports. If the scan found no export, they are the names that the file defines.
+
+- [src/publisher.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/publisher.ts): `defaultFrontmatterPolicyForTarget`, `listLocalFiles`, `PUBLISH_TARGETS`, `PublishTarget`, `publishWiki`, `PublishWikiOptions`, `rewriteInternalWikiLinks`
+
+## Imported by
+
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/cli.ts)
+- [src/extension.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/extension.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/index.ts)
+- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/linter.ts)
 
 ## Related tests
 
-- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/publisher.test.ts)
+- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/publisher.test.ts)
 
 ## Related pages
 

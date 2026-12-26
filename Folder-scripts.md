@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
-compiled_at: "2026-12-26T05:09:54.605Z"
+source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
+compiled_at: "2026-12-26T06:52:18.760Z"
 kind: "module"
 module: "Folder scripts"
 claim_status: "grounded"
@@ -25,8 +25,10 @@ Files grouped under Folder scripts.
 
 ## Source files
 
-- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/scripts/attach-review-context.mjs)
-- [scripts/update-changelog.mjs](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/scripts/update-changelog.mjs)
+The names after a file are its exports. If the scan found no export, they are the names that the file defines.
+
+- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/scripts/attach-review-context.mjs): `MARKER`, `execFileAsync`, `execGh`, `findExistingCommentId`, `main`, `parseArgs`, `resolveRepository`, `scriptDir`
+- [scripts/update-changelog.mjs](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/scripts/update-changelog.mjs): `CATEGORY_ORDER`, `CHANGELOG_PATH`, `DEFAULT_DATE`, `NO_CHANGELOG_PATTERNS`, `appendEntry`, `classifyPrimaryCategory`, `deriveChangelogEntries`, `deriveNoChangelogReason`, `detectChangedAreas`, `emitOrWriteChangelog`, `ensureChangelog`, `escapeRegExp`, `execFileAsync`, `extractCategoryItems`, `fetchPullRequestMetadata`, `findReleaseSection`, `isCategoryBody`, `main`, `mentionsAny`, `mergeReleaseBodies`, `normalizeChangelog`, `normalizePullRequestMetadata`, `normalizeSentence`, `parseArgs`, `parseCategoryBlocks`, `releaseUnreleased`, `renderCategoryBlocks`, `renderReleaseSection`, `resolvePullRequestMetadata`, `splitChangelog`, `stripConventionalPrefix`, `updateUnreleased`, `writeChangelog`
 
 ## Related pages
 

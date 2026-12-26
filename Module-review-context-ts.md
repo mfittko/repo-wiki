@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
-compiled_at: "2026-12-26T05:09:54.606Z"
+source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
+compiled_at: "2026-12-26T06:52:18.761Z"
 kind: "module"
 module: "Module review-context.ts"
 claim_status: "grounded"
@@ -25,11 +25,18 @@ Files grouped under Module review-context.ts.
 
 ## Source files
 
-- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/src/review-context.ts)
+The names after a file are its exports. If the scan found no export, they are the names that the file defines.
+
+- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/review-context.ts): `buildReviewContextBundle`, `formatReviewContextBundle`, `getChangedFilePaths`, `getGitDiff`, `parseGitDiff`, `ResolvedReviewTarget`, `resolveRef`, `resolveReviewTarget`, `ReviewContextBundle`, `ReviewContextOptions`, `writeReviewContextBundle`
+
+## Imported by
+
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/cli.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/src/index.ts)
 
 ## Related tests
 
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/037bee81b74bc240dee8dead87b6ddf958300eb6/test/review-context.test.ts)
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/4c866eba50a56e226993dd718ef89418b0b474d7/test/review-context.test.ts)
 
 ## Related pages
 

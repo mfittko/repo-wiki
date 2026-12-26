@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "037bee81b74bc240dee8dead87b6ddf958300eb6"
-compiled_at: "2026-12-26T05:09:54.595Z"
+source_commit: "4c866eba50a56e226993dd718ef89418b0b474d7"
+compiled_at: "2026-12-26T06:52:18.751Z"
 kind: "open_questions"
 claim_status: "review-needed"
 confidence: "low"
@@ -14,11 +14,11 @@ page_state: "generated"
 
 Documentation cards listed below are secondary evidence and require review. Do not promote these items as authoritative wiki claims until validated against source, tests, CI, config, or generated schemas.
 
-- `.github/agents/coordinator.agent.md` - stale (225 days old).
-- `.github/agents/developer.agent.md` - stale (231 days old).
-- `.github/agents/docs.agent.md` - stale (231 days old).
-- `.github/agents/fixer.agent.md` - stale (229 days old).
-- `.github/agents/quality.agent.md` - stale (231 days old).
+- `.github/agents/coordinator.agent.md` - stale (226 days old).
+- `.github/agents/developer.agent.md` - stale (232 days old).
+- `.github/agents/docs.agent.md` - stale (232 days old).
+- `.github/agents/fixer.agent.md` - stale (230 days old).
+- `.github/agents/quality.agent.md` - stale (232 days old).
 - `.github/agents/review.agent.md` - stale (226 days old).
 - `.github/copilot-review-instructions.md` - stale (232 days old).
 - `.github/pull_request_template.md` - stale (232 days old).
