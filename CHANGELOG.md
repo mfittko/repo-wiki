@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - keep every page that repo-wiki did not generate.
 - show the complete import path for Go packages.
 - refuse unknown targets and modes, and lint before publish.
+- find all Go import forms and keep Python packages named like Node.js modules.
 
 ## [0.2.6] - 2026-06-14
 
