@@ -103,7 +103,7 @@ Generated pages may include conservative page-level confidence metadata. The com
 
 - `high`: a page for build and test commands, tests, dependencies, configuration or routes that contains at least one extracted fact. A fact is a script or CI command, a test mapping, an import, an environment variable name or a route.
 - `medium`: a structural summary, for example counts and file lists. Module pages and the data model page always have this value. The pages in the `high` rule have it when they contain no extracted fact.
-- `low`: open questions, documentation debt, or explicitly unresolved claims.
+- `low`: open questions, documentation debt, the wiki log, or explicitly unresolved claims.
 
 ## Lint gates
 

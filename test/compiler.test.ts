@@ -347,6 +347,9 @@ test('the wiki of a scanned repository has no text about the tool, high confiden
     assert.match(pages.get('Module-orders.md')!, /^confidence: "medium"$/m);
     assert.match(pages.get('Data-Model-and-Migrations.md')!, /^confidence: "medium"$/m);
     assert.match(pages.get('Open-Questions.md')!, /## Documentation review queue[\s\S]*- `README\.md` - /);
+    assert.match(pages.get('Index.md')!, /\(Open-Questions\) - Documentation that needs review\.\n/);
+    assert.match(pages.get('Documentation-Debt-Report.md')!, /configured environment-variable names\.\n\n- Validated:/);
+    assert.match(pages.get('Home.md')!, /high-authority evidence\. Markdown documentation is secondary evidence\.\n/);
 
     const { issues } = await lintWiki({ wikiDir, scanDir });
     assert.deepEqual(issues.filter((issue) => issue.level === 'error' || issue.code === 'missing-source-provenance'), []);
