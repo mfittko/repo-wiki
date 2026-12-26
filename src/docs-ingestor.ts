@@ -1,6 +1,6 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
-import { cleanDocumentedPathTarget, hasParentDirectorySegment, isGeneratedOutputReference, normalizeRoutePath } from './docs-validation.js';
+import { cleanDocumentedPathTarget, isGeneratedOutputReference, normalizeRoutePath } from './docs-validation.js';
 import { isolatedGitEnv, runGit } from './utils/git.js';
 
 const DOC_EXTENSIONS = ['.md', '.mdx', '.markdown'];
@@ -909,11 +909,8 @@ function isDocumentedPathCandidate(value: string, fromLink: boolean) {
   if (value.startsWith('/')) return false;
   if (value.endsWith('.git')) return false; // git remote URL, not a file path
   if (isGeneratedOutputReference(value)) return false;
-  if (hasParentDirectorySegment(value)) return true;
-  if (value.startsWith('./') || value.startsWith('../')) return true;
-  if (value.includes('/')) return true;
   if (fromLink) return true;
-  return /^(?:[A-Z]+\.)?[^/]+\.(?:md|mdx|markdown|ts|tsx|js|jsx|mjs|cjs|json|ya?ml|toml|rs|go|py|rb|java|kt|cs|php|prisma|sql|sh|bash|env|txt)$/i.test(value);
+  return value.includes('/') && !value.startsWith('@') && !/['"]/.test(value);
 }
 
 function extractHeadings(content) {

@@ -166,7 +166,7 @@ The plan has one page for each module. A module is a folder or file in `src`, `l
 
 In the deterministic mode, a module page lists up to 80 files. Each file has up to 50 names after its link: its exports, or the names that the file defines if the scan found no export. Test files and languages without symbol extraction have no names. The section "Imported by" lists up to 50 files outside the module that import a file of the module. It leaves out test files. It uses the file edges of the dependency map, so only relative imports count: in JavaScript, TypeScript and Python, and in Ruby if the path includes the `.rb` extension. Other importers can be missing. A longer list ends with "and N more", where N is the number of omitted entries.
 
-If two modules have the same page name without regard to case, each of these page names gets a suffix from the hash of the module name. For example, `src/a-b` and `src/a_b` have two pages. The suffix has six characters, or more if page names are still equal. When such a conflict starts or ends, the page names change. A page name has at most 250 characters without its extension, so the end of a longer name is cut off before the suffix.
+If two modules have the same page name without regard to case, each of these page names gets a suffix from the hash of the module name. For example, the modules `a-b` and `a_b` in `src` have two pages. The suffix has six characters, or more if page names are still equal. When such a conflict starts or ends, the page names change. A page name has at most 250 characters without its extension, so the end of a longer name is cut off before the suffix.
 
 `compile` and `run` delete each generated page at the top level of the wiki folder that is not in the plan, for example the page of a deleted module. Text outside the `HUMAN_NOTES` block is deleted with the page. The field `removed_pages` of the summary lists the deleted pages. If you scan a commit that contains the module, `compile` writes the page again. Use a separate wiki folder for each repository, because the pages of another repository are not in the plan.
 
@@ -219,7 +219,7 @@ The default documentation config is loaded from `src/config.ts` and includes:
 - include patterns for `README.md`, `docs/**/*.md`, `ADR/**/*.md`, and `.github/**/*.md`
 - default lint behavior for stale docs, broken file references, unvalidated env vars, and unvalidated route claims
 
-`repo-wiki lint-docs` validates documented package scripts/commands, checks relative links and referenced repo paths, and compares route/API claims against scanner-extracted route surfaces when available. It does not check CI commands on a line with a workflow expression such as `${{ matrix.task.command }}`, and gives one `skipped-ci-command` warning for each such line.
+`repo-wiki lint-docs` validates documented package scripts/commands, checks relative links and referenced repo paths, and compares route/API claims against scanner-extracted route surfaces when available. It does not check CI commands on a line with a workflow expression such as `${{ matrix.task.command }}`, and gives one `skipped-ci-command` warning for each such line. Text in code format counts as a path only when it contains a slash, does not start with `@` and has no quote character.
 
 The age of a document comes from the last Git commit of the file. If Git returns no commit for the file, the age comes from the file time. A shallow clone knows only its newest commits, so an older document gets the age of the oldest commit in the clone.
 
@@ -319,7 +319,7 @@ Publish writes the file `.repo-wiki-manifest.json` into the publish folder, in t
 - Remote notes win. Publish copies a non-empty remote `HUMAN_NOTES` block into the new page, also when the local page has other notes.
 - All other remote files stay, for example hand-written pages, images, human-owned pages, and files that an earlier publish uploaded but that are not generated.
 - Publish commits a generated page also when a Git ignore rule matches it. It leaves out every other new file that an ignore rule matches. The JSON summary does not list a file that publish leaves out for this reason.
-- On GitHub Pages, publish refreshes `_config.yml`, `_layouts/repo-wiki.html` and `_includes/wiki_nav.html`, unless a person replaced them with a custom file that does not have the `repo-wiki-generated` marker. Publish creates `index.md` from `Home.md` and `Navigation.md` from `_Sidebar.md` only when they are missing, and does not refresh them later. It skips a support file that is not a regular file on the remote, and the JSON summary does not list it.
+- On GitHub Pages, publish refreshes `_config.yml`, `repo-wiki.html` in `_layouts` and `wiki_nav.html` in `_includes`, unless a person replaced them with a custom file that does not have the `repo-wiki-generated` marker. Publish creates `index.md` from `Home.md` and `Navigation.md` from `_Sidebar.md` only when they are missing, and does not refresh them later. It skips a support file that is not a regular file on the remote, and the JSON summary does not list it.
 
 The JSON summary has these fields when a remote is configured. The paths in `deleted` and `kept` are relative to the publish folder:
 
