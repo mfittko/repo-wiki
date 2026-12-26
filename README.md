@@ -194,6 +194,10 @@ repo-wiki explain Module-compiler-ts.md --wiki .llmwiki/wiki --json
 
 The built-in index is rebuilt deterministically from local wiki pages and stored at `.llmwiki/search/index.json`. Results include page identity, kind, snippet/summary, source paths, and lightweight internal-link graph context for routing follow-up investigation. `query` and `explain` are offline, extractive v1 surfaces: they assemble answers from ranked wiki pages plus graph provenance and include evidence references for material claims. `path` uses the persisted graph artifact for deterministic shortest-path traversal. Hosted synthesis, file-back, and runtime transports are deferred.
 
+`search` matches whole words in the page text and the source paths. A name such as `scanRepository` counts as the words `scan` and `repository`. After this split, upper and lower case are equal. The search finds no synonyms and no other word endings: `published` does not find `publish`. A rare word counts more than a common word, and stop words such as `how` and `the` do not count.
+
+A page is a result only when it holds words with at least 30 percent of the total weight of the question. When no page reaches this limit, or the question holds only stop words, the result is empty. `query` uses the same rule. `explain` uses it when no page has the given name or title.
+
 ## Graph foundation (shipped in v1)
 
 The compiler now emits `.llmwiki/graph.json` as a deterministic local artifact. Current v1 graph contract includes:

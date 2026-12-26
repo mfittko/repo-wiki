@@ -14,6 +14,31 @@ The shipped slice is intentionally bounded:
 - CLI: `repo-wiki search <query>` with text output for humans and `--json` for tools/agents
 - rebuild path: compile refreshes the search artifact, and `search` can rebuild it on demand from local wiki pages
 
+### Word rule and ranking
+
+The index and the question use the same word rule:
+
+- Split a name between a lower-case letter or a digit and a following capital letter. `scanRepository` gives `scan` and `repository`.
+- Use lower case.
+- Split at each character that is not a letter or a digit.
+
+A word matches only the same whole word. `port` does not find `import`, and `published` does not find `publish`.
+
+`searchText` holds the page body once and the source paths once, as words. Repeated words stay, because the score counts them. It leaves out the targets of markdown links, because they repeat the repository name and the commit on every line.
+
+The search drops common English stop words from the question. For each remaining word:
+
+- The weight is `ln(1 + pages / pages with the word)`. A word that no page holds counts as half a page.
+- The page gets `weight * count / (count + 0.3 + 0.9 * page length / average length)`. `count` is the number of times the word is on the page.
+
+The score of a page is the sum over all words.
+
+### Empty result
+
+A page is a result only when it holds words with at least 30 percent of the total weight of the question. The result is empty when no page reaches this limit, or when the question holds only stop words.
+
+[`test/search-questions.test.ts`](../../test/search-questions.test.ts) checks the ranking and the empty result with stored questions about the wiki of this repository.
+
 ### Result contract
 
 Each result includes:
@@ -100,7 +125,7 @@ flowchart LR
       "sourcePaths": ["src/compiler.ts", "src/scanner.ts"],
       "outboundLinks": ["Module-scanner-ts.md"],
       "inboundLinks": [],
-      "searchText": "architecture compiler scanner planner wiki"
+      "searchText": "architecture high level system design and data flow src compiler ts src scanner ts"
     }
   ]
 }
