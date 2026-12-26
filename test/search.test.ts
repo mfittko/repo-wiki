@@ -160,6 +160,34 @@ test('buildSearchIndex keeps code that looks like a link and leaves out the targ
   assert.equal(index.entries[0].searchText, 'events handlers event scan repository name logo icons size large');
 });
 
+test('buildSearchIndex keeps a code span with several backticks and a backtick inside', async () => {
+  const index = await indexPages({
+    'Span.md': '# Span\n\n``literal ` [handler](scanRepository)`` ``icons ` ![size](large)`` ``a ` <b>c`` [`` name ` ``](target)\n'
+  });
+
+  const [entry] = index.entries;
+  assert.equal(entry.searchText, 'span literal handler scan repository icons size large a b c name');
+  assert.equal(entry.summary, 'literal ` [handler](scanRepository) icons ` ![size](large) a ` <b>c name `');
+});
+
+test('buildSearchIndex ends a code span at a blank line and keeps one that continues on the next line', async () => {
+  for (const newline of ['\n', '\r\n']) {
+    const index = await indexPages({
+      'Lines.md': ['# Lines', '', '`one', '[two](three)`', '', '` [four](target)', '', '[five](target) `'].join(newline)
+    });
+
+    assert.equal(index.entries[0].searchText, 'lines one two three four five');
+  }
+});
+
+test('buildSearchIndex leaves out link targets after backticks that open no code span', async () => {
+  const index = await indexPages({
+    'Stray.md': '# Stray\n\n`` ` [one](target)\n\n``` `` [two](target)\n\n` [three](target)\n'
+  });
+
+  assert.equal(index.entries[0].searchText, 'stray one two three');
+});
+
 test('buildSearchIndex leaves out link targets after balanced brackets in the link text', async () => {
   const index = await indexPages({
     'Slug.md': '# Slug\n\n[Module [slug]](Module-target) ![logo [big]](target) [Module [slug]] text\n'

@@ -13,9 +13,14 @@ const LINK_TEXT_CHAR = String.raw`[^\[\]\\]|\\[\s\S]`;
 const LINK_TEXT_PART = String.raw`(?:${LINK_TEXT_CHAR}|\[(?:${LINK_TEXT_CHAR})*\])`;
 // shortcut: a target is on one line with one level of parentheses, use a parser when a wiki page needs more.
 const LINK_TARGET = String.raw`\((?:[^()\n]|\([^()\n]*\))+\)`;
-// The first group matches text that starts no link: an escaped character, or a code span such as `a[b](c)`.
+// A code span ends at a backtick run of the same length as its first run, in the same paragraph.
+const CODE_SPAN = '(`+)(?!`)' + String.raw`((?:[^\n]|\n(?![ \t\r]*\n))*?` + '[^`])\\2(?!`)';
+// The first group matches text that starts no tag or link: an escaped character, a code span such as `a[b](c)`,
+// or a backtick run that opens no code span. The second and third groups are the first run and the code.
 // Without the escaped character, each escaped bracket starts a scan of the remaining page.
-const LITERAL = String.raw`(\\[\s\S]|` + '`[^`]+`)';
+const LITERAL = String.raw`(\\[\s\S]|${CODE_SPAN}|` + '`+)';
+const HTML_TAG = new RegExp(`${LITERAL}|<[^>]+>`, 'g');
+const CODE_SPANS = new RegExp(LITERAL, 'g');
 const MARKDOWN_IMAGE = new RegExp(`${LITERAL}|!\\[(${LINK_TEXT_PART}*)\\]${LINK_TARGET}`, 'g');
 const MARKDOWN_LINK = new RegExp(`${LITERAL}|\\[(${LINK_TEXT_PART}+)\\]${LINK_TARGET}`, 'g');
 
@@ -464,10 +469,10 @@ function markdownToText(body: string) {
   return body
     .replace(/```[\s\S]*?```/g, ' ')
     // Remove tags and link targets before code spans are unwrapped: a code span is literal text.
-    .replace(/(`[^`]+`)|<[^>]+>/g, (_match, codeSpan?: string) => codeSpan ?? ' ')
-    .replace(MARKDOWN_IMAGE, (_match, literal?: string, alt?: string) => literal ?? ` ${alt} `)
-    .replace(MARKDOWN_LINK, (_match, literal?: string, text?: string) => literal ?? `${text}`)
-    .replace(/`([^`]+)`/g, '$1')
+    .replace(HTML_TAG, (_match, literal?: string) => literal ?? ' ')
+    .replace(MARKDOWN_IMAGE, (_match, literal?: string, _run?: string, _code?: string, alt?: string) => literal ?? ` ${alt} `)
+    .replace(MARKDOWN_LINK, (_match, literal?: string, _run?: string, _code?: string, text?: string) => literal ?? `${text}`)
+    .replace(CODE_SPANS, (match, _literal: string, _run?: string, code?: string) => code ?? match)
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
