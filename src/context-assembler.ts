@@ -326,7 +326,7 @@ function sourceSymbols(card: any) {
   return nonEmptyArray(card.exported_symbols) ? card.exported_symbols : (card.symbols || []);
 }
 
-function sourceSymbolNames(card: any) {
+export function sourceSymbolNames(card: any) {
   return sourceSymbols(card).map((symbol: any) => symbol?.name || symbol).filter(Boolean);
 }
 
