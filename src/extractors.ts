@@ -451,7 +451,7 @@ function inferRuntimeHintLanguage(filePath: string) {
   return filePath.toLowerCase().endsWith('.sql') ? 'SQL' : 'JavaScript';
 }
 
-function isJavaScriptLike(language) {
+export function isJavaScriptLike(language) {
   return JAVASCRIPT_LANGUAGES.has(language);
 }
 
@@ -2153,20 +2153,9 @@ function stripGoCommentsAndLiterals(content: string): string {
 }
 
 function extractGoImports(content: string): string[] {
-  const imports = new Set<string>();
-  const code = stripGoComments(content);
-
-  // Single import: import "path"
-  for (const match of code.matchAll(/^\s*import\s+"([^"]+)"/mg)) {
-    imports.add(match[1]);
-  }
-
-  // Block import: import (\n  "path1"\n  alias "path2"\n)
-  for (const match of code.matchAll(/^\s*import\s*\(([\s\S]*?)^\s*\)/mg)) {
-    for (const pathMatch of match[1].matchAll(/"([^"]+)"/g)) {
-      imports.add(pathMatch[1]);
-    }
-  }
+  // Go imports come before the first declaration, and only import paths have quotes there.
+  const [header] = stripGoComments(content).split(/(?:^|;)[ \t]*(?:const|func|type|var)[\s(]/m, 1);
+  const imports = new Set([...header.matchAll(/(["`])(.+?)\1/g)].map((match) => match[2]));
 
   return [...imports].sort();
 }

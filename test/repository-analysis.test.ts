@@ -240,6 +240,22 @@ test('buildRepositoryAnalysis keeps the complete path of each Go import as the p
   assert.equal(summary.imported_packages, imports.length);
 });
 
+for (const [importer, specifier] of [
+  ['app.py', 'os'],
+  ['app.rb', 'zlib'],
+  ['Rakefile', 'zlib']
+]) {
+  test(`buildRepositoryAnalysis keeps the import ${specifier} of ${importer} as a package`, () => {
+    assert.deepEqual(resolveEdges(importer, [specifier], []), { [specifier]: `package:${specifier}` });
+  });
+}
+
+for (const importer of ['a.js', 'a.mjs', 'a.cjs', 'a.jsx', 'a.ts', 'a.mts', 'a.cts', 'a.tsx']) {
+  test(`buildRepositoryAnalysis gives no package for the built-in Node.js module os in ${importer}`, () => {
+    assert.deepEqual(resolveEdges(importer, ['os', 'express'], []), { express: 'package:express' });
+  });
+}
+
 test('extractPackageMetadata resolves script lines only from top-level scripts object', () => {
   const content = `{
   "dependencies": {
