@@ -73,6 +73,85 @@ use foo::{Baz as _, Qux as LocalQux};
   ]);
 });
 
+test('extractImports returns Rust imports of modules declared in the same file in the self:: form', () => {
+  const source = `
+mod args;
+mod r#async;
+// mod commented;
+cfg_net! {
+    pub mod net;
+}
+
+use args::Args;
+use net::{self, TcpStream};
+use r#async::Task;
+use argset::Set;
+use ::args::Other;
+use commented::Item;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    '::args::Other',
+    'argset::Set',
+    'commented::Item',
+    'self::args::Args',
+    'self::net',
+    'self::net::TcpStream',
+    'self::r#async::Task'
+  ]);
+});
+
+test('extractImports matches declared Rust modules with and without the r# prefix', () => {
+  const source = `
+mod args;
+mod r#net;
+
+use r#args::Args;
+use net::TcpStream;
+use ::r#args::Other;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    '::r#args::Other',
+    'self::net::TcpStream',
+    'self::r#args::Args'
+  ]);
+});
+
+test('extractImports matches declared Rust modules by the complete Unicode name', () => {
+  const source = `
+mod café;
+mod 模块;
+
+use café::Item;
+use caf::External;
+use 模块::Item;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    'caf::External',
+    'self::café::Item',
+    'self::模块::Item'
+  ]);
+});
+
+test('extractImports matches declared Rust modules across composed and decomposed Unicode names', () => {
+  const source = `
+mod cafe\u0301;
+mod na\u00efve;
+
+use caf\u00e9::Item;
+use nai\u0308ve::Item;
+use cafe::External;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    'cafe::External',
+    'self::caf\u00e9::Item',
+    'self::nai\u0308ve::Item'
+  ]);
+});
+
 test('extractExportedSymbols handles Rust public use re-export edge cases', () => {
   const source = `
 pub use crate::models::{self, User as DomainUser, Role as _, nested::{self, Item}, *};

@@ -1,4 +1,4 @@
-import { builtinModules } from 'node:module';
+import { isBuiltin } from 'node:module';
 import path from 'node:path';
 import { isJavaScriptLike } from './extractors.js';
 import { detectLanguage } from './language.js';
@@ -30,7 +30,7 @@ type SourceCard = {
 const FILE_NODE_PREFIX = 'file:';
 const PACKAGE_NODE_PREFIX = 'package:';
 const SCHEME_SPECIFIER_PATTERN = /^[A-Za-z][A-Za-z+.-]*:/;
-const NODE_BUILTIN_MODULES = new Set(builtinModules.map((moduleName) => moduleName.replace(/^node:/, '')));
+const RUST_LOCAL_PATH_ROOTS = new Set(['crate', '$crate', 'self', 'super']);
 
 export function extractPackageMetadata(
   filePath: string,
@@ -442,7 +442,12 @@ function resolveImportTarget(importerPath, specifier, fileIndex) {
     return { type: 'package', name: specifier };
   }
 
-  if (NODE_BUILTIN_MODULES.has(specifier) && isJavaScriptLike(detectLanguage(importerPath))) {
+  if (importerPath.endsWith('.rs')) {
+    const [crateName] = specifier.replace(/^(?:::)?(?:r#)?/, '').split('::');
+    return !crateName || RUST_LOCAL_PATH_ROOTS.has(crateName) ? null : { type: 'package', name: crateName };
+  }
+
+  if (isBuiltin(specifier) && isJavaScriptLike(detectLanguage(importerPath))) {
     return null;
   }
 

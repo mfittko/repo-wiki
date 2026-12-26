@@ -256,6 +256,36 @@ for (const importer of ['a.js', 'a.mjs', 'a.cjs', 'a.jsx', 'a.ts', 'a.mts', 'a.c
   });
 }
 
+test('buildRepositoryAnalysis gives the crate name for Rust paths and no package for local or empty paths', () => {
+  assert.deepEqual(
+    resolveEdges(
+      'src/lib.rs',
+      [
+        'serde::Serialize', 'serde_json::Value', '::log::info', 'url', 'std::io',
+        'r#serde::Deserialize', '::r#log::warn',
+        'crate', 'crate::a', '$crate::a', 'self::a', 'super::a', '::'
+      ],
+      []
+    ),
+    {
+      'serde::Serialize': 'package:serde',
+      'serde_json::Value': 'package:serde_json',
+      '::log::info': 'package:log',
+      url: 'package:url',
+      'std::io': 'package:std',
+      'r#serde::Deserialize': 'package:serde',
+      '::r#log::warn': 'package:log'
+    }
+  );
+});
+
+test('buildRepositoryAnalysis keeps npm packages named like Node.js modules that need the node: prefix', () => {
+  assert.deepEqual(
+    resolveEdges('src/a.ts', ['test', 'sqlite', 'fs', 'node:test', 'https://example.com/a.js'], []),
+    { test: 'package:test', sqlite: 'package:sqlite' }
+  );
+});
+
 test('extractPackageMetadata resolves script lines only from top-level scripts object', () => {
   const content = `{
   "dependencies": {
