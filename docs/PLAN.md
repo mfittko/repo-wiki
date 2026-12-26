@@ -69,7 +69,7 @@ Karpathy's pattern has three layers and three operations. `repo-wiki` maps them 
 |---|---|
 | Ingest | `scan -> plan -> lint-docs -> compile -> lint`, producing source cards, doc cards, page plans, and generated wiki pages. |
 | Query | Shipped local `repo-wiki search`, `query`, `path`, and `explain` surfaces read the wiki/graph first, then expose evidence references for source verification. Durable file-back remains planned. |
-| Lint | `lint-docs`, `lint`, and future wiki-health checks detect contradictions, stale claims, orphan pages, missing cross-references, undocumented concepts, and unsafe content. |
+| Lint | `lint-docs`, `lint`, and future wiki-health checks detect stale claims, orphan pages, missing cross-references, undocumented concepts, and unsafe content. Contradiction detection is planned for the future wiki-health checks. |
 
 ### Design implications
 
