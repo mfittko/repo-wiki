@@ -73,6 +73,34 @@ use foo::{Baz as _, Qux as LocalQux};
   ]);
 });
 
+test('extractImports returns Rust imports of modules declared in the same file in the self:: form', () => {
+  const source = `
+mod args;
+mod r#async;
+// mod commented;
+cfg_net! {
+    pub mod net;
+}
+
+use args::Args;
+use net::{self, TcpStream};
+use r#async::Task;
+use argset::Set;
+use ::args::Other;
+use commented::Item;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    '::args::Other',
+    'argset::Set',
+    'commented::Item',
+    'self::args::Args',
+    'self::net',
+    'self::net::TcpStream',
+    'self::r#async::Task'
+  ]);
+});
+
 test('extractExportedSymbols handles Rust public use re-export edge cases', () => {
   const source = `
 pub use crate::models::{self, User as DomainUser, Role as _, nested::{self, Item}, *};
