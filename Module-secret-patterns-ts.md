@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.312Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.227Z"
 kind: "module"
 module: "Module secret-patterns.ts"
 claim_status: "grounded"
@@ -27,13 +27,13 @@ Files grouped under Module secret-patterns.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/secret-patterns.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/secret-patterns.ts): `containsSecretLikeContent`
+- [src/secret-patterns.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/secret-patterns.ts): `containsSecretLikeContent`
 
 ## Imported by
 
-- [src/frontmatter.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/frontmatter.ts)
-- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/linter.ts)
-- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/wiki-patch.ts)
+- [src/frontmatter.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/frontmatter.ts)
+- [src/linter.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/linter.ts)
+- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/wiki-patch.ts)
 
 ## Related pages
 

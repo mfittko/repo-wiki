@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.310Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.226Z"
 kind: "module"
 module: "Folder scripts"
 claim_status: "grounded"
@@ -27,8 +27,8 @@ Files grouped under Folder scripts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/scripts/attach-review-context.mjs): `MARKER`, `execFileAsync`, `execGh`, `findExistingCommentId`, `main`, `parseArgs`, `resolveRepository`, `scriptDir`
-- [scripts/update-changelog.mjs](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/scripts/update-changelog.mjs): `CATEGORY_ORDER`, `CHANGELOG_PATH`, `DEFAULT_DATE`, `NO_CHANGELOG_PATTERNS`, `appendEntry`, `classifyPrimaryCategory`, `deriveChangelogEntries`, `deriveNoChangelogReason`, `detectChangedAreas`, `emitOrWriteChangelog`, `ensureChangelog`, `escapeRegExp`, `execFileAsync`, `extractCategoryItems`, `fetchPullRequestMetadata`, `findReleaseSection`, `isCategoryBody`, `main`, `mentionsAny`, `mergeReleaseBodies`, `normalizeChangelog`, `normalizePullRequestMetadata`, `normalizeSentence`, `parseArgs`, `parseCategoryBlocks`, `releaseUnreleased`, `renderCategoryBlocks`, `renderReleaseSection`, `resolvePullRequestMetadata`, `splitChangelog`, `stripConventionalPrefix`, `updateUnreleased`, `writeChangelog`
+- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/scripts/attach-review-context.mjs): `MARKER`, `execFileAsync`, `execGh`, `findExistingCommentId`, `main`, `parseArgs`, `resolveRepository`, `scriptDir`
+- [scripts/update-changelog.mjs](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/scripts/update-changelog.mjs): `CATEGORY_ORDER`, `CHANGELOG_PATH`, `DEFAULT_DATE`, `NO_CHANGELOG_PATTERNS`, `appendEntry`, `classifyPrimaryCategory`, `deriveChangelogEntries`, `deriveNoChangelogReason`, `detectChangedAreas`, `emitOrWriteChangelog`, `ensureChangelog`, `escapeRegExp`, `execFileAsync`, `extractCategoryItems`, `fetchPullRequestMetadata`, `findReleaseSection`, `isCategoryBody`, `main`, `mentionsAny`, `mergeReleaseBodies`, `normalizeChangelog`, `normalizePullRequestMetadata`, `normalizeSentence`, `parseArgs`, `parseCategoryBlocks`, `releaseUnreleased`, `renderCategoryBlocks`, `renderReleaseSection`, `resolvePullRequestMetadata`, `splitChangelog`, `stripConventionalPrefix`, `updateUnreleased`, `writeChangelog`
 
 ## Related pages
 

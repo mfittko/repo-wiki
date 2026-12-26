@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.311Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.227Z"
 kind: "module"
 module: "Module llm-provider.ts"
 claim_status: "grounded"
@@ -27,21 +27,21 @@ Files grouped under Module llm-provider.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/llm-provider.ts): `buildRequest`, `BuildRequestOptions`, `createProvider`, `createProviderFromResolvedConfig`, `LLM_DEFAULTS`, `LLMProvider`, `LLMProviderConfig`, `LLMProviderError`, `LLMRequest`, `LLMResponse`, `MockLLMProvider`, `OpenAICompatibleProvider`, `PageArchetype`, `PromptContext`, `resolveArchitectureOverrides`, `ResolvedLLMProviderConfig`, `resolveProviderConfig`
+- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/llm-provider.ts): `buildRequest`, `BuildRequestOptions`, `createProvider`, `createProviderFromResolvedConfig`, `LLM_DEFAULTS`, `LLMProvider`, `LLMProviderConfig`, `LLMProviderError`, `LLMRequest`, `LLMResponse`, `MockLLMProvider`, `OpenAICompatibleProvider`, `PageArchetype`, `PromptContext`, `resolveArchitectureOverrides`, `ResolvedLLMProviderConfig`, `resolveProviderConfig`
 
 ## Imported by
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/compiler.ts)
-- [src/config.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/config.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts)
-- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/wiki-patch.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/compiler.ts)
+- [src/config.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/config.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/index.ts)
+- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/wiki-patch.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/compiler-eval.test.ts)
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/compiler.test.ts)
-- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/llm-provider.test.ts)
-- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/wiki-patch.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/compiler-eval.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/compiler.test.ts)
+- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/llm-provider.test.ts)
+- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/wiki-patch.test.ts)
 
 ## Related pages
 

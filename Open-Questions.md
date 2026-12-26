@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.301Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.217Z"
 kind: "open_questions"
 claim_status: "review-needed"
 confidence: "low"
@@ -32,7 +32,7 @@ Documentation cards listed below are secondary evidence and require review. Do n
 - `docs/plans/llm-compiler.md` - claims need validation, stale (230 days old).
 - `docs/plans/production-scanner.md` - unvalidated status.
 - `docs/plans/query-and-file-back.md` - stale (196 days old).
-- `docs/plans/search-index.md` - claims need validation, stale (223 days old).
+- `docs/plans/search-index.md` - unvalidated status.
 - `docs/plans/trust-hardening.md` - unvalidated status.
 - `docs/plans/wiki-graph.md` - claims need validation, stale (196 days old).
 - `docs/plans/wiki-health.md` - stale (229 days old).

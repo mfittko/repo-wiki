@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.311Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.227Z"
 kind: "module"
 module: "Module extension-install.ts"
 claim_status: "grounded"
@@ -27,15 +27,15 @@ Files grouped under Module extension-install.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/extension-install.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/extension-install.ts): `ExtensionInstallOptions`, `runExtensionInstall`
+- [src/extension-install.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/extension-install.ts): `ExtensionInstallOptions`, `runExtensionInstall`
 
 ## Imported by
 
-- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/cli.ts)
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/cli.ts)
 
 ## Related tests
 
-- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/extension.test.ts)
+- [test/extension.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/extension.test.ts)
 
 ## Related pages
 

@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.299Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.215Z"
 kind: "architecture"
 claim_status: "grounded"
 source_paths: [".devloops",".env.example",".github/ISSUE_TEMPLATE/config.yml",".github/ISSUE_TEMPLATE/epic.yml",".github/ISSUE_TEMPLATE/task.yml",".github/workflows/changelog-on-merge.yml",".github/workflows/changelog-release.yml",".github/workflows/ci.yml",".github/workflows/npm-publish.yml",".github/workflows/review-context.yml",".github/workflows/wiki.yml",".gitignore","bin/repo-wiki.ts","LICENSE","package-lock.json","package.json","scripts/attach-review-context.mjs","scripts/update-changelog.mjs","src/cli.ts","src/compiler.ts","src/config.ts","src/context-assembler.ts","src/data-model-signals.ts","src/docs-ingestor.ts","src/docs-linter.ts","src/docs-validation.ts","src/extension-install.ts","src/extension.ts","src/extractors.ts","src/frontmatter.ts","src/index.ts","src/init.ts","src/language.ts","src/linter.ts","src/llm-provider.ts","src/page-ownership.ts","src/planner.ts","src/prompts.ts","src/publisher.ts","src/repository-analysis.ts","src/review-context.ts","src/scanner.ts","src/search.ts","src/secret-patterns.ts","src/utils/fs.ts","src/utils/git.ts","src/wiki-graph.ts","src/wiki-patch.ts","src/wiki-query.ts","test/accuracy.test.ts"]
@@ -14,7 +14,7 @@ page_state: "generated"
 
 ```mermaid
 flowchart TD
-  Repo[Repository at 99c47319]
+  Repo[Repository at 22f503f7]
   Repo --> M0[Folder test]
   Repo --> M1[CI and Automation]
   Repo --> M2[Documentation]
@@ -33,7 +33,7 @@ flowchart TD
 
 ### Folder test
 
-- Files: 36
+- Files: 37
 - Dominant categories: test
 - Dominant languages: TypeScript, YAML, JavaScript, JSON, Markdown
 - Important reasons: api-surface, configuration, data-model, orm-model, package-manifest, readme, test
@@ -315,9 +315,9 @@ flowchart TD
 ## Architecture signals
 
 - Module groups: 40
-- Dependency edges: 171
+- Dependency edges: 175
 - Route-bearing files: 0
-- Config-bearing files: 21
+- Config-bearing files: 22
 - Data-model files: 2
 - Security-sensitive files: 0
 - Infrastructure files: 1

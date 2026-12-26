@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.311Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.227Z"
 kind: "module"
 module: "Module review-context.ts"
 claim_status: "grounded"
@@ -27,16 +27,16 @@ Files grouped under Module review-context.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/review-context.ts): `buildReviewContextBundle`, `formatReviewContextBundle`, `getChangedFilePaths`, `getGitDiff`, `parseGitDiff`, `ResolvedReviewTarget`, `resolveRef`, `resolveReviewTarget`, `ReviewContextBundle`, `ReviewContextOptions`, `writeReviewContextBundle`
+- [src/review-context.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/review-context.ts): `buildReviewContextBundle`, `formatReviewContextBundle`, `getChangedFilePaths`, `getGitDiff`, `parseGitDiff`, `ResolvedReviewTarget`, `resolveRef`, `resolveReviewTarget`, `ReviewContextBundle`, `ReviewContextOptions`, `writeReviewContextBundle`
 
 ## Imported by
 
-- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/cli.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts)
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/cli.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/index.ts)
 
 ## Related tests
 
-- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/review-context.test.ts)
+- [test/review-context.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/review-context.test.ts)
 
 ## Related pages
 

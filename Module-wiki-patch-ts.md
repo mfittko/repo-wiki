@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.312Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.227Z"
 kind: "module"
 module: "Module wiki-patch.ts"
 claim_status: "grounded"
@@ -27,16 +27,16 @@ Files grouped under Module wiki-patch.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/wiki-patch.ts): `parseWikiPatch`, `SynthesizeOptions`, `synthesizeWikiPage`, `validateWikiPatch`, `WikiPatch`, `WikiPatchError`, `WikiPatchFrontmatter`, `WikiPatchIssue`
+- [src/wiki-patch.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/wiki-patch.ts): `parseWikiPatch`, `SynthesizeOptions`, `synthesizeWikiPage`, `validateWikiPatch`, `WikiPatch`, `WikiPatchError`, `WikiPatchFrontmatter`, `WikiPatchIssue`
 
 ## Imported by
 
-- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/compiler.ts)
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts)
+- [src/compiler.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/compiler.ts)
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/index.ts)
 
 ## Related tests
 
-- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/wiki-patch.test.ts)
+- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/wiki-patch.test.ts)
 
 ## Related pages
 

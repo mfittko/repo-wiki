@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "99c47319a452a4712f05f7e1ad72f146a83a6c8f"
-compiled_at: "2026-12-26T07:12:20.311Z"
+source_commit: "22f503f7436e3608ef662f1e4a9d32398d40a4b5"
+compiled_at: "2026-12-26T07:39:19.227Z"
 kind: "module"
 module: "Module index.ts"
 claim_status: "grounded"
@@ -27,11 +27,11 @@ Files grouped under Module index.ts.
 
 The names after a file are its exports. If the scan found no export, they are the names that the file defines.
 
-- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/src/index.ts): `applyFrontmatterPolicy`, `assembleAllPageContexts`, `assemblePageContext`, `AssemblePageContextInput`, `buildCrossCuttingPrompt`, `buildFoundationPrompt`, `buildModulePrompt`, `buildPrompt`, `buildRequest`, `BuildRequestOptions`, `buildReviewContextBundle`, `buildSearchIndex`, `buildWikiExplanation`, `buildWikiQueryAnswer`, `BuiltPrompt`, `compileWiki`, `createBootstrapPlan`, `createProvider`, `DEFAULT_CONFIG`, `defaultGraphPathForWiki`, `defaultSearchDirForWiki`, `detectPageState`, `DocCardContext`, `extractHumanNotes`, `findWikiGraphPath`, `formatReviewContextBundle`, `formatSearchResults`, `formatWikiExplanation`, `formatWikiGraphPath`, `formatWikiQueryAnswer`, `FRONTMATTER_POLICIES`, `FrontmatterPolicy`, `initProject`, `injectHumanNotes`, `isFrontmatterPolicy`, `lintDocs`, `lintWiki`, `LLM_DEFAULTS`, `LLMProvider`, `LLMProviderConfig`, `LLMProviderError`, `LLMRequest`, `LLMResponse`, `loadConfig`, `MockLLMProvider`, `ModuleInfo`, `OpenAICompatibleProvider`, `PageArchetype`, `PageContext`, `PageContextBudget`, and 40 more
+- [src/index.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/src/index.ts): `applyFrontmatterPolicy`, `assembleAllPageContexts`, `assemblePageContext`, `AssemblePageContextInput`, `buildCrossCuttingPrompt`, `buildFoundationPrompt`, `buildModulePrompt`, `buildPrompt`, `buildRequest`, `BuildRequestOptions`, `buildReviewContextBundle`, `buildSearchIndex`, `buildWikiExplanation`, `buildWikiQueryAnswer`, `BuiltPrompt`, `compileWiki`, `createBootstrapPlan`, `createProvider`, `DEFAULT_CONFIG`, `defaultGraphPathForWiki`, `defaultSearchDirForWiki`, `detectPageState`, `DocCardContext`, `extractHumanNotes`, `findWikiGraphPath`, `formatReviewContextBundle`, `formatSearchResults`, `formatWikiExplanation`, `formatWikiGraphPath`, `formatWikiQueryAnswer`, `FRONTMATTER_POLICIES`, `FrontmatterPolicy`, `initProject`, `injectHumanNotes`, `isFrontmatterPolicy`, `lintDocs`, `lintWiki`, `LLM_DEFAULTS`, `LLMProvider`, `LLMProviderConfig`, `LLMProviderError`, `LLMRequest`, `LLMResponse`, `loadConfig`, `MockLLMProvider`, `ModuleInfo`, `OpenAICompatibleProvider`, `PageArchetype`, `PageContext`, `PageContextBudget`, and 40 more
 
 ## Related tests
 
-- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/99c47319a452a4712f05f7e1ad72f146a83a6c8f/test/scanner.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/22f503f7436e3608ef662f1e4a9d32398d40a4b5/test/scanner.test.ts)
 
 ## Related pages
 
