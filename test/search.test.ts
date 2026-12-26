@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import os from 'node:os';
 import path from 'node:path';
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { buildSearchIndex, defaultSearchDirForWiki, searchIndex } from '../src/search.js';
+import { buildSearchIndex, defaultSearchDirForWiki, formatSearchResults, searchIndex, type SearchIndex } from '../src/search.js';
 
 async function seedWikiFixture(rootDir: string) {
   const wikiDir = path.join(rootDir, 'wiki');
@@ -97,14 +97,196 @@ A <b>bold</b> word.
     const { index } = await buildSearchIndex({ wikiDir });
     const { searchText } = index.entries[0];
 
-    assert.match(searchText, /cart cart add a b c - spec basket spec rb a bold word/);
-    assert.doesNotMatch(searchText, /human notes/);
+    assert.equal(searchText, 'cart cart cart add a b c spec basket spec rb a bold word');
   } finally {
     await rm(wikiDir, { recursive: true, force: true });
   }
 });
 
-test('searchIndex ranks page-title and source-path matches ahead of broader mentions', async () => {
+async function indexPages(pages: Record<string, string>) {
+  const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-search-test-'));
+  try {
+    const wikiDir = path.join(tempDir, 'wiki');
+    await mkdir(wikiDir);
+    for (const [name, content] of Object.entries(pages)) {
+      await writeFile(path.join(wikiDir, name), content, 'utf8');
+    }
+    return (await buildSearchIndex({ wikiDir })).index;
+  } finally {
+    await rm(tempDir, { recursive: true, force: true });
+  }
+}
+
+function foundPages(index: SearchIndex, query: string) {
+  return searchIndex(index, query).map((result) => result.pagePath);
+}
+
+test('buildSearchIndex holds the body and the source paths once and leaves out link targets', async () => {
+  const index = await indexPages({
+    'Guide.md': `---
+kind: "module"
+source_paths:
+  - "src/scanCards.ts"
+---
+# Guide
+
+## Links
+
+[load2Files](https://example.com/blob/abc1234/a.ts) ![logo](images/logo.png) größe
+`
+  });
+
+  assert.equal(index.entries[0].searchText, 'guide links load2 files logo größe src scan cards ts');
+});
+
+test('buildSearchIndex leaves out link targets after escaped brackets and with parentheses', async () => {
+  const index = await indexPages({
+    'Routes.md': String.raw`# Routes
+
+- [app/blog/\[slug\]/page.tsx](https://example.com/blob/abc1234/app/blog/%5Bslug%5D/page.tsx#L1) first
+- [app/(shop)/page.tsx](https://example.com/blob/abc1234/app/(shop)/page.tsx#L2) second
+- ![logo \[big\]](images/(shop)/logo.png) third
+`
+  });
+
+  assert.equal(index.entries[0].searchText, 'routes app blog slug page tsx first app shop page tsx second logo big third');
+});
+
+test('buildSearchIndex keeps code that looks like a link and leaves out the target of a link with code as its text', async () => {
+  const index = await indexPages({
+    'Events.md': '# Events\n\n`handlers[event](scanRepository)` [`name`](target) ![`logo`](target) `icons![size](large)`\n'
+  });
+
+  assert.equal(index.entries[0].searchText, 'events handlers event scan repository name logo icons size large');
+});
+
+test('buildSearchIndex keeps a code span with several backticks and a backtick inside', async () => {
+  const index = await indexPages({
+    'Span.md': '# Span\n\n``literal ` [handler](scanRepository)`` ``icons ` ![size](large)`` ``a ` <b>c`` [`` name ` ``](target)\n'
+  });
+
+  const [entry] = index.entries;
+  assert.equal(entry.searchText, 'span literal handler scan repository icons size large a b c name');
+  assert.equal(entry.summary, 'literal ` [handler](scanRepository) icons ` ![size](large) a ` <b>c name `');
+});
+
+test('buildSearchIndex ends a code span at a blank line and keeps one that continues on the next line', async () => {
+  for (const newline of ['\n', '\r\n']) {
+    const index = await indexPages({
+      'Lines.md': ['# Lines', '', '`one', '[two](three)`', '', '` [four](target)', '', '[five](target) `'].join(newline)
+    });
+
+    assert.equal(index.entries[0].searchText, 'lines one two three four five');
+  }
+});
+
+test('buildSearchIndex leaves out link targets after backticks that open no code span', async () => {
+  const index = await indexPages({
+    'Stray.md': '# Stray\n\n`` ` [one](target)\n\n``` `` [two](target)\n\n` [three](target)\n'
+  });
+
+  assert.equal(index.entries[0].searchText, 'stray one two three');
+});
+
+test('buildSearchIndex leaves out link targets after balanced brackets in the link text', async () => {
+  const index = await indexPages({
+    'Slug.md': '# Slug\n\n[Module [slug]](Module-target) ![logo [big]](target) [Module [slug]] text\n'
+  });
+
+  assert.equal(index.entries[0].searchText, 'slug module slug logo big module slug text');
+});
+
+test('buildSearchIndex keeps the text after an escaped bracket that opens no link', async () => {
+  const index = await indexPages({
+    'Escaped.md': String.raw`# Escaped
+
+\[one](two) \\[three](target) \![four](target) \` [five](target) \`
+`
+  });
+
+  assert.equal(index.entries[0].searchText, 'escaped one two three four five');
+});
+
+test('buildSearchIndex reads a large page with many escaped brackets in less than two seconds', async () => {
+  const start = performance.now();
+  const index = await indexPages({ 'Large.md': String.raw`\[x\] !\[x\] `.repeat(20_000) });
+  const elapsed = performance.now() - start;
+
+  assert.equal(index.entries[0].searchText.length, 40_000 * 2 - 1);
+  assert.ok(elapsed < 2000, `took ${Math.round(elapsed)} ms`);
+});
+
+test('formatSearchResults prints the score with two decimals and keeps the full number in the result', async () => {
+  const results = searchIndex(await indexPages({ 'A.md': 'word one\n', 'B.md': 'other\n' }), 'word');
+
+  assert.notEqual(results[0].score, Number(results[0].score.toFixed(2)));
+  assert.match(formatSearchResults('word', results), /^ {3}score: \d+\.\d{2}$/m);
+});
+
+test('searchIndex matches only whole words', async () => {
+  const index = await indexPages({
+    'Import.md': '# Import\n\nimport imported\n',
+    'Port.md': '# Port\n\nA port.\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'port'), ['Port.md']);
+  assert.deepEqual(foundPages(index, 'por'), []);
+});
+
+test('searchIndex puts the page with the rare word first', async () => {
+  const index = await indexPages({
+    'A.md': 'common common filler\n',
+    'B.md': 'common common filler\n',
+    'C.md': 'rare filler filler\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'common rare'), ['C.md', 'A.md', 'B.md']);
+});
+
+test('searchIndex puts the shorter page first for the same word count', async () => {
+  const index = await indexPages({
+    'A.md': 'word one two three four five\n',
+    'B.md': 'word one\n'
+  });
+
+  assert.deepEqual(foundPages(index, 'word'), ['B.md', 'A.md']);
+});
+
+test('searchIndex leaves out a page with less than 30 percent of the question weight', async () => {
+  const index = await indexPages({
+    'A.md': 'common\n',
+    'B.md': 'common rare\n',
+    'C.md': 'common\n'
+  });
+
+  // Weights: common ln(2), rare ln(4), and a word that no page holds ln(7).
+  assert.deepEqual(foundPages(index, 'common rare'), ['B.md', 'A.md', 'C.md']);
+  assert.deepEqual(foundPages(index, 'common missing'), []);
+  assert.deepEqual(foundPages(index, 'rare missing'), ['B.md']);
+});
+
+test('searchIndex gives the same results for scanRepository and scan repository', async () => {
+  const index = await indexPages({
+    'A.md': 'Exports `scanRepository` from the scanner.\n',
+    'B.md': 'Can scan each repository.\n',
+    'C.md': 'Nothing here.\n'
+  });
+
+  const results = searchIndex(index, 'scanRepository');
+  assert.equal(results.length, 2);
+  assert.deepEqual(results, searchIndex(index, 'scan repository'));
+});
+
+test('searchIndex returns no result for only stop words, no words or an empty page', async () => {
+  const index = await indexPages({ 'A.md': 'How is this done, and where?\n', 'B.md': '' });
+
+  assert.deepEqual(foundPages(index, 'How is this, and where?'), []);
+  assert.deepEqual(foundPages(index, '?!'), []);
+  assert.deepEqual(foundPages(index, 'done'), ['A.md']);
+  assert.deepEqual(foundPages(await indexPages({ 'B.md': '' }), 'done'), []);
+});
+
+test('searchIndex ranks the scanner page first, breaks ties by title and honors the limit', async () => {
   const tempDir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-search-test-'));
 
   try {
