@@ -101,6 +101,40 @@ use commented::Item;
   ]);
 });
 
+test('extractImports matches declared Rust modules with and without the r# prefix', () => {
+  const source = `
+mod args;
+mod r#net;
+
+use r#args::Args;
+use net::TcpStream;
+use ::r#args::Other;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    '::r#args::Other',
+    'self::net::TcpStream',
+    'self::r#args::Args'
+  ]);
+});
+
+test('extractImports matches declared Rust modules by the complete Unicode name', () => {
+  const source = `
+mod café;
+mod 模块;
+
+use café::Item;
+use caf::External;
+use 模块::Item;
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), [
+    'caf::External',
+    'self::café::Item',
+    'self::模块::Item'
+  ]);
+});
+
 test('extractExportedSymbols handles Rust public use re-export edge cases', () => {
   const source = `
 pub use crate::models::{self, User as DomainUser, Role as _, nested::{self, Item}, *};

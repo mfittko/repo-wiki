@@ -262,6 +262,7 @@ test('buildRepositoryAnalysis gives the crate name for Rust paths and no package
       'src/lib.rs',
       [
         'serde::Serialize', 'serde_json::Value', '::log::info', 'url', 'std::io',
+        'r#serde::Deserialize', '::r#log::warn',
         'crate', 'crate::a', '$crate::a', 'self::a', 'super::a', '::'
       ],
       []
@@ -271,7 +272,9 @@ test('buildRepositoryAnalysis gives the crate name for Rust paths and no package
       'serde_json::Value': 'package:serde_json',
       '::log::info': 'package:log',
       url: 'package:url',
-      'std::io': 'package:std'
+      'std::io': 'package:std',
+      'r#serde::Deserialize': 'package:serde',
+      '::r#log::warn': 'package:log'
     }
   );
 });

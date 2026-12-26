@@ -2295,10 +2295,10 @@ function computeRustDeclarations(content: string): RustDeclarations {
   };
 
   // Includes nested declarations, because macro blocks can declare modules of the file.
-  const moduleNames = new Set([...code.matchAll(/\bmod\s+([\w#]+)/g)].map((match) => match[1]));
+  const moduleNames = new Set([...code.matchAll(/\bmod\s+(?:r#)?([\p{XID_Start}_]\p{XID_Continue}*)/gu)].map((match) => match[1]));
   for (const match of topLevelRustMatches(code, /^\s*(?:pub(?:\([^)]*\))?\s+)?use\s+([\s\S]*?);/mg)) {
     for (const specifier of expandRustUseSpec(match[1])) {
-      imports.add(moduleNames.has(specifier.split('::')[0]) ? `self::${specifier}` : specifier);
+      imports.add(moduleNames.has(specifier.split('::')[0].replace(/^r#/, '')) ? `self::${specifier}` : specifier);
     }
   }
 

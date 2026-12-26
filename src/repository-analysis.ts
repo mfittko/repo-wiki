@@ -443,7 +443,7 @@ function resolveImportTarget(importerPath, specifier, fileIndex) {
   }
 
   if (importerPath.endsWith('.rs')) {
-    const [crateName] = specifier.replace(/^::/, '').split('::');
+    const [crateName] = specifier.replace(/^(?:::)?(?:r#)?/, '').split('::');
     return !crateName || RUST_LOCAL_PATH_ROOTS.has(crateName) ? null : { type: 'package', name: crateName };
   }
 
