@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises';
 import { parseArgs as parseNodeArgs } from 'node:util';
 import path from 'node:path';
 import { initProject } from './init.js';
@@ -76,6 +77,7 @@ Commands:
   extension Install the pi extension shim and skill (extension install [--global|--project] [--pi-dir <dir>] [--force]).
 
 Options:
+  --version Print the version of repo-wiki.
   --target <github-wiki|github-pages>
             Publish destination (default: github-wiki).
   --pages-path <path>
@@ -146,6 +148,12 @@ export async function runCli(argv: string[]) {
 
   if (!command || command === 'help' || command === '--help' || command === '-h') {
     console.log(HELP);
+    return;
+  }
+
+  if (command === '--version') {
+    // dist/src/cli.js -> dist -> package root
+    console.log(JSON.parse(await readFile(new URL('../../package.json', import.meta.url), 'utf8')).version);
     return;
   }
 
