@@ -164,7 +164,7 @@ If a tracked file that is not excluded has uncommitted changes, the manifest get
 
 The plan has one page for each module. A module is a folder or file in `src`, `lib`, `apps`, `services` or `packages`, or one of the folders `infra`, `docs` and `.github`. Each other top-level folder is a module with the name `Folder <name>`. All other files at the root are in the module `Repository Root`. Equal names below `src` and `lib`, or below `apps` and `services`, are one module.
 
-If two modules have the same page name without regard to case, each of these page names gets a suffix from the hash of the module name. For example, `src/a-b` and `src/a_b` have two pages. When such a conflict starts or ends, the page names change.
+If two modules have the same page name without regard to case, each of these page names gets a suffix from the hash of the module name. For example, `src/a-b` and `src/a_b` have two pages. The suffix has six characters, or more if page names are still equal. When such a conflict starts or ends, the page names change.
 
 `compile` and `run` delete each generated page at the top level of the wiki folder that is not in the plan, for example the page of a deleted module. Text outside the `HUMAN_NOTES` block is deleted with the page. The field `removed_pages` of the summary lists the deleted pages. If you scan a commit that contains the module, `compile` writes the page again. Use a separate wiki folder for each repository, because the pages of another repository are not in the plan.
 

@@ -132,6 +132,23 @@ test('createBootstrapPlan adds a hash of the module name only to page names that
   assert.equal(directPage('src/a_b/x.go'), modulePages['Module a_b']);
 });
 
+for (const [name, files, expected] of [
+  ['the six-character hashes of two modules are equal', ['src/a__-_----_--_----b/x.go', 'src/a_-_-_-_-_-__----b/x.go'], {
+    'Module a__-_----_--_----b': 'Module-a-b-2f9ed00.md',
+    'Module a_-_-_-_-_-__----b': 'Module-a-b-2f9ed0a.md'
+  }],
+  ['a folder has the name of a page with a suffix', ['src/a-b/x.go', 'src/a_b/x.go', 'src/a-b-862cff/x.go'], {
+    'Module a-b': 'Module-a-b-862cff9.md',
+    'Module a_b': 'Module-a-b-c89cbb.md',
+    'Module a-b-862cff': 'Module-a-b-862cff-6af08ab.md'
+  }]
+] as const) {
+  test(`createBootstrapPlan makes the hash longer when ${name}`, async () => {
+    assert.deepEqual((await planFiles([...files])).modulePages, expected);
+    assert.deepEqual((await planFiles([...files].reverse())).modulePages, expected, 'the file order must not change the page names');
+  });
+}
+
 test('createBootstrapPlan without a known layout plans one page for each top-level folder and one page for the root files', async () => {
   const { plan, modulePages } = await planFiles(['go.mod', 'gin.go', 'binding/json.go', 'render/html.go', 'render/deep/er/xml.go', '.vscode/tasks.json', 'src']);
 

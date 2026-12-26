@@ -236,24 +236,37 @@ function groupIntoModules(files) {
     groups.set(groupName, existing);
   }
 
-  const slugCounts = new Map<string, number>();
-  for (const { slug } of groups.values()) {
-    const key = slug.toLowerCase();
-    slugCounts.set(key, (slugCounts.get(key) || 0) + 1);
-  }
+  const slugs = uniqueSlugs([...groups.values()]);
 
   return [...groups.values()]
     .map((group) => ({
       ...group,
-      // Page names that differ only in case are one file on a file system that ignores case.
-      // shortcut: a folder that is named like a suffixed page can still share it, use a longer hash if that occurs.
-      slug: slugCounts.get(group.slug.toLowerCase())! > 1
-        ? `${group.slug}-${createHash('sha256').update(group.name).digest('hex').slice(0, 6)}`
-        : group.slug,
+      slug: slugs.get(group.name),
       important_reasons: [...group.important_reasons].sort(),
       files: group.files.sort()
     }))
     .sort((a, b) => b.files.length - a.files.length || a.name.localeCompare(b.name));
+}
+
+/** Maps each module name to a unique slug. Equal slugs get a hash of the module name, which gets longer until all slugs differ. */
+function uniqueSlugs(groups: { name: string; slug: string }[]): Map<string, string> {
+  const slugs = new Map(groups.map(({ name, slug }) => [name, slug]));
+
+  for (let hashLength = 6; ; hashLength += 1) {
+    // Page names that differ only in case are one file on a file system that ignores case.
+    const counts = new Map<string, number>();
+    for (const slug of slugs.values()) {
+      counts.set(slug.toLowerCase(), (counts.get(slug.toLowerCase()) || 0) + 1);
+    }
+
+    const conflicts = groups.filter(({ name }) => counts.get(slugs.get(name)!.toLowerCase())! > 1);
+    if (conflicts.length === 0) {
+      return slugs;
+    }
+    for (const { name, slug } of conflicts) {
+      slugs.set(name, `${slug}-${createHash('sha256').update(name).digest('hex').slice(0, hashLength)}`);
+    }
+  }
 }
 
 function inferGroupName(filePath) {
