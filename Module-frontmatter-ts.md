@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "469431f15e65f59ccd0967134b18601859087515"
-compiled_at: "2026-12-26T02:41:43.500Z"
+source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
+compiled_at: "2026-12-26T03:51:43.817Z"
 kind: "module"
 module: "Module frontmatter.ts"
 claim_status: "grounded"
@@ -25,12 +25,13 @@ Generated first-pass page for files grouped under Module frontmatter.ts. This sh
 
 ## Source files
 
-- [src/frontmatter.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/src/frontmatter.ts)
+- [src/frontmatter.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/src/frontmatter.ts)
 
 ## Related tests
 
-- [test/frontmatter.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/frontmatter.test.ts)
-- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/publisher.test.ts)
+- [test/frontmatter.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/frontmatter.test.ts)
+- [test/publisher.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/publisher.test.ts)
+- [test/scanner.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/scanner.test.ts)
 
 ## Related pages
 

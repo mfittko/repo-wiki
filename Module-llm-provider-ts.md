@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "469431f15e65f59ccd0967134b18601859087515"
-compiled_at: "2026-12-26T02:41:43.500Z"
+source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
+compiled_at: "2026-12-26T03:51:43.817Z"
 kind: "module"
 module: "Module llm-provider.ts"
 claim_status: "grounded"
@@ -25,14 +25,14 @@ Generated first-pass page for files grouped under Module llm-provider.ts. This s
 
 ## Source files
 
-- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/src/llm-provider.ts)
+- [src/llm-provider.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/src/llm-provider.ts)
 
 ## Related tests
 
-- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/compiler-eval.test.ts)
-- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/compiler.test.ts)
-- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/llm-provider.test.ts)
-- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/469431f15e65f59ccd0967134b18601859087515/test/wiki-patch.test.ts)
+- [test/compiler-eval.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/compiler-eval.test.ts)
+- [test/compiler.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/compiler.test.ts)
+- [test/llm-provider.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/llm-provider.test.ts)
+- [test/wiki-patch.test.ts](https://github.com/mfittko/repo-wiki/blob/daca89cf67180bc0dd7cf1ff443633849a8918d0/test/wiki-patch.test.ts)
 
 ## Related pages
 

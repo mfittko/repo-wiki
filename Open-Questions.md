@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "469431f15e65f59ccd0967134b18601859087515"
-compiled_at: "2026-12-26T02:41:43.493Z"
+source_commit: "daca89cf67180bc0dd7cf1ff443633849a8918d0"
+compiled_at: "2026-12-26T03:51:43.807Z"
 kind: "open_questions"
 claim_status: "review-needed"
 confidence: "low"
@@ -37,7 +37,7 @@ Documentation cards listed below are secondary evidence and require review. Do n
 - `docs/plans/incremental-mode.md` - claims need validation, stale (230 days old).
 - `docs/plans/karpathy-llm-wiki-alignment.md` - stale (229 days old).
 - `docs/plans/llm-compiler.md` - claims need validation, stale (230 days old).
-- `docs/plans/production-scanner.md` - stale (231 days old).
+- `docs/plans/production-scanner.md` - unvalidated status.
 - `docs/plans/query-and-file-back.md` - stale (196 days old).
 - `docs/plans/search-index.md` - claims need validation, stale (223 days old).
 - `docs/plans/trust-hardening.md` - unvalidated status.
