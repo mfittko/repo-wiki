@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
-compiled_at: "2026-12-26T04:34:58.866Z"
+source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
+compiled_at: "2026-12-26T04:57:49.202Z"
 kind: "module"
 module: "Module cli.ts"
 claim_status: "grounded"
@@ -25,11 +25,11 @@ Generated first-pass page for files grouped under Module cli.ts. This should be 
 
 ## Source files
 
-- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/src/cli.ts)
+- [src/cli.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/src/cli.ts)
 
 ## Related tests
 
-- [test/cli.test.ts](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/test/cli.test.ts)
+- [test/cli.test.ts](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/test/cli.test.ts)
 
 ## Related pages
 

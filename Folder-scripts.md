@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
-compiled_at: "2026-12-26T04:34:58.866Z"
+source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
+compiled_at: "2026-12-26T04:57:49.202Z"
 kind: "module"
 module: "Folder scripts"
 claim_status: "grounded"
@@ -25,8 +25,8 @@ Generated first-pass page for files grouped under Folder scripts. This should be
 
 ## Source files
 
-- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/scripts/attach-review-context.mjs)
-- [scripts/update-changelog.mjs](https://github.com/mfittko/repo-wiki/blob/f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a/scripts/update-changelog.mjs)
+- [scripts/attach-review-context.mjs](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/scripts/attach-review-context.mjs)
+- [scripts/update-changelog.mjs](https://github.com/mfittko/repo-wiki/blob/089529242b82dd0671a80d00d70800ede1cb9d08/scripts/update-changelog.mjs)
 
 ## Related pages
 

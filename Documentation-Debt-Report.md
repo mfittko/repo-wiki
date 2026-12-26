@@ -1,7 +1,7 @@
 ---
 source_repo: "https://github.com/mfittko/repo-wiki"
-source_commit: "f5ccb9b7eac101ea173a12d2b2475e3f96cd0e8a"
-compiled_at: "2026-12-26T04:34:58.863Z"
+source_commit: "089529242b82dd0671a80d00d70800ede1cb9d08"
+compiled_at: "2026-12-26T04:57:49.198Z"
 kind: "documentation_debt_report"
 documentation_authority: "secondary"
 claim_status: "review-needed"
@@ -205,27 +205,27 @@ Repository file and directory references extracted from markdown links and inlin
 | `README.md:209` | `src/config.ts` | ✅ valid | `src/config.ts` |
 | `README.md:213` | `README.md` | ✅ valid | `README.md` |
 | `README.md:231` | `Architecture.md` | ❌ missing | not found |
-| `README.md:292` | `Home.md` | ❌ missing | not found |
-| `README.md:292` | `_Sidebar.md` | ❌ missing | not found |
-| `README.md:292` | `Index.md` | ❌ missing | not found |
-| `README.md:292` | `Log.md` | ❌ missing | not found |
-| `README.md:292` | `Agent-Context-Pack.md` | ❌ missing | not found |
-| `README.md:292` | `Repository-Overview.md` | ❌ missing | not found |
-| `README.md:292` | `Architecture.md` | ❌ missing | not found |
-| `README.md:292` | `Build-Test-and-Run.md` | ❌ missing | not found |
-| `README.md:292` | `Open-Questions.md` | ❌ missing | not found |
-| `README.md:294` | `graph.json` | ❌ missing | not found |
-| `README.md:305` | `.repo-wiki-manifest.json` | ❌ missing | not found |
-| `README.md:312` | `_config.yml` | ❌ missing | not found |
-| `README.md:312` | `_layouts/repo-wiki.html` | ❌ missing | not found |
-| `README.md:312` | `_includes/wiki_nav.html` | ❌ missing | not found |
-| `README.md:312` | `index.md` | ❌ missing | not found |
-| `README.md:312` | `Home.md` | ❌ missing | not found |
-| `README.md:312` | `Navigation.md` | ❌ missing | not found |
-| `README.md:312` | `_Sidebar.md` | ❌ missing | not found |
-| `README.md:334` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
-| `README.md:379` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
-| `README.md:379` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
+| `README.md:296` | `Home.md` | ❌ missing | not found |
+| `README.md:296` | `_Sidebar.md` | ❌ missing | not found |
+| `README.md:296` | `Index.md` | ❌ missing | not found |
+| `README.md:296` | `Log.md` | ❌ missing | not found |
+| `README.md:296` | `Agent-Context-Pack.md` | ❌ missing | not found |
+| `README.md:296` | `Repository-Overview.md` | ❌ missing | not found |
+| `README.md:296` | `Architecture.md` | ❌ missing | not found |
+| `README.md:296` | `Build-Test-and-Run.md` | ❌ missing | not found |
+| `README.md:296` | `Open-Questions.md` | ❌ missing | not found |
+| `README.md:298` | `graph.json` | ❌ missing | not found |
+| `README.md:309` | `.repo-wiki-manifest.json` | ❌ missing | not found |
+| `README.md:316` | `_config.yml` | ❌ missing | not found |
+| `README.md:316` | `_layouts/repo-wiki.html` | ❌ missing | not found |
+| `README.md:316` | `_includes/wiki_nav.html` | ❌ missing | not found |
+| `README.md:316` | `index.md` | ❌ missing | not found |
+| `README.md:316` | `Home.md` | ❌ missing | not found |
+| `README.md:316` | `Navigation.md` | ❌ missing | not found |
+| `README.md:316` | `_Sidebar.md` | ❌ missing | not found |
+| `README.md:338` | `.github/workflows/wiki.yml` | ✅ valid | `.github/workflows/wiki.yml` |
+| `README.md:383` | `docs/PLAN.md` | ✅ valid | `docs/PLAN.md` |
+| `README.md:383` | `docs/plans/wiki-graph.md` | ✅ valid | `docs/plans/wiki-graph.md` |
 
 ## Environment variable validation
 
@@ -378,24 +378,24 @@ Conservative ADR detection uses deterministic path hints (`ADR/**`, `docs/adr/**
 - `README.md:167` references `src/a-b` (missing).
 - `README.md:167` references `src/a_b` (missing).
 - `README.md:231` references `Architecture.md` (missing).
-- `README.md:292` references `Home.md` (missing).
-- `README.md:292` references `_Sidebar.md` (missing).
-- `README.md:292` references `Index.md` (missing).
-- `README.md:292` references `Log.md` (missing).
-- `README.md:292` references `Agent-Context-Pack.md` (missing).
-- `README.md:292` references `Repository-Overview.md` (missing).
-- `README.md:292` references `Architecture.md` (missing).
-- `README.md:292` references `Build-Test-and-Run.md` (missing).
-- `README.md:292` references `Open-Questions.md` (missing).
-- `README.md:294` references `graph.json` (missing).
-- `README.md:305` references `.repo-wiki-manifest.json` (missing).
-- `README.md:312` references `_config.yml` (missing).
-- `README.md:312` references `_layouts/repo-wiki.html` (missing).
-- `README.md:312` references `_includes/wiki_nav.html` (missing).
-- `README.md:312` references `index.md` (missing).
-- `README.md:312` references `Home.md` (missing).
-- `README.md:312` references `Navigation.md` (missing).
-- `README.md:312` references `_Sidebar.md` (missing).
+- `README.md:296` references `Home.md` (missing).
+- `README.md:296` references `_Sidebar.md` (missing).
+- `README.md:296` references `Index.md` (missing).
+- `README.md:296` references `Log.md` (missing).
+- `README.md:296` references `Agent-Context-Pack.md` (missing).
+- `README.md:296` references `Repository-Overview.md` (missing).
+- `README.md:296` references `Architecture.md` (missing).
+- `README.md:296` references `Build-Test-and-Run.md` (missing).
+- `README.md:296` references `Open-Questions.md` (missing).
+- `README.md:298` references `graph.json` (missing).
+- `README.md:309` references `.repo-wiki-manifest.json` (missing).
+- `README.md:316` references `_config.yml` (missing).
+- `README.md:316` references `_layouts/repo-wiki.html` (missing).
+- `README.md:316` references `_includes/wiki_nav.html` (missing).
+- `README.md:316` references `index.md` (missing).
+- `README.md:316` references `Home.md` (missing).
+- `README.md:316` references `Navigation.md` (missing).
+- `README.md:316` references `_Sidebar.md` (missing).
 
 ### ADR-specific
 
