@@ -283,6 +283,86 @@ pub mod api { pub struct Request; pub enum Response { Ok } }
   assert.ok(!exported.some((entry) => entry.name === 'Response'));
 });
 
+for (const literal of [`'"'`, `b'"'`, String.raw`'\"'`, String.raw`'\''`, String.raw`'\\'`, String.raw`'\u{2764}'`, `'{'`, `'🦀'`]) {
+  test(`Rust extractor reads the code after the character literal ${literal}`, () => {
+    // The second literal opens a string if the extractor misses the end of the first literal.
+    const source = `
+fn first(value: &'static str) -> bool { [${literal},'"'].contains(value) }
+    use log::info;
+mod between;
+struct Pair<'a, 'b>(&'a str, &'b str);
+const TEXT: &str = "
+mod fake;
+use fake::Item;
+";
+    pub fn last() {}
+`;
+
+    assert.deepEqual(extractImports(source, 'Rust'), ['log::info']);
+    assert.deepEqual(extractSymbols(source, 'Rust'), ['Pair', 'TEXT', 'between', 'first', 'last']);
+  });
+}
+
+test('Rust extractor accepts qualifiers and complete identifiers in item declarations', () => {
+  const source = `
+pub const fn constant() {}
+pub const unsafe fn constant_unsafe() {}
+pub unsafe extern "C" fn external() {}
+pub extern "C" fn safe_external() {}
+pub async unsafe fn asynchronous() {}
+pub unsafe trait Marker {}
+pub static mut COUNTER: usize = 0;
+pub const _: () = ();
+pub const _HIDDEN: usize = 1;
+pub fn größe() {}
+pub fn r#match() {}
+unsafe impl Send for X {}
+unsafe impl<T> Sync for Y<T> {}
+`;
+
+  assert.deepEqual(extractExportedSymbols(source, 'Rust'), [
+    { name: '_HIDDEN', kind: 'const' },
+    { name: 'asynchronous', kind: 'fn' },
+    { name: 'constant', kind: 'fn' },
+    { name: 'constant_unsafe', kind: 'fn' },
+    { name: 'COUNTER', kind: 'static' },
+    { name: 'external', kind: 'fn' },
+    { name: 'größe', kind: 'fn' },
+    { name: 'Marker', kind: 'trait' },
+    { name: 'r#match', kind: 'fn' },
+    { name: 'safe_external', kind: 'fn' }
+  ]);
+  assert.deepEqual(extractSymbols(source, 'Rust'), [
+    'COUNTER',
+    'Marker',
+    '_HIDDEN',
+    'asynchronous',
+    'constant',
+    'constant_unsafe',
+    'external',
+    'größe',
+    'impl Send for X',
+    'impl Sync for Y<T>',
+    'r#match',
+    'safe_external'
+  ]);
+});
+
+test('Rust extractor keeps imports complete with raw or Unicode aliases and a leading :: before a group', () => {
+  const source = `
+mod args;
+pub use serde as r#type;
+pub use serde::{Serialize as größe};
+use ::{args::Other};
+`;
+
+  assert.deepEqual(extractImports(source, 'Rust'), ['::args::Other', 'serde', 'serde::Serialize']);
+  assert.deepEqual(extractExportedSymbols(source, 'Rust'), [
+    { name: 'größe', kind: 're-export' },
+    { name: 'r#type', kind: 're-export' }
+  ]);
+});
+
 test('scanRepository produces Rust source cards with import and item metadata', async () => {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'repo-wiki-rust-test-'));
 
