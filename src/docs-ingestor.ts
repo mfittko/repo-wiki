@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { cleanDocumentedPathTarget, hasParentDirectorySegment, isGeneratedOutputReference, normalizeRoutePath } from './docs-validation.js';
+import { runGit } from './utils/git.js';
 
 const DOC_EXTENSIONS = ['.md', '.mdx', '.markdown'];
 const ROUTE_PATH_PART_PATTERN = "[A-Za-z0-9._~:@!$&'()*+,;=%\\-[\\]{}]+";
@@ -86,6 +87,19 @@ export function extractCiCommands(content: string): string[] {
 }
 
 export function extractCiCommandSources(content: string): CiWorkflowCommandSource[] {
+  return parseCiCommands(content).filter((entry) => !hasWorkflowExpression(entry.command));
+}
+
+/** Commands with a workflow expression. Their final text is only known when the workflow runs. */
+export function extractSkippedCiCommands(content: string): CiWorkflowCommandSource[] {
+  return parseCiCommands(content).filter((entry) => hasWorkflowExpression(entry.command));
+}
+
+function hasWorkflowExpression(command: string) {
+  return command.includes('${{');
+}
+
+function parseCiCommands(content: string): CiWorkflowCommandSource[] {
   const commands: CiWorkflowCommandSource[] = [];
   const seen = new Set<string>();
   const lines = content.split('\n');
@@ -299,8 +313,19 @@ export function isDocumentationFile(filePath, config) {
   return (docs.include || []).some((pattern) => globLikeMatch(filePath, pattern));
 }
 
+async function getLastCommitDate(repoPath: string, filePath: string): Promise<Date | null> {
+  try {
+    const { stdout } = await runGit(['--literal-pathspecs', 'log', '-1', '--no-show-signature', '--format=%cI', '--', filePath], { cwd: repoPath });
+    return stdout ? new Date(stdout) : null;
+  } catch {
+    // No Git repository, or a repository without commits.
+    return null;
+  }
+}
+
 export async function createDocumentationCard({ file, content, config, repoPath }) {
-  const stats = await fs.stat(path.join(repoPath, file.relative));
+  const modifiedAt = await getLastCommitDate(repoPath, file.relative)
+    ?? (await fs.stat(path.join(repoPath, file.relative))).mtime;
   const headings = extractHeadings(content);
   const links = extractMarkdownLinks(content);
   const codeBlocks = extractCodeBlocks(content);
@@ -308,7 +333,7 @@ export async function createDocumentationCard({ file, content, config, repoPath 
   const claims = extractDocumentationClaims(content);
   const validation = validateDocClaims({ claims, content, filePath: file.relative });
   const adr = detectAdrMetadata(file.relative, content);
-  const ageDays = Math.floor((Date.now() - stats.mtimeMs) / 86_400_000);
+  const ageDays = Math.floor((Date.now() - modifiedAt.getTime()) / 86_400_000);
   const staleAfterDays = config.documentation?.stale_after_days ?? 180;
   const stale = ageDays > staleAfterDays || /\b(deprecated|obsolete|archived|outdated|legacy only)\b/i.test(content);
 
@@ -316,7 +341,7 @@ export async function createDocumentationCard({ file, content, config, repoPath 
     kind: 'documentation_card',
     path: file.relative,
     authority: config.documentation?.authority || 'secondary',
-    modified_at: stats.mtime.toISOString(),
+    modified_at: modifiedAt.toISOString(),
     age_days: ageDays,
     stale_after_days: staleAfterDays,
     stale,
@@ -429,6 +454,7 @@ export function extractDocumentationClaims(content) {
 
 export function validateDocClaims({ claims, content, filePath }) {
   const validated = [];
+  // No current rule fills this list. The linter and the compiler still read it.
   const contradictions = [];
   const commands = [];
   const envVars = [];
@@ -450,9 +476,7 @@ export function validateDocClaims({ claims, content, filePath }) {
   }
 
   for (const claim of claims) {
-    if (/deprecated|obsolete|no longer|removed/i.test(claim.text)) {
-      contradictions.push({ ...claim, status: 'needs-review', reason: 'documentation contains deprecation or removal language' });
-    } else if (/run|command|npm|pnpm|yarn|make|docker|env|config|route|api|test/i.test(claim.text)) {
+    if (/run|command|npm|pnpm|yarn|make|docker|env|config|route|api|test/i.test(claim.text)) {
       validated.push({ ...claim, status: 'needs-code-validation', reason: 'claim is operational and should be checked against code/config' });
     }
   }
@@ -575,7 +599,9 @@ function extractWorkflowCommandValue(value: string, lines: string[], lineIndex: 
 
 function extractWorkflowCommandParts(command: string, line: number, endLine?: number): CiWorkflowCommandSource[] {
   const unquoted = command.trim().replace(/^["']|["']$/g, '');
-  if (!unquoted || unquoted.includes('${{')) return [];
+  if (!unquoted) return [];
+  // An expression can contain `||` or `&&`, so the command stays in one part. A shell comment is no command.
+  if (hasWorkflowExpression(unquoted)) return unquoted.startsWith('#') ? [] : [{ command: unquoted, line }];
   return splitShellCommand(unquoted, false)
     .filter((part) => !isShellReservedCommand(part))
     .map((part) => ({

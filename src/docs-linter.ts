@@ -2,7 +2,7 @@ import path from 'node:path';
 import { promises as fs } from 'node:fs';
 import { loadConfig } from './config.js';
 import { buildRouteSurfaceIndex, cleanDocumentedPathTarget, collectKnownEnvironmentVariables, dedupeRouteValidationFindings, resolveDocumentedPathOnDisk, validateRouteClaims } from './docs-validation.js';
-import { classifyDocumentedCommands, extractCiCommands, extractRouteClaims, mergePackageScripts } from './docs-ingestor.js';
+import { classifyDocumentedCommands, extractCiCommands, extractRouteClaims, extractSkippedCiCommands, mergePackageScripts } from './docs-ingestor.js';
 
 export async function lintDocs({ scanDir, repoPath = '.' }) {
   const manifest = JSON.parse(await fs.readFile(path.join(scanDir, 'manifest.json'), 'utf8'));
@@ -29,7 +29,7 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
   const workflowsDir = path.join(repoRoot, '.github', 'workflows');
   let workflowFiles: string[] = [];
   try {
-    workflowFiles = await fs.readdir(workflowsDir);
+    workflowFiles = (await fs.readdir(workflowsDir)).sort();
   } catch {
     // No .github/workflows directory — acceptable
   }
@@ -38,6 +38,15 @@ export async function lintDocs({ scanDir, repoPath = '.' }) {
       try {
         const content = await fs.readFile(path.join(workflowsDir, wf), 'utf8');
         for (const command of extractCiCommands(content)) ciCommands.add(command);
+        if (strictness === 'off') continue;
+        for (const skipped of extractSkippedCiCommands(content)) {
+          // Always a warning: strictness `strict` must not stop a run for a command that nobody can check.
+          issues.push({
+            level: 'warning',
+            code: 'skipped-ci-command',
+            message: `.github/workflows/${wf}:${skipped.line} has a CI command with a workflow expression. The command was skipped.`
+          });
+        }
       } catch {
         // Skip only the unreadable workflow; other workflows can still validate commands.
       }

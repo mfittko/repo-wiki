@@ -177,9 +177,11 @@ The default documentation config is loaded from `src/config.ts` and includes:
 - `documentation.ingest=true`
 - `authority="secondary"`
 - include patterns for `README.md`, `docs/**/*.md`, `ADR/**/*.md`, and `.github/**/*.md`
-- default lint behavior for stale docs, contradicted docs, broken file references, unvalidated env vars, and unvalidated route claims
+- default lint behavior for stale docs, broken file references, unvalidated env vars, and unvalidated route claims
 
-`repo-wiki lint-docs` validates documented package scripts/commands, checks relative links and referenced repo paths, and compares route/API claims against scanner-extracted route surfaces when available.
+`repo-wiki lint-docs` validates documented package scripts/commands, checks relative links and referenced repo paths, and compares route/API claims against scanner-extracted route surfaces when available. It gives a `skipped-ci-command` warning for each CI command that contains a workflow expression such as `${{ matrix.task.command }}`.
+
+The age of a document comes from the last Git commit of the file. If Git returns no commit for the file, the age comes from the file time. A shallow clone knows only its newest commits, so an older document gets the age of the oldest commit in the clone.
 
 ## Deterministic and LLM compilation
 
