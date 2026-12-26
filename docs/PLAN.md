@@ -69,7 +69,7 @@ Karpathy's pattern has three layers and three operations. `repo-wiki` maps them 
 |---|---|
 | Ingest | `scan -> plan -> lint-docs -> compile -> lint`, producing source cards, doc cards, page plans, and generated wiki pages. |
 | Query | Shipped local `repo-wiki search`, `query`, `path`, and `explain` surfaces read the wiki/graph first, then expose evidence references for source verification. Durable file-back remains planned. |
-| Lint | `lint-docs`, `lint`, and future wiki-health checks detect contradictions, stale claims, orphan pages, missing cross-references, undocumented concepts, and unsafe content. |
+| Lint | `lint-docs`, `lint`, and future wiki-health checks detect stale claims, orphan pages, missing cross-references, undocumented concepts, and unsafe content. Contradiction detection is planned for the future wiki-health checks. |
 
 ### Design implications
 
@@ -588,7 +588,8 @@ Documentation lint gates:
 | Gate | Default | Purpose |
 |---|---:|---|
 | stale documentation | warning | Surface likely old docs without blocking early adoption. |
-| contradicted documentation | error | Block docs that contain strong contradiction signals when configured. |
+| contradicted documentation | no finding | Reserved. No current rule marks a document as contradicted. |
+| skipped CI commands | warning | Show CI command lines with a workflow expression, which `lint-docs` does not check. |
 | broken relative links | warning | Detect doc rot. |
 | unvalidated operational claims | warning | Prevent unchecked commands/API claims from becoming authoritative. |
 | secret-like content | error | Prevent sensitive values from reaching generated artifacts. |

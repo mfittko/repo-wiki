@@ -12,10 +12,12 @@ import {
   extractDocumentedFilePaths,
   extractJustfileTargetSources,
   extractRouteClaims,
+  extractSkippedCiCommands,
   extractTaskfileTargetSources
 } from '../src/docs-ingestor.js';
 import { compileWiki } from '../src/compiler.js';
 import { candidateRepoPaths, normalizeRoutePath } from '../src/docs-validation.js';
+import { runGit } from '../src/utils/git.js';
 
 test('documentation ingestion produces documentation cards and lint issues', async () => {
   const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-docs-'));
@@ -703,6 +705,154 @@ test('lintDocs applies documentation validation strictness levels predictably', 
       assert.equal(lint.summary.strictness, strictness);
       assert.equal(lint.summary.errors, expected.errors);
       assert.equal(lint.summary.warnings, expected.warnings);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('lintDocs reports no error for prose with deprecation or removal words', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-doc-wording-'));
+  try {
+    await writeFile(path.join(dir, 'README.md'), [
+      '# Demo',
+      'The old parser is deprecated.',
+      'The first format is obsolete.',
+      'The legacy adapter was removed.',
+      'The test command no longer needs a flag.'
+    ].join('\n\n'), 'utf8');
+
+    const scanDir = path.join(dir, '.llmwiki', 'run');
+    const scan = await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: scanDir });
+    const card = scan.manifest.documentation.files[0];
+    assert.equal(card.claims.length, 4);
+    assert.deepEqual(card.validation.contradictions, []);
+    assert.deepEqual(card.validation.validated.map((claim) => claim.text), ['The test command no longer needs a flag.']);
+
+    const lint = await lintDocs({ scanDir, repoPath: dir });
+    assert.equal(lint.summary.errors, 0);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository takes the document age from the last commit and uses the file time without one', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-doc-age-'));
+  try {
+    const day = 86_400_000;
+    const commitDate = new Date(Math.floor((Date.now() - 400 * day) / 1000) * 1000);
+    const fileDate = new Date(Date.now() - 10 * day);
+    await mkdir(path.join(dir, 'docs'));
+    await writeFile(path.join(dir, 'docs', 'committed.md'), '# Committed\n', 'utf8');
+    await runGit(['init'], { cwd: dir });
+    await runGit(['config', 'user.name', 'Repo Wiki'], { cwd: dir });
+    await runGit(['config', 'user.email', 'repo-wiki@example.com'], { cwd: dir });
+    await runGit(['add', '.'], { cwd: dir });
+    await runGit(['commit', '-m', 'docs'], { cwd: dir, env: { ...process.env, GIT_COMMITTER_DATE: commitDate.toISOString() } });
+    await writeFile(path.join(dir, 'docs', 'untracked.md'), '# Untracked\n', 'utf8');
+    await utimes(path.join(dir, 'docs', 'untracked.md'), fileDate, fileDate);
+
+    const scan = await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: path.join(dir, '.llmwiki', 'run') });
+    const docs = scan.manifest.documentation.files;
+    const committed = docs.find((doc) => doc.path === 'docs/committed.md');
+    const untracked = docs.find((doc) => doc.path === 'docs/untracked.md');
+    assert.equal(committed.modified_at, commitDate.toISOString());
+    assert.equal(committed.age_days, 400);
+    assert.equal(committed.stale, true);
+    assert.equal(untracked.age_days, 10);
+    assert.equal(untracked.stale, false);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('scanRepository completes when the last commit of a document has a malformed committer date', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-doc-bad-date-'));
+  try {
+    const fileDate = new Date('2024-01-02T03:04:05.000Z');
+    await writeFile(path.join(dir, 'README.md'), '# Demo\n', 'utf8');
+    await utimes(path.join(dir, 'README.md'), fileDate, fileDate);
+    await runGit(['init'], { cwd: dir });
+    await runGit(['add', 'README.md'], { cwd: dir });
+    const { stdout: tree } = await runGit(['write-tree'], { cwd: dir });
+    const cases = [
+      { committed: '1700000000 +051800', expected: '2023-11-14T22:13:20.000Z' },
+      // This commit time is outside the JavaScript date range, so the file time applies.
+      { committed: '9999999999999 +0000', expected: fileDate.toISOString() }
+    ];
+    for (const { committed, expected } of cases) {
+      const commitFile = path.join(dir, '.git', 'malformed-commit');
+      await writeFile(commitFile, `tree ${tree}\nauthor A <a@example.com> 1700000000 +0000\ncommitter A <a@example.com> ${committed}\n\ndocs\n`, 'utf8');
+      const { stdout: commit } = await runGit(['hash-object', '-t', 'commit', '-w', '--literally', commitFile], { cwd: dir });
+      await runGit(['update-ref', 'HEAD', commit], { cwd: dir });
+
+      const scan = await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: path.join(dir, '.llmwiki', 'run') });
+      assert.equal(scan.manifest.documentation.files[0].modified_at, expected, committed);
+    }
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('CI commands are found in a workflow file with CRLF line endings', () => {
+  const yaml = ['steps:', '  - run: npm test', '  - run: |', '      npm run build', '      npm run ${{ matrix.task }}', ''].join('\r\n');
+  assert.deepEqual(extractCiCommands(yaml), ['npm test', 'npm run build']);
+  assert.deepEqual(extractSkippedCiCommands(yaml), [{ command: 'npm run ${{ matrix.task }}', line: 5 }]);
+});
+
+test('extractSkippedCiCommands returns each command line with a workflow expression', () => {
+  const block = ['npm ci && npm run ${{ matrix.a }}', '# ${{ matrix.b }}', 'npm run \\', '  ${{ matrix.c }}', 'npm test'];
+  const yaml = ['steps:', '  - run: |', ...block.map((line) => `      ${line}`), '  - run: "${{ matrix.d }}"', ''].join('\n');
+  assert.deepEqual(extractSkippedCiCommands(yaml), [
+    { command: 'npm ci && npm run ${{ matrix.a }}', line: 3 },
+    { command: 'npm run ${{ matrix.c }}', line: 5 },
+    { command: '${{ matrix.d }}', line: 8 }
+  ]);
+  assert.deepEqual(extractCiCommands(yaml), ['npm test']);
+});
+
+test('extractCiCommandSources joins continuation lines with one space', () => {
+  const yaml = ['steps:', '  - run: |', '      npm run build \\', '', '        --if-present \\', '        && npm test', ''].join('\n');
+  assert.deepEqual(extractCiCommandSources(yaml), [
+    { command: 'npm run build --if-present', line: 3, end_line: 6 },
+    { command: 'npm test', line: 3, end_line: 6 }
+  ]);
+});
+
+test('lintDocs warns about a CI command with a workflow expression at every strictness except off', async () => {
+  const dir = await mkdtemp(path.join(os.tmpdir(), 'repo-wiki-ci-skipped-'));
+  try {
+    await mkdir(path.join(dir, '.llmwiki'), { recursive: true });
+    await mkdir(path.join(dir, '.github', 'workflows'), { recursive: true });
+    await writeFile(path.join(dir, 'README.md'), '# Demo\n', 'utf8');
+    await writeFile(path.join(dir, '.github', 'workflows', 'ci.yml'), [
+      'jobs:',
+      '  test:',
+      '    steps:',
+      '      - run: npm ci',
+      '      - run: |',
+      '          # The command comes from ${{ matrix.task.name }}',
+      '          ${{ matrix.task.command }}',
+      '          if [ "${{ github.ref }}" = "refs/heads/main" ]; then',
+      '            npm ci',
+      '          fi',
+      ''
+    ].join('\n'), 'utf8');
+    const scanDir = path.join(dir, '.llmwiki', 'run');
+    const scan = await scanRepository({ mode: 'bootstrap', repoPath: dir, outDir: scanDir });
+    assert.deepEqual(scan.manifest.analysis.ci_workflow_commands, ['npm ci']);
+
+    for (const strictness of ['strict', 'standard', 'lenient', 'off']) {
+      await writeFile(path.join(dir, '.llmwiki', 'config.json'), JSON.stringify({
+        documentation: { validation_strictness: strictness }
+      }), 'utf8');
+      const lint = await lintDocs({ scanDir, repoPath: dir });
+      assert.equal(lint.summary.errors, 0);
+      assert.deepEqual(lint.issues, strictness === 'off' ? [] : [7, 8].map((line) => ({
+        level: 'warning',
+        code: 'skipped-ci-command',
+        message: `.github/workflows/ci.yml:${line} contains a workflow expression. The commands on this line were not checked.`
+      })));
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
