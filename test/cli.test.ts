@@ -174,7 +174,7 @@ test('CLI publish and run --publish stop on an unknown target before a write', a
         await assertStops([...command, '--target', target], new RegExp(`Unknown --target: ${target}\\. Expected one of: github-wiki, github-pages\\.`));
       }
     }
-    for (const target of ['pages', false]) {
+    for (const target of ['pages', false, null]) {
       await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish: { target } }), 'utf8');
       for (const command of commands) {
         await assertStops(command, new RegExp(`Unknown publish\\.target in \\.llmwiki/config\\.json: ${target}\\. Expected one of: github-wiki, github-pages\\.`));
