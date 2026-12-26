@@ -141,6 +141,12 @@ test('CLI publish reads target-specific defaults from config', async () => {
     assert.equal(summary.branch, 'site');
     assert.equal(summary.path, 'docs');
     assert.equal(summary.frontmatterPolicy, 'preserve');
+
+    for (const config of [{}, { publish: {} }]) {
+      await writeFile(path.join(configDir, 'config.json'), JSON.stringify(config), 'utf8');
+      const { stdout } = await captureCli(['publish', '--wiki', wikiDir, '--dry-run'], tempDir);
+      assert.equal(JSON.parse(stdout).target, 'github-wiki');
+    }
   } finally {
     await rm(tempDir, { recursive: true, force: true });
   }
@@ -174,8 +180,15 @@ test('CLI publish and run --publish stop on an unknown target before a write', a
         await assertStops([...command, '--target', target], new RegExp(`Unknown --target: ${target}\\. Expected one of: github-wiki, github-pages\\.`));
       }
     }
-    for (const target of ['pages', false, null]) {
-      await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish: { target } }), 'utf8');
+    const configs: [publish: unknown, target: string][] = [
+      [{ target: 'pages' }, 'pages'],
+      [{ target: false }, 'false'],
+      [{ target: null }, 'null'],
+      ['github-pages', 'undefined'],
+      [null, 'undefined']
+    ];
+    for (const [publish, target] of configs) {
+      await writeFile(path.join(tempDir, '.llmwiki', 'config.json'), JSON.stringify({ publish }), 'utf8');
       for (const command of commands) {
         await assertStops(command, new RegExp(`Unknown publish\\.target in \\.llmwiki/config\\.json: ${target}\\. Expected one of: github-wiki, github-pages\\.`));
       }

@@ -103,7 +103,7 @@ function getStringOption(options: ParsedOptions, key: string) {
   return typeof value === 'string' ? value : undefined;
 }
 
-function getPublishTargetOption(options: ParsedOptions, configuredTarget = 'github-wiki'): PublishTarget {
+function getPublishTargetOption(options: ParsedOptions, configuredTarget: string | undefined): PublishTarget {
   const option = getStringOption(options, 'target');
   const value = option ?? configuredTarget;
   if (isPublishTarget(value)) {
