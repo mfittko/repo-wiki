@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - keep Rust crates and the npm packages test and sqlite in the graph.
 - do not block the wiki on ordinary wording.
 - read Rust character literals, aliases and names correctly.
+- keep nested Rust code out of the top-level lists.
 
 ## [0.2.6] - 2026-06-14
 
