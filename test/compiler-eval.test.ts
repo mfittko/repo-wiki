@@ -213,7 +213,7 @@ test('compiler e2e fixture basic-node-service keeps source-grounded outputs acro
 
     assert.equal(modulePage.frontmatter.kind, 'module', `${fixtureName}/${apiModule!.slug}.md: unexpected kind`);
     assert.equal(modulePage.frontmatter.claim_status, 'grounded', `${fixtureName}/${apiModule!.slug}.md: unexpected claim_status`);
-    assert.equal(modulePage.frontmatter.confidence, 'high', `${fixtureName}/${apiModule!.slug}.md: unexpected confidence`);
+    assert.equal(modulePage.frontmatter.confidence, 'medium', `${fixtureName}/${apiModule!.slug}.md: unexpected confidence`);
     const moduleSourcePaths = frontmatterSourcePaths(modulePage.frontmatter);
     assert.ok(moduleSourcePaths.includes('services/api/server.js'), `${fixtureName}/${apiModule!.slug}.md: missing server source path`);
     assert.ok(moduleSourcePaths.includes('services/api/routes.js'), `${fixtureName}/${apiModule!.slug}.md: missing routes source path`);

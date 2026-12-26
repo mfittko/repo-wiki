@@ -227,8 +227,132 @@ test('compileWiki falls back cleanly when richer analysis is absent', async () =
 
     assert.match(buildPage, /No package scripts were extracted/);
     assert.match(dependencyPage, /Source file \| Imports/);
-    assert.match(configPage, /No explicit environment variable names were extracted/);
-    assert.match(testingPage, /The compiler will add direct test-to-source mappings/);
+    assert.match(configPage, /No environment variable names detected\./);
+    assert.match(testingPage, /No test files detected\./);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+});
+
+async function readPages(wikiDir: string) {
+  const names = (await fs.readdir(wikiDir)).filter((name) => name.endsWith('.md'));
+  return new Map(await Promise.all(names.map(async (name) => [name, await fs.readFile(path.join(wikiDir, name), 'utf8')] as const)));
+}
+
+function assertNoTextAboutTheTool(pages: Map<string, string>) {
+  for (const [name, content] of pages) {
+    assert.doesNotMatch(content, /compiler|sketch scanner|first-pass|next refinement|bootstrap gaps|not implemented|placeholder|publish/i, name);
+  }
+}
+
+const FACT_PAGES = ['Build-Test-and-Run.md', 'Testing-Strategy.md', 'Dependency-Map.md', 'Configuration-and-Environment.md', 'API-HTTP-Routes.md'];
+
+function pagesWithHighConfidence(pages: Map<string, string>) {
+  return [...pages].filter(([, content]) => /^confidence: "high"$/m.test(content)).map(([name]) => name).sort();
+}
+
+/** A scan result with a route file, a data file and a module, and without an extracted fact. */
+function createManifestWithoutFacts() {
+  return {
+    remote: 'https://github.com/example/shop.git',
+    commit: 'abc123',
+    mode: 'bootstrap',
+    totals: { languages: { JavaScript: 1, SQL: 1 }, categories: { source: 1, data: 1 }, runtime_hints: { 'http-route': 1 } },
+    files: [
+      { path: 'src/orders/routes.js', category: 'source', language: 'JavaScript', runtime_hints: ['http-route'], reasons: ['api-surface'] },
+      { path: 'db/orders.sql', category: 'data', language: 'SQL', runtime_hints: [], reasons: ['data'] }
+    ] as any[],
+    analysis: {} as any
+  };
+}
+
+async function compileManifest(manifest: ReturnType<typeof createManifestWithoutFacts>) {
+  const orders = { slug: 'Module-orders', name: 'Module orders', files: ['src/orders/routes.js'], categories: {}, languages: {}, runtime_hints: {}, important_reasons: [] };
+  const { dir, scanDir, wikiDir, planFile } = await writeFixture({ manifest, plan: { ...createPlan(), modules: [orders] } });
+  try {
+    await compileWiki({ scanDir, planFile, wikiDir });
+    return await readPages(wikiDir);
+  } finally {
+    await fs.rm(dir, { recursive: true, force: true });
+  }
+}
+
+test('compileWiki uses medium confidence and the "detected" texts when the scan found no facts', async () => {
+  const pages = await compileManifest(createManifestWithoutFacts());
+
+  for (const name of [...FACT_PAGES, 'Module-orders.md', 'Data-Model-and-Migrations.md']) {
+    assert.match(pages.get(name)!, /^confidence: "medium"$/m, name);
+  }
+  assert.match(pages.get('Testing-Strategy.md')!, /No test files detected\./);
+  assert.match(pages.get('Configuration-and-Environment.md')!, /No environment variable names detected\./);
+  assert.match(pages.get('API-HTTP-Routes.md')!, /No route definitions detected\.[\s\S]*## Detected route-related files\n\n- \[src\/orders\/routes\.js\]/);
+  assert.match(pages.get('Module-orders.md')!, /- Runtime hints: none detected\n- Reasons: none detected\n/);
+  assertNoTextAboutTheTool(pages);
+});
+
+for (const [fact, page, addFact] of [
+  ['a package script', 'Build-Test-and-Run.md', ({ analysis }) => { analysis.package_scripts = [{ path: 'package.json', scripts: { test: 'node --test' } }]; }],
+  ['a CI command with a source', 'Build-Test-and-Run.md', ({ analysis }) => { analysis.ci_workflow_command_sources = [{ path: '.github/workflows/ci.yml', command: 'npm ci', line: 1 }]; }],
+  ['a CI command without a source', 'Build-Test-and-Run.md', ({ analysis }) => { analysis.ci_workflow_commands = ['npm ci']; }],
+  ['a test mapping', 'Testing-Strategy.md', ({ analysis }) => { analysis.test_to_source = { mappings: [{ test: 'test/orders.js', sources: ['src/orders/routes.js'], heuristics: ['import'] }] }; }],
+  ['a dependency edge', 'Dependency-Map.md', ({ analysis }) => { analysis.dependency_graph = { edges: [{ from: 'src/orders/routes.js', to: 'package:express', specifier: 'express' }] }; }],
+  ['an import without a dependency edge', 'Dependency-Map.md', ({ files }) => { files[0].imports = ['express']; }],
+  ['a variable name', 'Configuration-and-Environment.md', ({ files }) => { files[0].environment_variables = ['ORDER_LIMIT']; }],
+  ['a route', 'API-HTTP-Routes.md', ({ files }) => { files[0].route_surfaces = [{ framework: 'express', target: 'app', methods: ['GET'], path: '/orders', handler: 'list' }]; }]
+] as Array<[string, string, (manifest: ReturnType<typeof createManifestWithoutFacts>) => void]>) {
+  test(`compileWiki uses high confidence only for ${page} when the only fact is ${fact}`, async () => {
+    const manifest = createManifestWithoutFacts();
+    addFact(manifest);
+    assert.deepEqual(pagesWithHighConfidence(await compileManifest(manifest)), [page]);
+  });
+}
+
+test('compileWiki keeps medium confidence on pages that list only test files, package manifests, CI files and configuration files', async () => {
+  const manifest = createManifestWithoutFacts();
+  manifest.files.push(
+    { path: 'test/orders.js', category: 'test', language: 'JavaScript' },
+    { path: 'package.json', category: 'config', language: 'JSON' },
+    { path: '.github/workflows/ci.yml', category: 'ci', language: 'YAML' },
+    { path: 'config/shop.json', category: 'config', language: 'JSON' }
+  );
+  const pages = await compileManifest(manifest);
+
+  assert.match(pages.get('Testing-Strategy.md')!, /- \[test\/orders\.js\]/);
+  assert.deepEqual(pagesWithHighConfidence(pages), []);
+});
+
+test('the wiki of a scanned repository has no text about the tool, high confidence only on pages with facts, and no lint error', async () => {
+  const { dir, repo, scanDir, wikiDir, compile } = await makeSourceRepo(['orders']);
+
+  try {
+    for (const [file, content] of Object.entries({
+      'package.json': '{ "name": "shop", "scripts": { "test": "node --test" } }\n',
+      '.github/workflows/ci.yml': 'on: push\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm ci\n',
+      'README.md': '# Shop\n\nRun `npm test` to test the shop.\n',
+      'migrations/001_orders.sql': 'CREATE TABLE orders (id INTEGER);\n',
+      'src/orders/server.ts': "import express from 'express';\nimport { name } from './index.js';\nconst app = express();\napp.get('/orders', (_req, res) => res.send(name + process.env.ORDER_LIMIT));\n",
+      'test/server.test.ts': "import '../src/orders/server.js';\n"
+    })) {
+      await fs.mkdir(path.dirname(path.join(repo, file)), { recursive: true });
+      await fs.writeFile(path.join(repo, file), content, 'utf8');
+    }
+    await git(repo, 'remote', 'add', 'origin', 'https://github.com/example/shop.git');
+    await git(repo, 'add', '--all');
+    await git(repo, 'commit', '--quiet', '--message', 'Add shop');
+    await compile();
+    const pages = await readPages(wikiDir);
+
+    assertNoTextAboutTheTool(pages);
+    assert.deepEqual(pagesWithHighConfidence(pages), [...FACT_PAGES].sort());
+    assert.match(pages.get('Module-orders.md')!, /^confidence: "medium"$/m);
+    assert.match(pages.get('Data-Model-and-Migrations.md')!, /^confidence: "medium"$/m);
+    assert.match(pages.get('Open-Questions.md')!, /## Documentation review queue[\s\S]*- `README\.md` - /);
+    assert.match(pages.get('Index.md')!, /\(Open-Questions\) - Documentation that needs review\.\n/);
+    assert.match(pages.get('Documentation-Debt-Report.md')!, /configured environment-variable names\.\n\n- Validated:/);
+    assert.match(pages.get('Home.md')!, /high-authority evidence\. Markdown documentation is secondary evidence\.\n/);
+
+    const { issues } = await lintWiki({ wikiDir, scanDir });
+    assert.deepEqual(issues.filter((issue) => issue.level === 'error' || issue.code === 'missing-source-provenance'), []);
   } finally {
     await fs.rm(dir, { recursive: true, force: true });
   }
@@ -584,7 +708,7 @@ test('compileWiki adds page_state: "generated" frontmatter to new pages', async 
   }
 });
 
-test('compileWiki sets high-confidence grounded metadata for generated module pages', async () => {
+test('compileWiki sets medium-confidence grounded metadata for generated module pages', async () => {
   const manifest = {
     remote: 'origin',
     commit: 'abc123',
@@ -615,7 +739,7 @@ test('compileWiki sets high-confidence grounded metadata for generated module pa
     await compileWiki({ scanDir, planFile, wikiDir });
     const modulePage = await fs.readFile(path.join(wikiDir, 'Module-Core.md'), 'utf8');
     assert.match(modulePage, /kind: "module"/);
-    assert.match(modulePage, /confidence: "high"/);
+    assert.match(modulePage, /confidence: "medium"/);
     assert.match(modulePage, /claim_status: "grounded"/);
     assert.match(modulePage, /source_paths: \["src\/core\.js"\]/);
   } finally {
@@ -909,7 +1033,7 @@ async function makeSourceRepo(folders: string[]) {
     const { summary, search } = await compileWiki({ scanDir, planFile, wikiDir });
     return { plan, summary, searchPages: search.index.entries.map((entry) => entry.pagePath), wikiFiles: await fs.readdir(wikiDir) };
   };
-  return { dir, repo, wikiDir, compile };
+  return { dir, repo, scanDir, wikiDir, compile };
 }
 
 test('compileWiki removes the page and the search entries of a deleted module and lists the page in the summary', async () => {
@@ -1815,8 +1939,7 @@ test('compileWiki in deterministic mode renders Architecture.md without LLM synt
 
     // Deterministic renderer output — not from the LLM.
     assert.doesNotMatch(archPage, /Generated by the mock LLM provider/);
-    assert.match(archPage, /# Architecture/);
-    assert.match(archPage, /first-pass architecture summary/);
+    assert.match(archPage, /# Architecture\n\n## Structural map/);
     assert.equal(result.summary.llm_pages, 0);
     assert.equal(result.summary.compiler_mode, 'deterministic');
   } finally {

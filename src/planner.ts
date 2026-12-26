@@ -298,7 +298,7 @@ function createPagePlan(manifest, modules) {
     page('Repository-Overview.md', 'foundation', 'Repository purpose, languages, and structure.'),
     page('Architecture.md', 'foundation', 'Architecture summary inferred from source layout.'),
     page('Build-Test-and-Run.md', 'foundation', 'Detected build, test, and run commands.'),
-    page('Open-Questions.md', 'foundation', 'Known gaps and uncertain inferences.'),
+    page('Open-Questions.md', 'foundation', 'Documentation that needs review.'),
     page('Documentation-Debt-Report.md', 'foundation', 'Markdown documentation validation, staleness, and claim-confidence report.')
   ];
 
@@ -310,7 +310,7 @@ function createPagePlan(manifest, modules) {
     page('Dependency-Map.md', 'cross-cutting', 'Internal and external dependency overview.'),
     page('Testing-Strategy.md', 'cross-cutting', 'Detected tests and verification strategy.'),
     page('Configuration-and-Environment.md', 'cross-cutting', 'Environment variables and configuration surfaces.'),
-    page('Security-and-Secrets.md', 'cross-cutting', 'Security-sensitive areas and secret-handling policy.'),
+    page('Security-and-Secrets.md', 'cross-cutting', 'Security-sensitive areas.'),
     page('Operational-Runbook.md', 'cross-cutting', 'Operational commands, deployment, and troubleshooting notes.')
   ];
 
