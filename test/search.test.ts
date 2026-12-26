@@ -152,6 +152,22 @@ test('buildSearchIndex leaves out link targets after escaped brackets and with p
   assert.equal(index.entries[0].searchText, 'routes app blog slug page tsx first app shop page tsx second logo big third');
 });
 
+test('buildSearchIndex keeps code that looks like a link and leaves out the target of a link with code as its text', async () => {
+  const index = await indexPages({
+    'Events.md': '# Events\n\n`handlers[event](scanRepository)` [`name`](target) ![`logo`](target) `icons![size](large)`\n'
+  });
+
+  assert.equal(index.entries[0].searchText, 'events handlers event scan repository name logo icons size large');
+});
+
+test('buildSearchIndex leaves out link targets after balanced brackets in the link text', async () => {
+  const index = await indexPages({
+    'Slug.md': '# Slug\n\n[Module [slug]](Module-target) ![logo [big]](target) [Module [slug]] text\n'
+  });
+
+  assert.equal(index.entries[0].searchText, 'slug module slug logo big module slug text');
+});
+
 test('formatSearchResults prints the score with two decimals and keeps the full number in the result', async () => {
   const results = searchIndex(await indexPages({ 'A.md': 'word one\n', 'B.md': 'other\n' }), 'word');
 

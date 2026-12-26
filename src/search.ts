@@ -8,11 +8,14 @@ const MIN_MATCHED_WEIGHT = 0.3;
 const STOP_WORDS = new Set(('a an and are as at be by can do does for from how i in is it of on or that the this '
   + 'to what when where which who why with').split(' '));
 // The alternatives in each group start with different characters, so backtracking stays bounded.
-const LINK_TEXT_PART = String.raw`(?:[^\]\\]|\\[\s\S])`;
+const LINK_TEXT_CHAR = String.raw`[^\[\]\\]|\\[\s\S]`;
+// shortcut: link text holds one level of brackets, use a parser when a wiki page needs more.
+const LINK_TEXT_PART = String.raw`(?:${LINK_TEXT_CHAR}|\[(?:${LINK_TEXT_CHAR})*\])`;
 // shortcut: a target is on one line with one level of parentheses, use a parser when a wiki page needs more.
 const LINK_TARGET = String.raw`\((?:[^()\n]|\([^()\n]*\))+\)`;
-const MARKDOWN_IMAGE = new RegExp(String.raw`!\[(${LINK_TEXT_PART}*)\]${LINK_TARGET}`, 'g');
-const MARKDOWN_LINK = new RegExp(String.raw`\[(${LINK_TEXT_PART}+)\]${LINK_TARGET}`, 'g');
+// The first group matches a code span, so that code such as `a[b](c)` is not read as a link.
+const MARKDOWN_IMAGE = new RegExp(`(\`[^\`]+\`)|!\\[(${LINK_TEXT_PART}*)\\]${LINK_TARGET}`, 'g');
+const MARKDOWN_LINK = new RegExp(`(\`[^\`]+\`)|\\[(${LINK_TEXT_PART}+)\\]${LINK_TARGET}`, 'g');
 
 type ParsedFrontmatter = {
   kind: string | null;
@@ -458,11 +461,11 @@ function buildResultSnippet(entry: SearchIndexEntry, tokens: string[]) {
 function markdownToText(body: string) {
   return body
     .replace(/```[\s\S]*?```/g, ' ')
-    // Remove tags before code spans are unwrapped: `<` in a code span is literal text.
+    // Remove tags and link targets before code spans are unwrapped: a code span is literal text.
     .replace(/(`[^`]+`)|<[^>]+>/g, (_match, codeSpan?: string) => codeSpan ?? ' ')
+    .replace(MARKDOWN_IMAGE, (_match, codeSpan?: string, alt?: string) => codeSpan ?? ` ${alt} `)
+    .replace(MARKDOWN_LINK, (_match, codeSpan?: string, text?: string) => codeSpan ?? `${text}`)
     .replace(/`([^`]+)`/g, '$1')
-    .replace(MARKDOWN_IMAGE, ' $1 ')
-    .replace(MARKDOWN_LINK, '$1')
     .replace(/\[\[([^\]]+)\]\]/g, '$1')
     .replace(/^#{1,6}\s+/gm, '')
     .replace(/^>\s?/gm, '')
