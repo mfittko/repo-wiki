@@ -2153,8 +2153,10 @@ function stripGoCommentsAndLiterals(content: string): string {
 }
 
 function extractGoImports(content: string): string[] {
+  // Go discards carriage returns inside raw strings.
+  const code = stripGoComments(content).replace(/`[^`]*`/g, (raw) => raw.replaceAll('\r', ''));
   // Go imports come before the first declaration, and only import paths have quotes there.
-  const [header] = stripGoComments(content).split(/(?:^|;)[ \t]*(?:const|func|type|var)[\s(]/m, 1);
+  const [header] = code.split(/(?:^|;)[ \t]*(?:const|func|type|var)[\s(]/m, 1);
   const imports = new Set([...header.matchAll(/(["`])(.+?)\1/g)].map((match) => match[2]));
 
   return [...imports].sort();

@@ -161,6 +161,9 @@ for (const [form, code, expected] of [
   ['with a dot', 'import . "fmt"', ['fmt']],
   ['in backquotes', 'import `fmt`', ['fmt']],
   ['in backquotes in a block', 'import (\n\t`fmt`\n\tm `math/rand`\n)', ['fmt', 'math/rand']],
+  ['in backquotes with a carriage return', 'import `f\rmt`', ['fmt']],
+  ['in backquotes with a keyword between carriage returns', 'import `a\rtype\rb`', ['atypeb']],
+  ['before a declaration keyword that a carriage return follows', 'import `fmt`\nvar\rsource = "c"', ['fmt']],
   ['in a block on one line', 'import ("fmt"; m "math/rand")', ['fmt', 'math/rand']],
   ['after another import on the same line', 'import "fmt"; import "os"', ['fmt', 'os']],
   ['with a name that starts with a keyword', 'import (\n\tvariable "fmt"\n\ttypes "go/types"\n)', ['fmt', 'go/types']]
