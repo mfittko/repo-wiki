@@ -296,6 +296,7 @@ test('CLI publish works without a scan folder and stops on wiki lint errors, als
 
     const published = await remoteHead();
     await writeFile(path.join(wikiDir, 'Bad.md'), 'token=12345678\n', 'utf8');
+    await writeFile(path.join(wikiDir, 'notes.txt'), 'token=12345678\n', 'utf8');
     await rm(path.join(wikiDir, 'Log.md'));
 
     for (const argv of [publishArgs, [...publishArgs, '--dry-run']]) {
@@ -304,6 +305,7 @@ test('CLI publish works without a scan folder and stops on wiki lint errors, als
       assert.equal(stdout, '');
       assert.match(stderr, /ERROR missing-required-page Log\.md is missing\./);
       assert.match(stderr, /ERROR secret-like-content Bad\.md contains secret-like content\./);
+      assert.match(stderr, /ERROR secret-like-content notes\.txt contains secret-like content\./);
       assert.doesNotMatch(stderr, /missing-source-commit/);
       assert.equal(await remoteHead(), published);
     }

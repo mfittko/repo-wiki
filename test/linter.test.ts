@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -122,6 +122,38 @@ test('lintWiki validates nested markdown without letting nested pages satisfy re
 
     assert.ok(missingHome);
     assert.ok(nestedSecret);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+test('lintWiki checks every regular file outside .git for secrets and runs page checks only on .md files', async () => {
+  const secret = 'token=super-secret-value';
+  const image = (comment: string) => Buffer.concat([Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x00, 0xff]), Buffer.from(comment), Buffer.from([0xff, 0x00])]);
+  const { dir, wikiDir, scanDir } = await writeWikiFixture({
+    ...requiredPages,
+    'notes.txt': `[Missing](Missing)\n${secret}\npassword=other-secret-value\n`,
+    'Page.MD': secret,
+    '.hidden/data.json': secret,
+    'clean.txt': '[Missing](Missing)\n',
+    '.git/config': secret,
+    'nested/.git': secret
+  });
+
+  try {
+    await writeFile(path.join(wikiDir, 'image.png'), image(secret));
+    await writeFile(path.join(wikiDir, 'clean.png'), image('no match'));
+    await writeFile(path.join(dir, 'outside.txt'), secret);
+    await symlink(path.join(dir, 'outside.txt'), path.join(wikiDir, 'link.txt'));
+    const { issues, summary } = await lintWiki({ wikiDir, scanDir });
+
+    assert.deepEqual(issues.map(({ level, code, message }) => `${level} ${code} ${message}`).sort(), [
+      'error secret-like-content .hidden/data.json contains secret-like content.',
+      'error secret-like-content Page.MD contains secret-like content.',
+      'error secret-like-content image.png contains secret-like content.',
+      'error secret-like-content notes.txt contains secret-like content.'
+    ]);
+    assert.equal(summary.pages, Object.keys(requiredPages).length);
   } finally {
     await rm(dir, { recursive: true, force: true });
   }

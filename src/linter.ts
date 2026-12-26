@@ -1,6 +1,7 @@
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
 import { extractFrontmatterBlock, stripFrontmatter } from './frontmatter.js';
+import { listLocalFiles } from './publisher.js';
 import { containsSecretLikeContent } from './secret-patterns.js';
 import { loadWikiGraph, getEdgesByType, getIncomingEdges, getNodeById, getNodesByKind, getOutgoingEdges, isManagedPageState, isSupportedWikiGraphSchema, type WikiGraphIndex } from './wiki-graph.js';
 
@@ -92,10 +93,6 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
       issues.push(warning('page-not-in-graph', `${relativePath} is not a page of the current plan. Its module was possibly deleted or renamed. Move the text that you need to another page, then delete the page.`));
     }
 
-    if (containsSecretLikeContent(content)) {
-      issues.push(error('secret-like-content', `${relativePath} contains secret-like content.`));
-    }
-
     for (const link of extractWikiLinks(content)) {
       const target = `${link}.md`;
       if (!topLevelExisting.has(target) && !topLevelExisting.has(link)) {
@@ -111,6 +108,12 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
 
     if (isGeneratedOrMixed(frontmatter) && frontmatter.kind === 'module' && !hasNonEmptySourcePaths(frontmatter)) {
       issues.push(warning('missing-source-paths', `${relativePath} is a generated module page without non-empty source_paths metadata.`));
+    }
+  }
+
+  for (const { file, isLink } of await listLocalFiles(wikiDir)) {
+    if (!isLink && containsSecretLikeContent(await fs.readFile(path.join(wikiDir, file), 'utf8'))) {
+      issues.push(error('secret-like-content', `${file} contains secret-like content.`));
     }
   }
 
