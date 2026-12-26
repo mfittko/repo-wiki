@@ -60,7 +60,13 @@ type GraphHealthFinding = {
 };
 
 export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir: string }) {
-  const manifest = JSON.parse(await fs.readFile(path.join(scanDir, 'manifest.json'), 'utf8'));
+  const manifest = JSON.parse(await fs.readFile(path.join(scanDir, 'manifest.json'), 'utf8').catch((error: unknown) => {
+    // A folder that holds only the wiki has no scan output. The page checks do not use the manifest.
+    if (isNodeError(error) && error.code === 'ENOENT') {
+      return 'null';
+    }
+    throw error;
+  }));
   const issues: LintIssue[] = [];
   const files = await listMarkdown(wikiDir);
   const topLevelPages = await listTopLevelMarkdown(wikiDir);
@@ -134,6 +140,18 @@ export async function lintWiki({ wikiDir, scanDir }: { wikiDir: string; scanDir:
       }
     }
   };
+}
+
+/** Throws when the wiki lint reports an error. Warnings do not stop a publish. */
+export async function assertWikiLint(options: { wikiDir: string; scanDir: string }) {
+  if (!(await fs.access(options.wikiDir).then(() => true).catch(() => false))) {
+    throw new Error(`Wiki directory does not exist: ${path.resolve(options.wikiDir)}`);
+  }
+  const { issues, summary } = await lintWiki(options);
+  if (summary.errors > 0) {
+    const errors = issues.filter((issue) => issue.level === 'error').map((issue) => `ERROR ${issue.code} ${issue.message}`);
+    throw new Error(`Publish stopped: wiki lint failed with ${summary.errors} error(s)\n${errors.join('\n')}`);
+  }
 }
 
 async function listTopLevelMarkdown(wikiDir: string) {
